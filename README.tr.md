@@ -1,8 +1,18 @@
 # youtube-super-mcp
 
-[English](README.md)
+[![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/releases)
 
-YouTube için açık kaynaklı (MIT) bir MCP sunucusu ve Claude Code eklentisi. Claude'a temiz, zaman damgalı, parçalara ayrılmış ve önbelleğe alınmış YouTube verisi verir. Özet, çeviri ve analizi Claude yapar; bunun için MCP prompt'ları ve Claude Code skill'leri kullanılır. Sunucunun kendisi hiçbir zaman bir LLM çağırmaz.
+Altyazısı olan her YouTube videosunu Claude'a zaman damgalı, aranabilir ve önbellekli bir transcript olarak verir.\
+Özet, çeviri, soru-cevap ve notları 13 skill ile kendi Claude'unuz yapar; sunucu hiçbir zaman LLM çağırmaz.\
+Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtarı da gerekmez.
+
+![Demo: eklentiyi kur, ardından /yt-ozet bir YouTube videosunun Türkçe özetini yazar](docs/demo.gif)
+
+<sub>Demo: eklenti kurulumu, ardından <code>/yt-ozet</code> ile Türkçe özet (Claude'u bekleme süresi kesildi). Video: Ellen MacArthur Foundation, <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a>, CC BY.</sub>
+
+[English](README.md)
 
 Farkı nedir:
 

@@ -7,31 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
+Nothing yet.
 
-- `get_transcript` accepts `url` as an alias of `video`. Giving both is fine when they name the
-  same video; different videos, or neither, return `INVALID_ARGUMENT`. Because of the alias, the
-  input schema no longer lists `video` as required; the server enforces it.
+## [0.1.0] - 2026-12-21
 
-### Changed
-
-- The plugin starts the server with `uv run --no-dev --frozen`, so a first start installs only
-  runtime dependencies (39 instead of 52 packages) and uses the lock file as is.
-- `/yt-ozet` and the `summary` prompt place each key point with `search_transcript` links, so
-  short videos without chapters no longer get the same timestamp on every point.
-- The OAuth "not configured" hint links to the README instead of `.env.example`, which uvx and
-  plugin installs do not have.
-
-### Documentation
-
-- README: prerequisites (uv, git) first, terminal equivalents of the `/plugin` commands, first-start
-  note and `/mcp` check, tool names as Claude Code shows them, how to set `YOUTUBE_API_KEY` for each
-  install route, Claude Desktop config paths, running `auth` without a source checkout, and a
-  glossary of the Turkish skill names.
-
-## [0.1.0] - unreleased
-
-Release date not set yet.
+First public release.
 
 ### Added
 
@@ -53,6 +33,14 @@ Release date not set yet.
 - Rate limiter and circuit breaker for YouTube requests.
 - OAuth CLI: `youtube-super-mcp auth login [--write]`, `auth status`, `auth logout`.
 - Claude Code plugin manifest and marketplace entry.
+- `get_transcript` also accepts `url` as an alias of `video` (giving both for different videos,
+  or neither, returns `INVALID_ARGUMENT`; the schema therefore does not mark `video` required).
+- The plugin starts the server with `uv run --no-dev --frozen`: a first start installs only runtime
+  dependencies and uses the lock file as is.
+- `/yt-ozet` and the `summary` prompt link each key point to the second it is said
+  (`search_transcript`), also for short videos without chapters.
+- README in English and Turkish with a demo GIF: install routes (plugin, `claude mcp add`, Claude
+  Desktop, uvx), setting `YOUTUBE_API_KEY` per route, OAuth, legal rules and honest limits.
 - Continuous integration.
 
 ### Known limitations
@@ -67,3 +55,6 @@ Release date not set yet.
 - Subtitle burn-in in `cut_clips` needs an ffmpeg build with libass.
 - Data API and OAuth tools have not been tested against live YouTube yet.
 - YouTube may IP-block heavy request volume; this is outside the server's control.
+
+[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/yasinkocakdev/youtube-super-mcp/releases/tag/v0.1.0

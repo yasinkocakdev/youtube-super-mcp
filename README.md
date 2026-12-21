@@ -1,8 +1,18 @@
 # youtube-super-mcp
 
-[Türkçe](README.tr.md)
+[![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/releases)
 
-An open-source (MIT) MCP server and Claude Code plugin for YouTube. It gives Claude clean, timestamped, chunked and cached YouTube data. Claude does the summaries, translation and analysis with MCP prompts and Claude Code skills. The server itself never calls an LLM.
+Give Claude any captioned YouTube video as a timestamped, searchable, cached transcript.\
+Summaries, translation, Q&A and notes run in your own Claude through 13 skills; the server never calls an LLM.\
+Local, free and MIT licensed: no account, and no API key needed for transcripts.
+
+![Demo: install the plugin, then /yt-ozet writes a Turkish summary of a YouTube video](docs/demo.gif)
+
+<sub>Demo: plugin install, then a Turkish summary with <code>/yt-ozet</code> (the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
+
+[Türkçe](README.tr.md)
 
 What makes it different:
 
