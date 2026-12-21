@@ -272,7 +272,7 @@ Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. B
 `YOUTUBE_API_KEY` (ve diğer değişkenleri) nasıl ayarlayacağınız, sunucuyu nasıl kurduğunuza bağlıdır.
 
 - **Eklenti.** Değişkenleri Claude Code'u başlatan kabukta ayarlayın, örneğin kabuk profilinize `export YOUTUBE_API_KEY=YOUR_KEY` yazın. Eklentinin sunucusu Claude Code'un ortamını devralır.
-- **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (addan önce yazılırsa `-e` adı da yutar):
+- **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (sunucu adından önce yazılırsa `-e` adı da yutar):
 
   ```bash
   claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx youtube-super-mcp
