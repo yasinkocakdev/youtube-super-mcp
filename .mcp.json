@@ -2,7 +2,14 @@
   "mcpServers": {
     "youtube-super-mcp": {
       "command": "uv",
-      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "youtube-super-mcp"]
+      "args": [
+        "run",
+        "--no-dev",
+        "--frozen",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "youtube-super-mcp"
+      ]
     }
   }
 }

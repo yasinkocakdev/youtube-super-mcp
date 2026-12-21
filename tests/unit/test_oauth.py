@@ -166,6 +166,9 @@ async def test_login_needs_client_credentials(tmp_path):
         )
     assert exc.value.code == ErrorCode.OAUTH_REQUIRED
     assert "YOUTUBE_OAUTH_CLIENT_ID" in exc.value.hint
+    # uvx/plugin users have no .env.example on disk: point to the README instead.
+    assert ".env.example" not in exc.value.hint
+    assert "github.com/yasinkocakdev/youtube-super-mcp#" in exc.value.hint
 
 
 @respx.mock

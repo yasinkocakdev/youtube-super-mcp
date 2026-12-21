@@ -19,6 +19,6 @@ Steps:
 
 Output:
 - One short paragraph: what the video is about.
-- Key points: 5 to 10 bullets, each starting with a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)`. Use the chunk `link` values (they carry the `&t=` parameter).
+- Key points: 5 to 10 bullets, each starting with a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)`. A chunk `link` only marks where the chunk starts, and a short video without chapters is a single chunk. So for each key point, call `search_transcript` with a short exact phrase from that part of the transcript (mode "keyword") and use the `link` of the hit (it carries the `&t=` parameter). The transcript is cached, so these searches make no new YouTube request.
 - Per-chapter or per-section summary: for each chapter (or each chunk group when there are no chapters), a heading with the title and the start-time link, then 1 to 3 sentences.
 - Base everything on the transcript only. Do not add outside facts.

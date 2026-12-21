@@ -132,6 +132,15 @@ def test_yt_cevir_never_uses_translate_to():
     assert 'format="segments"' in body
 
 
+def test_yt_ozet_key_points_use_segment_level_links():
+    # A short video without chapters is one chunk, so chunk links alone give every key
+    # point the same timestamp; the summary must locate points with search_transcript.
+    _, body = parse_skill(SKILLS / "yt-ozet" / "SKILL.md")
+    prompt = (ROOT / "src" / "youtube_super_mcp" / "prompts" / "summary.md").read_text()
+    for text in (body, prompt):
+        assert "`search_transcript`" in text
+
+
 def test_plugin_manifest_and_mcp_json():
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
@@ -143,6 +152,8 @@ def test_plugin_manifest_and_mcp_json():
     assert server["command"] == "uv"
     assert "${CLAUDE_PLUGIN_ROOT}" in " ".join(server["args"])
     assert server["args"][-1] == "youtube-super-mcp"
+    # Plugin users only need runtime deps, and the lock file must be used as is.
+    assert "--no-dev" in server["args"] and "--frozen" in server["args"]
     market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
     assert market["name"] == "youtube-super-mcp"
     entry = market["plugins"][0]

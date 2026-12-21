@@ -17,12 +17,29 @@ Sayılar [docs/benchmark.md](docs/benchmark.md) dosyasından gelir. Örneklem k�
 
 ## Hızlı başlangıç (Claude Code eklentisi)
 
+[uv](https://docs.astral.sh/uv/getting-started/installation/) (Python'u sizin için indirir) ve `git` gerekir.
+
+Şu iki komutu Claude Code'un içinde çalıştırın:
+
 ```
 /plugin marketplace add yasinkocakdev/youtube-super-mcp
 /plugin install youtube-super-mcp@youtube-super-mcp
 ```
 
-Eklenti sunucuyu `uv run --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp` ile başlatır; bu yüzden `uv` kurulu olmalıdır. Sonra deneyin:
+Ya da terminaldeki karşılıklarını çalıştırın:
+
+```bash
+claude plugin marketplace add yasinkocakdev/youtube-super-mcp
+claude plugin install youtube-super-mcp@youtube-super-mcp
+```
+
+Eklenti varsayılan olarak kullanıcınız için (tüm projeler) kurulur. Sunucuyu `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp` ile başlatır.
+
+İlk açılışta bağımlılıklar indirilir ve yaklaşık 30 saniyeye kadar sürebilir. Sunucu durumunu görmek için Claude Code içinde `/mcp` yazın. İlk açılışta başarısız görünürse Claude Code'u yeniden başlatın.
+
+Claude Code araç adlarını şöyle gösterir. Eklenti kurulumu: `mcp__plugin_youtube-super-mcp_youtube-super-mcp__<tool>`. Düz MCP kurulumu: `mcp__youtube-super-mcp__<tool>`. Bu adlar `--allowedTools` ve izinler için gerekir.
+
+Sonra deneyin:
 
 ```
 /yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
@@ -36,7 +53,7 @@ Eklenti olmadan Claude Code:
 claude mcp add youtube-super-mcp -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
 ```
 
-Claude Desktop ve diğer MCP istemcileri (stdio). Bunu `claude_desktop_config.json` dosyasına ekleyin (dosyanın yeri işletim sistemine ve istemciye göre değişir; istemcinizin belgelerine bakın):
+Claude Desktop ve diğer MCP istemcileri (stdio). Bunu `claude_desktop_config.json` dosyasına ekleyin. macOS'ta dosya `~/Library/Application Support/Claude/claude_desktop_config.json` yolundadır. Windows'ta `%APPDATA%\Claude\claude_desktop_config.json` yolundadır. Düzenledikten sonra Claude Desktop'u yeniden başlatın.
 
 ```json
 {
@@ -130,6 +147,8 @@ Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik 
 
 ## Skill'ler ve slash komutları
 
+Adlar Türkçe kısaltmalardır: yt = YouTube, ozet = özet, cevir = çevir, sor = sor, notlar = notlar, yorumlar = yorumlar, tarif = tarif, adimlar = adımlar, kod = kod, urunler = ürünler, sponsor = sponsor, seo = SEO, kapak = kapak resmi (thumbnail), shorts = Shorts.
+
 Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemcileri için MCP prompt'ları olarak da vardır; prompt adları aşağıdadır. Skill'ler bir YouTube URL'si veya ID'si alır, çoğu isteğe bağlı bir dil de alır.
 
 | Skill | MCP prompt | Ne yapar |
@@ -148,7 +167,7 @@ Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemc
 | `/yt-kapak` | `thumbnail_brief` | Kendi videonuz için: gerçek anlara bağlı üç kapak fikri. |
 | `/yt-shorts` | `shorts_plan` | `cut_clips` için kanca, altyazı ve kesim listesiyle 3-5 Shorts planı. |
 
-Skill ve prompt adları Türkçe kısaltmadır, çünkü proje Türkçe başladı. Çıktı dili mesajlarınızın diline veya verdiğiniz dile uyar.
+Çıktı dili mesajlarınızın diline veya verdiğiniz dile uyar.
 
 ## Yapılandırma
 
@@ -167,6 +186,20 @@ Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. B
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | boş | OAuth istemci sırrı. |
 | `YTSM_TOKEN_PATH` | `<kullanıcı yapılandırma dizini>/youtube-super-mcp/oauth_token.json` | Token dosyasının yeri (mod 0600). |
 
+### API anahtarınızı ayarlama
+
+`YOUTUBE_API_KEY` (ve diğer değişkenleri) nasıl ayarlayacağınız, sunucuyu nasıl kurduğunuza bağlıdır.
+
+- **Eklenti.** Değişkenleri Claude Code'u başlatan kabukta ayarlayın, örneğin kabuk profilinize `export YOUTUBE_API_KEY=YOUR_KEY` yazın. Eklentinin sunucusu Claude Code'un ortamını devralır.
+- **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (addan önce yazılırsa `-e` adı da yutar):
+
+  ```bash
+  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+  ```
+
+  `claude mcp add` varsayılan olarak `local` kapsamı kullanır (yalnızca bu proje). Tüm projeler için `-s user` ekleyin.
+- **Claude Desktop.** Yukarıda gösterilen `env` bloğunu kullanın.
+
 ## YouTube Data API anahtarı
 
 Anahtar ücretsizdir ve isteğe bağlıdır. Almak için: Google Cloud Console'u açın, bir proje oluşturun veya seçin, "YouTube Data API v3"ü etkinleştirin, sonra APIs & Services > Credentials altında bir API anahtarı oluşturun. Anahtarı `YOUTUBE_API_KEY` olarak ayarlayın.
@@ -183,7 +216,7 @@ Kota: Data API günde 10.000 birim verir (Pasifik Saati ile gece yarısı sıfı
 
 ## Kendi kanalınız (OAuth)
 
-İsteğe bağlı. Yalnızca `my_channel_analytics` ve `post_comment_reply` için gerekir. Google Cloud Console'da "Desktop app" türünde bir OAuth istemcisi oluşturun, YouTube Data API v3 ve YouTube Analytics API'yi etkinleştirin, kendinizi test kullanıcısı olarak ekleyin ve `YOUTUBE_OAUTH_CLIENT_ID` ile `YOUTUBE_OAUTH_CLIENT_SECRET` değişkenlerini ayarlayın. Sonra:
+İsteğe bağlı. Yalnızca `my_channel_analytics` ve `post_comment_reply` için gerekir. Google Cloud Console'da "Desktop app" türünde bir OAuth istemcisi oluşturun, YouTube Data API v3 ve YouTube Analytics API'yi etkinleştirin, kendinizi test kullanıcısı olarak ekleyin ve `YOUTUBE_OAUTH_CLIENT_ID` ile `YOUTUBE_OAUTH_CLIENT_SECRET` değişkenlerini ayarlayın. Bunları hem `auth login` çalıştırdığınız kabukta hem de sunucunun ortamında ayarlayın ([API anahtarınızı ayarlama](#api-anahtarınızı-ayarlama)). Sonra:
 
 ```bash
 youtube-super-mcp auth login            # tarayıcı açar; salt okunur erişim
@@ -192,7 +225,7 @@ youtube-super-mcp auth status           # giriş yapıldı mı? hangi izinler?
 youtube-super-mcp auth logout           # token'ı Google'da iptal eder ve yerel dosyayı siler
 ```
 
-(Kaynak klonundan çalıştırırken başına `uv run` ekleyin.) Token dosyası mod 0600 ile saklanır.
+`youtube-super-mcp` yalnızca bir araç olarak kurarsanız PATH'te olur: `uv tool install git+https://github.com/yasinkocakdev/youtube-super-mcp`. Aksi halde uvx ile çalıştırın, örneğin `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp auth login`, ya da kaynak klonunda başına `uv run` ekleyin. Token dosyası mod 0600 ile saklanır.
 
 Yorum yanıtı iki adımlıdır. İlk çağrı bir önizleme ve bir `confirmation_id` döndürür (10 dakika geçerli). Siz açıkça onaylayınca, aynı metin ve `confirmation_id` ile yapılan ikinci çağrı yanıtı gönderir. `ALLOW_YOUTUBE_WRITE=true` ve `--write` ile giriş gerekir. Çağrı başına tek yanıt. Toplu veya otomatik yanıt yoktur; açık onayınız olmadan YouTube'a hiçbir şey gönderilmez.
 

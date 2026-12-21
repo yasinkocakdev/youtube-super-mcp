@@ -7,7 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- The plugin starts the server with `uv run --no-dev --frozen`, so a first start installs only
+  runtime dependencies (39 instead of 52 packages) and uses the lock file as is.
+- `/yt-ozet` and the `summary` prompt place each key point with `search_transcript` links, so
+  short videos without chapters no longer get the same timestamp on every point.
+- The OAuth "not configured" hint links to the README instead of `.env.example`, which uvx and
+  plugin installs do not have.
+
+### Documentation
+
+- README: prerequisites (uv, git) first, terminal equivalents of the `/plugin` commands, first-start
+  note and `/mcp` check, tool names as Claude Code shows them, how to set `YOUTUBE_API_KEY` for each
+  install route, Claude Desktop config paths, running `auth` without a source checkout, and a
+  glossary of the Turkish skill names.
 
 ## [0.1.0] - unreleased
 

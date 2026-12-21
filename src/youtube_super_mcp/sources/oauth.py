@@ -128,7 +128,8 @@ def _client_credentials(settings: Settings) -> tuple[str, str]:
             ErrorCode.OAUTH_REQUIRED,
             "OAuth is not configured.",
             "Create a 'Desktop app' OAuth client in Google Cloud Console and set "
-            "YOUTUBE_OAUTH_CLIENT_ID and YOUTUBE_OAUTH_CLIENT_SECRET (see .env.example).",
+            "YOUTUBE_OAUTH_CLIENT_ID and YOUTUBE_OAUTH_CLIENT_SECRET. See "
+            "https://github.com/yasinkocakdev/youtube-super-mcp#your-own-channel-oauth",
         )
     return settings.oauth_client_id, settings.oauth_client_secret
 

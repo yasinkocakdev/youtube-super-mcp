@@ -17,12 +17,29 @@ Numbers come from [docs/benchmark.md](docs/benchmark.md). Sample sizes are small
 
 ## Quick start (Claude Code plugin)
 
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it fetches Python for you) and `git`.
+
+Run these two commands inside Claude Code:
+
 ```
 /plugin marketplace add yasinkocakdev/youtube-super-mcp
 /plugin install youtube-super-mcp@youtube-super-mcp
 ```
 
-The plugin starts the server with `uv run --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp`, so `uv` must be installed. Then try:
+Or run the terminal equivalents:
+
+```bash
+claude plugin marketplace add yasinkocakdev/youtube-super-mcp
+claude plugin install youtube-super-mcp@youtube-super-mcp
+```
+
+The plugin is installed for your user (all projects) by default. It starts the server with `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp`.
+
+The first start downloads dependencies and can take up to about 30 seconds. Type `/mcp` inside Claude Code to see the server status. If it shows as failed on the very first start, restart Claude Code.
+
+Claude Code names the tools like this. Plugin install: `mcp__plugin_youtube-super-mcp_youtube-super-mcp__<tool>`. Plain MCP install: `mcp__youtube-super-mcp__<tool>`. You need these names for `--allowedTools` and permissions.
+
+Then try:
 
 ```
 /yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
@@ -36,7 +53,7 @@ Claude Code without the plugin:
 claude mcp add youtube-super-mcp -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
 ```
 
-Claude Desktop and other MCP clients (stdio). Add this to `claude_desktop_config.json` (the file location depends on your OS and client; check your client's docs):
+Claude Desktop and other MCP clients (stdio). Add this to `claude_desktop_config.json`. On macOS it is `~/Library/Application Support/Claude/claude_desktop_config.json`. On Windows it is `%APPDATA%\Claude\claude_desktop_config.json`. Restart Claude Desktop after editing.
 
 ```json
 {
@@ -130,6 +147,8 @@ A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) o
 
 ## Skills and slash commands
 
+The names are Turkish: yt = YouTube, ozet = summary, cevir = translate, sor = ask, notlar = notes, yorumlar = comments, tarif = recipe, adimlar = steps, kod = code, urunler = products, sponsor = sponsor, seo = SEO, kapak = thumbnail, shorts = Shorts.
+
 The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP prompts (for other MCP clients), with the prompt names below. Skills take a YouTube URL or ID, and most take an optional language.
 
 | Skill | MCP prompt | What it does |
@@ -148,7 +167,7 @@ The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP promp
 | `/yt-kapak` | `thumbnail_brief` | For your own video: three thumbnail concepts tied to real moments. |
 | `/yt-shorts` | `shorts_plan` | Plan 3-5 Shorts with hooks, captions and a cut list for `cut_clips`. |
 
-The skill and prompt names are Turkish abbreviations because the project started in Turkish. The output language follows your messages, or the language you pass.
+The output language follows your messages, or the language you pass.
 
 ## Configuration
 
@@ -167,6 +186,20 @@ Set these as environment variables or in your MCP client's `env` block. See [.en
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | empty | OAuth client secret. |
 | `YTSM_TOKEN_PATH` | `<user config dir>/youtube-super-mcp/oauth_token.json` | Token file location (mode 0600). |
 
+### Setting your API key
+
+How you set `YOUTUBE_API_KEY` (and the other variables) depends on how you installed the server.
+
+- **Plugin.** Set the variables in the shell that starts Claude Code, for example `export YOUTUBE_API_KEY=YOUR_KEY` in your shell profile. The plugin's server inherits Claude Code's environment.
+- **Plain MCP in Claude Code.** Pass the variable with `-e`, after the server name (before it, `-e` would also swallow the name):
+
+  ```bash
+  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+  ```
+
+  `claude mcp add` uses the `local` scope (this project only) by default. Add `-s user` for all projects.
+- **Claude Desktop.** Use the `env` block shown above.
+
 ## YouTube Data API key
 
 The key is free and optional. To get one: open Google Cloud Console, create or pick a project, enable "YouTube Data API v3", then create an API key under APIs & Services > Credentials. Set it as `YOUTUBE_API_KEY`.
@@ -183,7 +216,7 @@ Quota: the Data API gives 10,000 units per day (resets at midnight Pacific Time)
 
 ## Your own channel (OAuth)
 
-Optional. Needed only for `my_channel_analytics` and `post_comment_reply`. Create an OAuth client of type "Desktop app" in Google Cloud Console, enable YouTube Data API v3 and YouTube Analytics API, add yourself as a test user, and set `YOUTUBE_OAUTH_CLIENT_ID` and `YOUTUBE_OAUTH_CLIENT_SECRET`. Then:
+Optional. Needed only for `my_channel_analytics` and `post_comment_reply`. Create an OAuth client of type "Desktop app" in Google Cloud Console, enable YouTube Data API v3 and YouTube Analytics API, add yourself as a test user, and set `YOUTUBE_OAUTH_CLIENT_ID` and `YOUTUBE_OAUTH_CLIENT_SECRET`. Set them in the shell where you run `auth login`, and also in the server's environment (see [Setting your API key](#setting-your-api-key)). Then:
 
 ```bash
 youtube-super-mcp auth login            # opens a browser; read-only access
@@ -192,7 +225,7 @@ youtube-super-mcp auth status           # logged in? which scopes?
 youtube-super-mcp auth logout           # revoke the token at Google and delete the local file
 ```
 
-(From a source checkout, prefix with `uv run`.) The token file is stored with mode 0600.
+`youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install git+https://github.com/yasinkocakdev/youtube-super-mcp`. Otherwise run it through uvx, for example `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
 
 Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
 
