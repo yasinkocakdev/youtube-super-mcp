@@ -2,10 +2,16 @@
 
 ## Reporting a vulnerability
 
-Please use GitHub private vulnerability reporting: open the repository at
-`https://github.com/yasinkocakdev/youtube-super-mcp`, go to the **Security** tab and choose
-**Report a vulnerability**. Do not open a public issue for security problems, and do not include
-real API keys or tokens in a report.
+Report vulnerabilities privately through GitHub private vulnerability reporting (enabled for this
+repository):
+
+- Direct link: <https://github.com/yasinkocakdev/youtube-super-mcp/security/advisories/new>
+  (you need to be signed in to GitHub).
+- Or open the repository, select the **Security and quality** tab (under the **…** menu on narrow
+  screens) and click **Report a vulnerability**.
+
+Only the maintainers and you can see the report. Do not open a public issue for security problems,
+and do not include real API keys or tokens in a report.
 
 ## Supported versions
 
@@ -33,3 +39,10 @@ real API keys or tokens in a report.
   local file paths only.
 - **The server never calls an LLM**, so no prompt or transcript is sent to a model provider by the
   server itself.
+
+## Automated checks
+
+- **Dependabot** alerts and security updates are enabled; `.github/dependabot.yml` also proposes
+  weekly version updates for Python dependencies (`uv`) and GitHub Actions.
+- **CodeQL** code scanning (`.github/workflows/codeql.yml`) analyzes the Python code and the
+  workflows on every push and pull request to `main` and once a week.
