@@ -10,7 +10,7 @@ Local, free and MIT licensed: no account, and no API key needed for transcripts.
 
 ![Demo: install the plugin, then /yt-ozet writes a Turkish summary of a YouTube video](docs/demo.gif)
 
-<sub>Demo: plugin install, then a Turkish summary with <code>/yt-ozet</code> (the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
+<sub>Demo: plugin install, then a Turkish summary with <code>/yt-ozet</code> (Claude's markdown answer is rendered with <code>glow</code>; the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
 
 [Türkçe](README.tr.md)
 

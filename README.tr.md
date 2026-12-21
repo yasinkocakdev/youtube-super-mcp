@@ -10,7 +10,7 @@ Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtar�
 
 ![Demo: eklentiyi kur, ardından /yt-ozet bir YouTube videosunun Türkçe özetini yazar](docs/demo.gif)
 
-<sub>Demo: eklenti kurulumu, ardından <code>/yt-ozet</code> ile Türkçe özet (Claude'u bekleme süresi kesildi). Video: Ellen MacArthur Foundation, <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a>, CC BY.</sub>
+<sub>Demo: eklenti kurulumu, ardından <code>/yt-ozet</code> ile Türkçe özet (Claude'un markdown yanıtı <code>glow</code> ile gösteriliyor; Claude'u bekleme süresi kesildi). Video: Ellen MacArthur Foundation, <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a>, CC BY.</sub>
 
 [English](README.md)
 

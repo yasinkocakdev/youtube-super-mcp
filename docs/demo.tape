@@ -1,5 +1,7 @@
 # Demo recording for the README. Re-record with: vhs docs/demo.tape
-# (run from the repository root; needs vhs, ttyd, ffmpeg and a logged-in claude CLI)
+# (run from the repository root; needs vhs, ttyd, ffmpeg, glow and a logged-in claude CLI)
+# glow renders Claude's markdown answer; docs/demo-glow-style.json shows links as their
+# clickable timestamp text only.
 Output docs/demo.gif
 
 Set Shell "bash"
@@ -15,7 +17,9 @@ Set TypingSpeed 35ms
 Hide
 Type "exec env PS1='$ ' bash --norc --noprofile"
 Enter
-Type "cd $(mktemp -d)"
+Type `S="$PWD/docs/demo-glow-style.json"; cd "$(mktemp -d)"`
+Enter
+Type `glow() { command glow -s "$S" -w 108 "$@"; }`
 Enter
 Type `claude() { if [ "$1" = -p ]; then command claude "$@" --allowedTools mcp__plugin_youtube-super-mcp_youtube-super-mcp 2>/dev/null; else command claude "$@" 2>/dev/null; fi; }`
 Enter
@@ -36,7 +40,7 @@ Enter
 Wait+Screen@60s /nstalled/
 Sleep 800ms
 
-Type `claude -p "/yt-ozet https://www.youtube.com/watch?v=zCRKvDyyHmI Türkçe"`
+Type `claude -p "/yt-ozet https://www.youtube.com/watch?v=zCRKvDyyHmI Türkçe" | glow`
 Sleep 400ms
 Enter
 
