@@ -7,6 +7,7 @@ from importlib import metadata
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel
 
 from youtube_super_mcp import __version__
@@ -88,7 +89,16 @@ def register(server: MCPServer, deps: Deps) -> None:
         description=(
             "Show server configuration (flags only, never secrets), YouTube API quota used "
             "and remaining per bucket with the reset time (Pacific Time), cache location and "
-            "size, and component versions."
+            "size, and component versions. Local only: it makes no network call and costs no "
+            "quota. Call it first when another tool fails or you are unsure what is set up: it "
+            "shows whether a YouTube API key and OAuth login are present, whether media "
+            "download and YouTube writes are enabled, and how much quota is left."
+        ),
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,
         ),
     )
     async def server_status() -> ServerStatus:

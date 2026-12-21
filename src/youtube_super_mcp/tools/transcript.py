@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from youtube_super_mcp.core import formats
@@ -42,7 +43,10 @@ _GET_DESCRIPTION = (
     "`start_s`/`end_s` restrict the call to a time window in seconds. This server never calls "
     "an LLM: summaries, translation beyond YouTube's own, answers and analysis are done by you "
     "(Claude) from the returned text. Each response says whether it came from the local cache; "
-    "pass refresh=true to re-download."
+    "pass refresh=true to re-download. Pick this when you need the raw timestamped text, a "
+    "specific time window (start_s/end_s), or srt/vtt output; for summaries, notes or Q&A over a "
+    "whole long video prefer get_chunks (chapter-aware pieces), and to find a phrase use "
+    "search_transcript."
 )
 
 
@@ -99,9 +103,21 @@ def _video_id_from(video: str | None, url: str | None) -> str:
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="list_transcript_languages", description=_LIST_DESCRIPTION)
+    @server.tool(
+        name="list_transcript_languages",
+        description=_LIST_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def list_transcript_languages(
-        video: Annotated[str, Field(description="YouTube URL or 11-character video ID.")],
+        video: Annotated[
+            str,
+            Field(description="YouTube video URL or 11-character video ID."),
+        ],
     ) -> LanguagesResult:
         video_id = parse_video_id(video)
         res = await transcripts.list_tracks(deps, video_id)
@@ -122,7 +138,16 @@ def register(server: MCPServer, deps: Deps) -> None:
             fetched_at=res.fetched_at,
         )
 
-    @server.tool(name="get_transcript", description=_GET_DESCRIPTION)
+    @server.tool(
+        name="get_transcript",
+        description=_GET_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def get_transcript(
         video: Annotated[
             str | None, Field(description="YouTube URL or 11-character video ID. Required.")
@@ -151,21 +176,36 @@ def register(server: MCPServer, deps: Deps) -> None:
             ),
         ] = None,
         format: Annotated[
-            Literal["text", "segments", "srt", "vtt"], Field(description="Output format.")
+            Literal["text", "segments", "srt", "vtt"],
+            Field(description="Output format: text (default), segments (JSON), srt or vtt."),
         ] = "text",
         timestamps: Annotated[
-            bool, Field(description="For format=text: prefix lines with [mm:ss].")
+            bool, Field(description="For format=text: prefix each line with [mm:ss]. Default true.")
         ] = True,
         start_s: Annotated[
-            float | None, Field(description="Only segments ending after this second.", ge=0)
+            float | None,
+            Field(
+                description="Window start in seconds: only segments ending after it. Default: 0.",
+                ge=0,
+            ),
         ] = None,
         end_s: Annotated[
-            float | None, Field(description="Only segments starting before this second.", ge=0)
+            float | None,
+            Field(
+                description="End in seconds: only segments starting before it. Default: the end.",
+                ge=0,
+            ),
         ] = None,
         cursor: Annotated[
-            str | None, Field(description="`next_cursor` of the previous page.")
+            str | None,
+            Field(
+                description="`next_cursor` of the previous page, with the same other arguments. "
+                "Default: first page."
+            ),
         ] = None,
-        refresh: Annotated[bool, Field(description="Ignore the cache and re-download.")] = False,
+        refresh: Annotated[
+            bool, Field(description="Ignore the cache and re-download. Default false.")
+        ] = False,
     ) -> TranscriptPage:
         video_id = _video_id_from(video, url)
         result = await transcripts.load_transcript(

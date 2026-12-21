@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from youtube_super_mcp.core import subtitles
@@ -105,9 +106,21 @@ def _write(
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="export_subtitles", description=_DESCRIPTION)
+    @server.tool(
+        name="export_subtitles",
+        description=_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=True,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
     async def export_subtitles(
-        video: Annotated[str, Field(description="YouTube URL or 11-character video ID.")],
+        video: Annotated[
+            str,
+            Field(description="YouTube video URL or 11-character video ID."),
+        ],
         languages: Annotated[
             list[str] | None,
             Field(
@@ -116,9 +129,14 @@ def register(server: MCPServer, deps: Deps) -> None:
         ] = None,
         prefer: Annotated[
             Literal["manual", "auto", "any"],
-            Field(description="Same meaning as in get_transcript."),
+            Field(
+                description="manual (default): creator captions first, auto as fallback; auto: "
+                "the reverse; any: language order first. Same as in get_transcript."
+            ),
         ] = "manual",
-        format: Annotated[Literal["srt", "vtt"], Field(description="Subtitle format.")] = "srt",
+        format: Annotated[
+            Literal["srt", "vtt"], Field(description="Subtitle format: srt (default) or vtt.")
+        ] = "srt",
         translations: Annotated[
             list[Translation] | None,
             Field(
@@ -133,10 +151,14 @@ def register(server: MCPServer, deps: Deps) -> None:
         ] = None,
         append: Annotated[
             bool,
-            Field(description="Append this batch to an existing file (must continue at next_id)."),
+            Field(
+                description="Append this batch to the existing output_path (must continue at the "
+                "previous next_id). Default false. Not with overwrite."
+            ),
         ] = False,
         overwrite: Annotated[
-            bool, Field(description="Replace the file if it already exists.")
+            bool,
+            Field(description="Replace output_path if it exists. Default false. Not with append."),
         ] = False,
     ) -> SubtitleExport:
         video_id = parse_video_id(video)

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
@@ -71,27 +73,95 @@ SEARCH_DESCRIPTION = (
     "other words must all appear in the same caption segment. Hits are ranked by relevance, at "
     "most per_video per video (total_matches shows how many exist), limited by limit (1-100). "
     "Each hit has the text, a [marked] snippet and a link to the exact second: cite hits with "
-    "their links. video_ids restricts the search to some videos."
+    "their links. video_ids restricts the search to some videos. Use this to search your whole "
+    "indexed library at once; to search inside ONE video that is not indexed, use "
+    "search_transcript instead."
 )
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="get_channel_info", description=CHANNEL_DESCRIPTION)
-    async def get_channel_info(channel: str, refresh: bool = False) -> ChannelInfo:
+    @server.tool(
+        name="get_channel_info",
+        description=CHANNEL_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
+    async def get_channel_info(
+        channel: Annotated[
+            str,
+            Field(description="Channel ID (UC...), @handle, or a youtube.com channel/handle URL."),
+        ],
+        refresh: Annotated[
+            bool, Field(description="Ignore the 24-hour cache and re-fetch. Default false.")
+        ] = False,
+    ) -> ChannelInfo:
         return await get_channel(deps, channel, refresh=refresh)
 
-    @server.tool(name="list_videos", description=LIST_DESCRIPTION)
+    @server.tool(
+        name="list_videos",
+        description=LIST_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def list_videos_tool(
-        source: Literal["playlist", "channel", "search"],
-        ref: str,
-        limit: int = 50,
-        cursor: str | None = None,
-        details: bool = False,
-        order: Literal["relevance", "date", "viewCount", "rating"] | None = None,
-        published_after: str | None = None,
-        published_before: str | None = None,
-        region_code: str | None = None,
-        relevance_language: str | None = None,
+        source: Annotated[
+            Literal["playlist", "channel", "search"],
+            Field(
+                description="What to list: a 'playlist', a 'channel' (all uploads) or a 'search'."
+            ),
+        ],
+        ref: Annotated[
+            str,
+            Field(
+                description="Playlist ID or URL, channel ID/@handle/URL, or the search query, "
+                "depending on source."
+            ),
+        ],
+        limit: Annotated[
+            int, Field(description="Max videos to return, 1 to 500. Default 50.")
+        ] = 50,
+        cursor: Annotated[
+            str | None,
+            Field(
+                description="next_cursor of the previous call (same source and ref) to continue. "
+                "Default: start at the beginning."
+            ),
+        ] = None,
+        details: Annotated[
+            bool,
+            Field(
+                description="Also fetch duration, views and is_short (1 extra quota unit per 50 "
+                "videos). Default false."
+            ),
+        ] = False,
+        order: Annotated[
+            Literal["relevance", "date", "viewCount", "rating"] | None,
+            Field(description="Search only: sort order. Default: relevance."),
+        ] = None,
+        published_after: Annotated[
+            str | None,
+            Field(description="Search only: ISO 8601 timestamp; only videos published after it."),
+        ] = None,
+        published_before: Annotated[
+            str | None,
+            Field(description="Search only: ISO 8601 timestamp; only videos published before it."),
+        ] = None,
+        region_code: Annotated[
+            str | None,
+            Field(description="Search only: two-letter country code to bias results, e.g. 'US'."),
+        ] = None,
+        relevance_language: Annotated[
+            str | None,
+            Field(description="Search only: language code to bias results, e.g. 'en'."),
+        ] = None,
     ) -> VideoListing:
         return await list_videos(
             deps,
@@ -107,17 +177,62 @@ def register(server: MCPServer, deps: Deps) -> None:
             relevance_language=relevance_language,
         )
 
-    @server.tool(name="index_videos", description=INDEX_DESCRIPTION)
+    @server.tool(
+        name="index_videos",
+        description=INDEX_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=True,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def index_videos_tool(
-        videos: list[str] | None = None,
-        source: Literal["playlist", "channel"] | None = None,
-        ref: str | None = None,
-        limit: int = 50,
-        languages: list[str] | None = None,
-        prefer: Prefer = "manual",
-        refresh: bool = False,
-        max_per_call: int = 20,
-        remove: list[str] | None = None,
+        videos: Annotated[
+            list[str] | None,
+            Field(
+                description="Video URLs or IDs to index. Give this, or source with ref, or remove."
+            ),
+        ] = None,
+        source: Annotated[
+            Literal["playlist", "channel"] | None,
+            Field(description="Index a whole 'playlist' or 'channel'; needs ref and an API key."),
+        ] = None,
+        ref: Annotated[
+            str | None,
+            Field(description="Playlist ID/URL or channel ID/@handle/URL; used with source."),
+        ] = None,
+        limit: Annotated[
+            int,
+            Field(description="With source: how many listed videos to consider. Default 50."),
+        ] = 50,
+        languages: Annotated[
+            list[str] | None,
+            Field(
+                description="Caption language codes in priority order. Default: ['en'], then any."
+            ),
+        ] = None,
+        prefer: Annotated[
+            Prefer,
+            Field(
+                description="'manual' (default): creator captions first; 'auto': automatic "
+                "captions first; 'any': language order first."
+            ),
+        ] = "manual",
+        refresh: Annotated[
+            bool, Field(description="Re-fetch videos that are already indexed. Default false.")
+        ] = False,
+        max_per_call: Annotated[
+            int,
+            Field(
+                description="Max videos fetched in this call, up to 100. Default 20. Call again "
+                "while `pending` is not empty."
+            ),
+        ] = 20,
+        remove: Annotated[
+            list[str] | None,
+            Field(description="Video IDs to delete from the library. Give instead of the others."),
+        ] = None,
     ) -> IndexResult:
         given = [videos is not None, source is not None or ref is not None, remove is not None]
         if sum(given) != 1 or (source is None) != (ref is None):
@@ -151,11 +266,29 @@ def register(server: MCPServer, deps: Deps) -> None:
             max_per_call=max_per_call,
         )
 
-    @server.tool(name="search_library", description=SEARCH_DESCRIPTION)
+    @server.tool(
+        name="search_library",
+        description=SEARCH_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,
+        ),
+    )
     async def search_library_tool(
-        query: str = "",
-        limit: int = 20,
-        video_ids: list[str] | None = None,
-        per_video: int = 3,
+        query: Annotated[
+            str,
+            Field(
+                description='Words to find; word* for a prefix, "quotes" for a phrase. '
+                "Empty (default) lists the library."
+            ),
+        ] = "",
+        limit: Annotated[int, Field(description="Max hits overall, 1 to 100. Default 20.")] = 20,
+        video_ids: Annotated[
+            list[str] | None,
+            Field(description="Only search these indexed video IDs. Default: the whole library."),
+        ] = None,
+        per_video: Annotated[int, Field(description="Max hits per video, 1 to 20. Default 3.")] = 3,
     ) -> SearchResult:
         return search_library(deps, query, limit=limit, video_ids=video_ids, per_video=per_video)

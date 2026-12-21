@@ -1,3 +1,5 @@
+<div align="center">
+
 # youtube-super-mcp
 
 [![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
@@ -15,6 +17,26 @@ Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtar�
 
 [English](README.md)
 
+</div>
+
+## İçindekiler
+
+- [Hızlı başlangıç (Claude Code eklentisi)](#hızlı-başlangıç-claude-code-eklentisi)
+- [Örnek](#örnek)
+- [Mimari](#mimari)
+- [Araçlar (21)](#araçlar-21)
+- [Skill'ler ve slash komutları](#skilller-ve-slash-komutları)
+- [Yapılandırma](#yapılandırma)
+- [YouTube Data API anahtarı](#youtube-data-api-anahtarı)
+- [Kendi kanalınız (OAuth)](#kendi-kanalınız-oauth)
+- [Altyazısız videolar](#altyazısız-videolar)
+- [Hız sınırları ve istek bütçesi](#hız-sınırları-ve-istek-bütçesi)
+- [Hukuk ve etik](#hukuk-ve-etik)
+- [Dürüst sınırlar](#dürüst-sınırlar)
+- [Glama kaydı](#glama-kaydı)
+- [Geliştirme](#geliştirme)
+- [Lisans](#lisans)
+
 Farkı nedir:
 
 - **Yerel ve ücretsiz.** Kendi makinenizde çalışır. Hesap yok, barındırılan servis yok, LLM maliyeti yok. Transkriptler için API anahtarı gerekmez.
@@ -24,7 +46,9 @@ Farkı nedir:
 - **Türkçeye uygun arama.** Aksansız yazılmış 10 test sorgusunun 10'u bulundu (diyakritik katlama).
 - **Yerel konuşma tanıma.** Whisper kendi makinenizde, 100 dil, Apple Silicon'da gerçek zamanın 30-140 katı hızında (mlx-whisper ile ölçüldü).
 
-Sayılar [docs/benchmark.md](docs/benchmark.md) dosyasından gelir. Örneklem küçüktür; kesin sıralama değil, büyüklük mertebesi olarak okuyun.
+Sayılar [docs/benchmark.md](docs/benchmark.md) dosyasından gelir. 
+> [!NOTE]
+> Örneklem küçüktür; kesin sıralama değil, büyüklük mertebesi olarak okuyun.
 
 ## Hızlı başlangıç (Claude Code eklentisi)
 
@@ -32,7 +56,7 @@ Sayılar [docs/benchmark.md](docs/benchmark.md) dosyasından gelir. Örneklem k�
 
 Şu iki komutu Claude Code'un içinde çalıştırın:
 
-```
+```text
 /plugin marketplace add yasinkocakdev/youtube-super-mcp
 /plugin install youtube-super-mcp@youtube-super-mcp
 ```
@@ -46,13 +70,14 @@ claude plugin install youtube-super-mcp@youtube-super-mcp
 
 Eklenti varsayılan olarak kullanıcınız için (tüm projeler) kurulur. Sunucuyu `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp` ile başlatır.
 
-İlk açılışta bağımlılıklar indirilir ve yaklaşık 30 saniyeye kadar sürebilir. Sunucu durumunu görmek için Claude Code içinde `/mcp` yazın. İlk açılışta başarısız görünürse Claude Code'u yeniden başlatın.
+> [!NOTE]
+> İlk açılışta bağımlılıklar indirilir ve yaklaşık 30 saniyeye kadar sürebilir. Sunucu durumunu görmek için Claude Code içinde `/mcp` yazın. İlk açılışta başarısız görünürse Claude Code'u yeniden başlatın.
 
 Claude Code araç adlarını şöyle gösterir. Eklenti kurulumu: `mcp__plugin_youtube-super-mcp_youtube-super-mcp__<tool>`. Düz MCP kurulumu: `mcp__youtube-super-mcp__<tool>`. Bu adlar `--allowedTools` ve izinler için gerekir.
 
 Sonra deneyin:
 
-```
+```text
 /yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
 ```
 
@@ -84,7 +109,8 @@ Claude Desktop ve diğer MCP istemcileri (stdio). Bunu `claude_desktop_config.js
 uvx --from "youtube-super-mcp[asr,vision]" youtube-super-mcp
 ```
 
-PyPI paketi yayımlanmış sürümdür. Henüz yayımlanmamış en güncel kodu çalıştırmak için `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp` kullanın.
+> [!TIP]
+> PyPI paketi yayımlanmış sürümdür. Henüz yayımlanmamış en güncel kodu çalıştırmak için `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp` kullanın.
 
 Kaynaktan (geliştirme):
 
@@ -115,14 +141,41 @@ Aynı çalıştırmada: 24 segment, id'ler kesintisiz, 5 sn'den büyük boşluk 
 
 Türkçe bir test cümlesinin yerel konuşma tanıması (macOS `say` sesi, mlx-whisper `base`, `docs/test-reports/phase4-e2e.md` dosyasından):
 
-```
+```text
 spoken: Merhaba, bu yerel konuşma tanıma için kısa bir deneme. Bugün hava çok güzel ve güneşli.
 base:   Merhaba, bu yer al konuşma tanımayı için kısa bir deneme, bugün hava çok güzel ve güneşli.
 ```
 
 Söylenen kelimelerin %87'si bulundu. Bu tek, temiz, sentetik bir cümledir; gerçek konuşmada sonuç daha kötü olur.
 
+## Mimari
+
+Sunucu yerelde stdio üzerinden çalışır ve hiçbir zaman LLM çağırmaz: dil işini kendi Claude'unuz yapar. YouTube'un herkese açık altyazı parçasından, isteğe bağlı anahtarlarla resmi API'lerden okur ve her şeyi SQLite'ta önbelleğe alır. Ayrıntılar için [docs/architecture.md](docs/architecture.md) dosyasına bakın.
+
+```mermaid
+flowchart LR
+  A["Claude (Claude Code, Desktop veya başka bir MCP istemcisi)"]
+  subgraph S["youtube-super-mcp (yerel, stdio)"]
+    T["Araçlar: girdi doğrulama"]
+    C["Çekirdek: parçalama, arama, bölümler, anlar"]
+    G["Korumalar: kota, hız sınırı, devre kesici, isteğe bağlı bayraklar"]
+    DB[("FTS5 ile SQLite önbelleği")]
+    M["Yerel medya: Whisper, kareler ve OCR, ffmpeg klipleri"]
+  end
+  A <-->|"stdio üzerinden MCP"| T
+  T --> C --> G
+  C <--> DB
+  T --> M
+  G --> TT["Altyazı parçası (timedtext)"]
+  G --> DAPI["YouTube Data API v3"]
+  G --> AAPI["YouTube Analytics API (OAuth)"]
+  G --> OE["oEmbed"]
+```
+
 ## Araçlar (21)
+
+<details>
+<summary><b>21 aracın tamamı</b></summary>
 
 | Araç | Ne yapar | Gerekenler |
 |---|---|---|
@@ -156,6 +209,8 @@ Söylenen kelimelerin %87'si bulundu. Bu tek, temiz, sentetik bir cümledir; ger
 | **Durum** | | |
 | `server_status` | Yapılandırma bayrakları (sırlar asla), kovaya göre kota, önbellek boyutu, sürümler. | yok |
 
+</details>
+
 Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik çıplak ID olarak verilebilir.
 
 ## Skill'ler ve slash komutları
@@ -163,6 +218,9 @@ Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik 
 Adlar Türkçe kısaltmalardır: yt = YouTube, ozet = özet, cevir = çevir, sor = sor, notlar = notlar, yorumlar = yorumlar, tarif = tarif, adimlar = adımlar, kod = kod, urunler = ürünler, sponsor = sponsor, seo = SEO, kapak = kapak resmi (thumbnail), shorts = Shorts.
 
 Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemcileri için MCP prompt'ları olarak da vardır; prompt adları aşağıdadır. Skill'ler bir YouTube URL'si veya ID'si alır, çoğu isteğe bağlı bir dil de alır.
+
+<details>
+<summary><b>13 skill ve MCP prompt</b></summary>
 
 | Skill | MCP prompt | Ne yapar |
 |---|---|---|
@@ -180,11 +238,19 @@ Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemc
 | `/yt-kapak` | `thumbnail_brief` | Kendi videonuz için: gerçek anlara bağlı üç kapak fikri. |
 | `/yt-shorts` | `shorts_plan` | `cut_clips` için kanca, altyazı ve kesim listesiyle 3-5 Shorts planı. |
 
+</details>
+
 Çıktı dili mesajlarınızın diline veya verdiğiniz dile uyar.
 
 ## Yapılandırma
 
-Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. Bkz. [.env.example](.env.example). Gerçek değerleri asla commit etmeyin.
+Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. Bkz. [.env.example](.env.example).
+
+> [!WARNING]
+> Gerçek değerleri asla commit etmeyin.
+
+<details>
+<summary><b>Tüm yapılandırma değişkenleri</b></summary>
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|
@@ -198,6 +264,8 @@ Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. B
 | `YOUTUBE_OAUTH_CLIENT_ID` | boş | Kendi kanalınız için OAuth istemci ID'si (Desktop app türü). |
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | boş | OAuth istemci sırrı. |
 | `YTSM_TOKEN_PATH` | `<kullanıcı yapılandırma dizini>/youtube-super-mcp/oauth_token.json` | Token dosyasının yeri (mod 0600). |
+
+</details>
 
 ### API anahtarınızı ayarlama
 
@@ -231,6 +299,9 @@ Kota: Data API günde 10.000 birim verir (Pasifik Saati ile gece yarısı sıfı
 
 İsteğe bağlı. Yalnızca `my_channel_analytics` ve `post_comment_reply` için gerekir. Google Cloud Console'da "Desktop app" türünde bir OAuth istemcisi oluşturun, YouTube Data API v3 ve YouTube Analytics API'yi etkinleştirin, kendinizi test kullanıcısı olarak ekleyin ve `YOUTUBE_OAUTH_CLIENT_ID` ile `YOUTUBE_OAUTH_CLIENT_SECRET` değişkenlerini ayarlayın. Bunları hem `auth login` çalıştırdığınız kabukta hem de sunucunun ortamında ayarlayın ([API anahtarınızı ayarlama](#api-anahtarınızı-ayarlama)). Sonra:
 
+<details>
+<summary><b>OAuth giriş komutları</b></summary>
+
 ```bash
 youtube-super-mcp auth login            # tarayıcı açar; salt okunur erişim
 youtube-super-mcp auth login --write    # yalnızca yorum yanıtı istiyorsanız
@@ -240,7 +311,10 @@ youtube-super-mcp auth logout           # token'ı Google'da iptal eder ve yerel
 
 `youtube-super-mcp` yalnızca bir araç olarak kurarsanız PATH'te olur: `uv tool install youtube-super-mcp`. Aksi halde uvx ile çalıştırın, örneğin `uvx youtube-super-mcp auth login`, ya da kaynak klonunda başına `uv run` ekleyin. Token dosyası mod 0600 ile saklanır.
 
-Yorum yanıtı iki adımlıdır. İlk çağrı bir önizleme ve bir `confirmation_id` döndürür (10 dakika geçerli). Siz açıkça onaylayınca, aynı metin ve `confirmation_id` ile yapılan ikinci çağrı yanıtı gönderir. `ALLOW_YOUTUBE_WRITE=true` ve `--write` ile giriş gerekir. Çağrı başına tek yanıt. Toplu veya otomatik yanıt yoktur; açık onayınız olmadan YouTube'a hiçbir şey gönderilmez.
+</details>
+
+> [!NOTE]
+> Yorum yanıtı iki adımlıdır. İlk çağrı bir önizleme ve bir `confirmation_id` döndürür (10 dakika geçerli). Siz açıkça onaylayınca, aynı metin ve `confirmation_id` ile yapılan ikinci çağrı yanıtı gönderir. `ALLOW_YOUTUBE_WRITE=true` ve `--write` ile giriş gerekir. Çağrı başına tek yanıt. Toplu veya otomatik yanıt yoktur; açık onayınız olmadan YouTube'a hiçbir şey gönderilmez.
 
 ## Altyazısız videolar
 
@@ -253,7 +327,8 @@ Varsayılan olarak indirme yoktur. İki yol var:
 
 ## Hız sınırları ve istek bütçesi
 
-Transkriptler YouTube'un herkese açık timedtext uç noktasından gelir. Bu **resmi bir API değildir**. Haber vermeden değişebilir veya sizi engelleyebilir.
+> [!WARNING]
+> Transkriptler YouTube'un herkese açık timedtext uç noktasından gelir. Bu **resmi bir API değildir**. Haber vermeden değişebilir veya sizi engelleyebilir.
 
 Sunucunun sizin için yaptıkları:
 
@@ -262,7 +337,8 @@ Sunucunun sizin için yaptıkları:
 - Devre kesicisi vardır. IP engeli yanıtında 10 dakika çağrı yapmaz ve ipuçlarıyla `IP_BLOCKED` döndürür.
 - İsteğe bağlı proxy kullanır (`YTSM_PROXY_URL`), yalnızca siz ayarlarsanız.
 
-Testlerimizde bir akşamda yaklaşık 90 istek geçici bir IP engeline yol açtı (ertesi gün kalktı). Bu yüzden toplu işleri küçük tutun, önbelleğe güvenin ve `index_videos`'u makul bir `max_per_call` ile kullanın. YouTube ayrıca altyazı çevirisi isteklerine (`translate_to`) 429 ile yanıt verir; çeviriyi Claude'a yaptırmak daha iyidir.
+> [!NOTE]
+> Testlerimizde bir akşamda yaklaşık 90 istek geçici bir IP engeline yol açtı (ertesi gün kalktı). Bu yüzden toplu işleri küçük tutun, önbelleğe güvenin ve `index_videos`'u makul bir `max_per_call` ile kullanın. YouTube ayrıca altyazı çevirisi isteklerine (`translate_to`) 429 ile yanıt verir; çeviriyi Claude'a yaptırmak daha iyidir.
 
 ### Çeviri
 
@@ -270,7 +346,9 @@ Testlerimizde bir akşamda yaklaşık 90 istek geçici bir IP engeline yol açt�
 
 ## Hukuk ve etik
 
-- **Medya indirme varsayılan olarak KAPALIDIR** ve YouTube Hizmet Şartları'nı ihlal edebilir. Yalnızca size ait veya indirme izniniz olan içerik için açın.
+> [!WARNING]
+> **Medya indirme varsayılan olarak KAPALIDIR** ve YouTube Hizmet Şartları'nı ihlal edebilir. Yalnızca size ait veya indirme izniniz olan içerik için açın.
+
 - DRM veya erişim kısıtlamalarını aşma yoktur. Özel, yaş kısıtlı veya ücretli içerik yoktur.
 - Çıktılar kişisel kullanım ve analiz içindir. Transkriptleri yeniden yayımlamayın.
 - Açık onayınız olmadan YouTube'a hiçbir şey gönderilmez. Toplu yanıt yok, spam yok.

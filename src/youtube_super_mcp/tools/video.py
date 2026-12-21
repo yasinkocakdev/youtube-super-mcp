@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
@@ -56,22 +58,86 @@ def _is_shorts_url(ref: str) -> bool:
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="get_video_info", description=DESCRIPTION)
-    async def get_video_info(video: str, refresh: bool = False) -> VideoInfo:
+    @server.tool(
+        name="get_video_info",
+        description=DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
+    async def get_video_info(
+        video: Annotated[
+            str,
+            Field(description="YouTube video URL (watch, youtu.be, shorts, live, embed) or ID."),
+        ],
+        refresh: Annotated[
+            bool, Field(description="Ignore the 6-hour cache and re-fetch. Default false.")
+        ] = False,
+    ) -> VideoInfo:
         video_id = parse_video_id(video)
         return await load_video_info(
             deps, video_id, is_short_hint=True if _is_shorts_url(video) else None, refresh=refresh
         )
 
-    @server.tool(name="get_trending", description=TRENDING_DESCRIPTION)
+    @server.tool(
+        name="get_trending",
+        description=TRENDING_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def get_trending(
-        region_code: str = "US", category_id: str | None = None, limit: int = 25
+        region_code: Annotated[
+            str, Field(description="Two-letter country code, e.g. 'US' or 'TR'. Default 'US'.")
+        ] = "US",
+        category_id: Annotated[
+            str | None,
+            Field(
+                description="Numeric video category ID, e.g. '10' Music, '20' Gaming. "
+                "Default: all categories."
+            ),
+        ] = None,
+        limit: Annotated[
+            int, Field(description="Number of videos to return, 1 to 200. Default 25.")
+        ] = 25,
     ) -> stats.Trending:
         return await stats.get_trending(deps, region_code, category_id, limit)
 
-    @server.tool(name="track_stats", description=TRACK_DESCRIPTION)
+    @server.tool(
+        name="track_stats",
+        description=TRACK_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
     async def track_stats(
-        mode: Literal["snapshot", "history"], videos: list[str], since: str | None = None
+        mode: Annotated[
+            Literal["snapshot", "history"],
+            Field(
+                description="'snapshot' records current counts (needs an API key); "
+                "'history' reads stored snapshots (local, free)."
+            ),
+        ],
+        videos: Annotated[
+            list[str],
+            Field(description="1 to 500 video URLs or IDs, in snapshot and history mode."),
+        ],
+        since: Annotated[
+            str | None,
+            Field(
+                description="history only: ISO date or time; earlier snapshots are left out. "
+                "Default: all snapshots. Invalid with mode='snapshot'."
+            ),
+        ] = None,
     ) -> stats.TrackStatsResult:
         if mode == "snapshot":
             if since is not None:

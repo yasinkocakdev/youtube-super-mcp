@@ -1,11 +1,13 @@
+<!-- mcp-name: io.github.yasinkocakdev/youtube-super-mcp -->
+
+<div align="center">
+
 # youtube-super-mcp
 
 [![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/releases)
 [![PyPI](https://img.shields.io/pypi/v/youtube-super-mcp)](https://pypi.org/project/youtube-super-mcp/)
-
-<!-- mcp-name: io.github.yasinkocakdev/youtube-super-mcp -->
 
 Give Claude any captioned YouTube video as a timestamped, searchable, cached transcript.\
 Summaries, translation, Q&A and notes run in your own Claude through 13 skills; the server never calls an LLM.\
@@ -17,6 +19,26 @@ Local, free and MIT licensed: no account, and no API key needed for transcripts.
 
 [Türkçe](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/README.tr.md)
 
+</div>
+
+## Contents
+
+- [Quick start (Claude Code plugin)](#quick-start-claude-code-plugin)
+- [Example](#example)
+- [Architecture](#architecture)
+- [Tools (21)](#tools-21)
+- [Skills and slash commands](#skills-and-slash-commands)
+- [Configuration](#configuration)
+- [YouTube Data API key](#youtube-data-api-key)
+- [Your own channel (OAuth)](#your-own-channel-oauth)
+- [Videos without captions](#videos-without-captions)
+- [Rate limits and request budget](#rate-limits-and-request-budget)
+- [Legal and ethics](#legal-and-ethics)
+- [Honest limits](#honest-limits)
+- [Glama listing](#glama-listing)
+- [Development](#development)
+- [License](#license)
+
 What makes it different:
 
 - **Local and free.** It runs on your machine. No account, no hosted service, no LLM cost. Transcripts need no API key.
@@ -26,7 +48,9 @@ What makes it different:
 - **Turkish-aware search.** Diacritic folding found 10/10 test queries typed without diacritics.
 - **Local speech recognition.** Whisper on your machine, 100 languages, 30-140x realtime on Apple Silicon (measured with mlx-whisper).
 
-Numbers come from [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md). Sample sizes are small; treat them as orders of magnitude.
+Numbers come from [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md). 
+> [!NOTE]
+> Sample sizes are small; treat them as orders of magnitude.
 
 ## Quick start (Claude Code plugin)
 
@@ -34,7 +58,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it fetch
 
 Run these two commands inside Claude Code:
 
-```
+```text
 /plugin marketplace add yasinkocakdev/youtube-super-mcp
 /plugin install youtube-super-mcp@youtube-super-mcp
 ```
@@ -48,13 +72,14 @@ claude plugin install youtube-super-mcp@youtube-super-mcp
 
 The plugin is installed for your user (all projects) by default. It starts the server with `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp`.
 
-The first start downloads dependencies and can take up to about 30 seconds. Type `/mcp` inside Claude Code to see the server status. If it shows as failed on the very first start, restart Claude Code.
+> [!NOTE]
+> The first start downloads dependencies and can take up to about 30 seconds. Type `/mcp` inside Claude Code to see the server status. If it shows as failed on the very first start, restart Claude Code.
 
 Claude Code names the tools like this. Plugin install: `mcp__plugin_youtube-super-mcp_youtube-super-mcp__<tool>`. Plain MCP install: `mcp__youtube-super-mcp__<tool>`. You need these names for `--allowedTools` and permissions.
 
 Then try:
 
-```
+```text
 /yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
 ```
 
@@ -86,7 +111,8 @@ With optional extras:
 uvx --from "youtube-super-mcp[asr,vision]" youtube-super-mcp
 ```
 
-The PyPI package is the released version. To run the latest unreleased code instead, use `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp`.
+> [!TIP]
+> The PyPI package is the released version. To run the latest unreleased code instead, use `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp`.
 
 From source (development):
 
@@ -117,14 +143,41 @@ The same run: 24 segments, ids contiguous, no gap over 5 s, first cold fetch 1.1
 
 Local speech recognition of a Turkish test sentence (macOS `say` voice, mlx-whisper `base`, from `docs/test-reports/phase4-e2e.md`):
 
-```
+```text
 spoken: Merhaba, bu yerel konuşma tanıma için kısa bir deneme. Bugün hava çok güzel ve güneşli.
 base:   Merhaba, bu yer al konuşma tanımayı için kısa bir deneme, bugün hava çok güzel ve güneşli.
 ```
 
 87 % of the spoken words were found. This is one clean synthetic sentence; real speech will be worse.
 
+## Architecture
+
+The server runs locally over stdio and never calls an LLM: your own Claude does all the language work. It reads from YouTube's public caption track and, with the optional keys, the official APIs, and caches everything in SQLite. See [docs/architecture.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/architecture.md) for details.
+
+```mermaid
+flowchart LR
+  A["Claude (Claude Code, Desktop or another MCP client)"]
+  subgraph S["youtube-super-mcp (local, stdio)"]
+    T["Tools: input validation"]
+    C["Core: chunking, search, chapters, moments"]
+    G["Guards: quota, rate limit, circuit breaker, opt-in flags"]
+    DB[("SQLite cache with FTS5")]
+    M["Local media: Whisper, frames and OCR, ffmpeg clips"]
+  end
+  A <-->|"MCP over stdio"| T
+  T --> C --> G
+  C <--> DB
+  T --> M
+  G --> TT["Caption track (timedtext)"]
+  G --> DAPI["YouTube Data API v3"]
+  G --> AAPI["YouTube Analytics API (OAuth)"]
+  G --> OE["oEmbed"]
+```
+
 ## Tools (21)
+
+<details>
+<summary><b>All 21 tools</b></summary>
 
 | Tool | What it does | Needs |
 |---|---|---|
@@ -158,6 +211,8 @@ base:   Merhaba, bu yer al konuşma tanımayı için kısa bir deneme, bugün ha
 | **Status** | | |
 | `server_status` | Config flags (never secrets), quota per bucket, cache size, versions. | nothing |
 
+</details>
+
 A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) or a bare 11-character ID.
 
 ## Skills and slash commands
@@ -165,6 +220,9 @@ A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) o
 The names are Turkish: yt = YouTube, ozet = summary, cevir = translate, sor = ask, notlar = notes, yorumlar = comments, tarif = recipe, adimlar = steps, kod = code, urunler = products, sponsor = sponsor, seo = SEO, kapak = thumbnail, shorts = Shorts.
 
 The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP prompts (for other MCP clients), with the prompt names below. Skills take a YouTube URL or ID, and most take an optional language.
+
+<details>
+<summary><b>13 skills and MCP prompts</b></summary>
 
 | Skill | MCP prompt | What it does |
 |---|---|---|
@@ -182,11 +240,19 @@ The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP promp
 | `/yt-kapak` | `thumbnail_brief` | For your own video: three thumbnail concepts tied to real moments. |
 | `/yt-shorts` | `shorts_plan` | Plan 3-5 Shorts with hooks, captions and a cut list for `cut_clips`. |
 
+</details>
+
 The output language follows your messages, or the language you pass.
 
 ## Configuration
 
-Set these as environment variables or in your MCP client's `env` block. See [.env.example](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/.env.example). Never commit real values.
+Set these as environment variables or in your MCP client's `env` block. See [.env.example](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/.env.example).
+
+> [!WARNING]
+> Never commit real values.
+
+<details>
+<summary><b>All configuration variables</b></summary>
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -200,6 +266,8 @@ Set these as environment variables or in your MCP client's `env` block. See [.en
 | `YOUTUBE_OAUTH_CLIENT_ID` | empty | OAuth client ID for your own channel (Desktop app type). |
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | empty | OAuth client secret. |
 | `YTSM_TOKEN_PATH` | `<user config dir>/youtube-super-mcp/oauth_token.json` | Token file location (mode 0600). |
+
+</details>
 
 ### Setting your API key
 
@@ -233,6 +301,9 @@ Quota: the Data API gives 10,000 units per day (resets at midnight Pacific Time)
 
 Optional. Needed only for `my_channel_analytics` and `post_comment_reply`. Create an OAuth client of type "Desktop app" in Google Cloud Console, enable YouTube Data API v3 and YouTube Analytics API, add yourself as a test user, and set `YOUTUBE_OAUTH_CLIENT_ID` and `YOUTUBE_OAUTH_CLIENT_SECRET`. Set them in the shell where you run `auth login`, and also in the server's environment (see [Setting your API key](#setting-your-api-key)). Then:
 
+<details>
+<summary><b>OAuth login commands</b></summary>
+
 ```bash
 youtube-super-mcp auth login            # opens a browser; read-only access
 youtube-super-mcp auth login --write    # only if you want comment replies
@@ -242,7 +313,10 @@ youtube-super-mcp auth logout           # revoke the token at Google and delete 
 
 `youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install youtube-super-mcp`. Otherwise run it through uvx, for example `uvx youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
 
-Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
+</details>
+
+> [!NOTE]
+> Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
 
 ## Videos without captions
 
@@ -255,7 +329,8 @@ There is no default download. Two paths:
 
 ## Rate limits and request budget
 
-Transcripts come from YouTube's public timedtext endpoint. This is **not an official API**. It can change or block you without notice.
+> [!WARNING]
+> Transcripts come from YouTube's public timedtext endpoint. This is **not an official API**. It can change or block you without notice.
 
 What the server does for you:
 
@@ -264,7 +339,8 @@ What the server does for you:
 - Has a circuit breaker. On an IP-block response it stops calling for 10 minutes and returns `IP_BLOCKED` with hints.
 - Optionally uses a proxy (`YTSM_PROXY_URL`), only if you set it.
 
-In our tests, about 90 requests in one evening triggered a temporary IP block (it lifted by the next day). So keep batches small, rely on the cache, and use `index_videos` with a modest `max_per_call`. YouTube also answers caption translation requests (`translate_to`) with 429, so translation is better done by Claude.
+> [!NOTE]
+> In our tests, about 90 requests in one evening triggered a temporary IP block (it lifted by the next day). So keep batches small, rely on the cache, and use `index_videos` with a modest `max_per_call`. YouTube also answers caption translation requests (`translate_to`) with 429, so translation is better done by Claude.
 
 ### Translation
 
@@ -272,7 +348,9 @@ In our tests, about 90 requests in one evening triggered a temporary IP block (i
 
 ## Legal and ethics
 
-- **Media download is OFF by default** and may violate YouTube's Terms of Service. Turn it on only for content you own or have permission to download.
+> [!WARNING]
+> **Media download is OFF by default** and may violate YouTube's Terms of Service. Turn it on only for content you own or have permission to download.
+
 - No bypass of DRM or access restrictions. No private, age-restricted or paid content.
 - Outputs are for your personal use and analysis. Do not republish transcripts.
 - Nothing is ever posted to YouTube without your explicit confirmation. No bulk replies, no spam.

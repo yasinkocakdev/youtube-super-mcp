@@ -7,7 +7,7 @@
       "name": "youtube-super-mcp",
       "source": "./",
       "description": "YouTube MCP server and skills for Claude: transcripts, search, chunking, subtitles export, channels and playlists, comments, library search, trending, local ASR/OCR/clips and own-channel analytics. The server never calls an LLM.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }
