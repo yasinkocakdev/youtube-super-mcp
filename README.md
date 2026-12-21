@@ -302,7 +302,7 @@ Quota: the Data API gives 10,000 units per day (resets at midnight Pacific Time)
 Optional. Needed only for `my_channel_analytics` and `post_comment_reply`. Create an OAuth client of type "Desktop app" in Google Cloud Console, enable YouTube Data API v3 and YouTube Analytics API, add yourself as a test user, and set `YOUTUBE_OAUTH_CLIENT_ID` and `YOUTUBE_OAUTH_CLIENT_SECRET`. Set them in the shell where you run `auth login`, and also in the server's environment (see [Setting your API key](#setting-your-api-key)). Then:
 
 <details>
-<summary><b>OAuth login commands and comment replies</b></summary>
+<summary><b>OAuth login commands</b></summary>
 
 ```bash
 youtube-super-mcp auth login            # opens a browser; read-only access
@@ -313,10 +313,10 @@ youtube-super-mcp auth logout           # revoke the token at Google and delete 
 
 `youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install youtube-super-mcp`. Otherwise run it through uvx, for example `uvx youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
 
+</details>
+
 > [!NOTE]
 > Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
-
-</details>
 
 ## Videos without captions
 

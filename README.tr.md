@@ -300,7 +300,7 @@ Kota: Data API günde 10.000 birim verir (Pasifik Saati ile gece yarısı sıfı
 İsteğe bağlı. Yalnızca `my_channel_analytics` ve `post_comment_reply` için gerekir. Google Cloud Console'da "Desktop app" türünde bir OAuth istemcisi oluşturun, YouTube Data API v3 ve YouTube Analytics API'yi etkinleştirin, kendinizi test kullanıcısı olarak ekleyin ve `YOUTUBE_OAUTH_CLIENT_ID` ile `YOUTUBE_OAUTH_CLIENT_SECRET` değişkenlerini ayarlayın. Bunları hem `auth login` çalıştırdığınız kabukta hem de sunucunun ortamında ayarlayın ([API anahtarınızı ayarlama](#api-anahtarınızı-ayarlama)). Sonra:
 
 <details>
-<summary><b>OAuth giriş komutları ve yorum yanıtı</b></summary>
+<summary><b>OAuth giriş komutları</b></summary>
 
 ```bash
 youtube-super-mcp auth login            # tarayıcı açar; salt okunur erişim
@@ -311,10 +311,10 @@ youtube-super-mcp auth logout           # token'ı Google'da iptal eder ve yerel
 
 `youtube-super-mcp` yalnızca bir araç olarak kurarsanız PATH'te olur: `uv tool install youtube-super-mcp`. Aksi halde uvx ile çalıştırın, örneğin `uvx youtube-super-mcp auth login`, ya da kaynak klonunda başına `uv run` ekleyin. Token dosyası mod 0600 ile saklanır.
 
+</details>
+
 > [!NOTE]
 > Yorum yanıtı iki adımlıdır. İlk çağrı bir önizleme ve bir `confirmation_id` döndürür (10 dakika geçerli). Siz açıkça onaylayınca, aynı metin ve `confirmation_id` ile yapılan ikinci çağrı yanıtı gönderir. `ALLOW_YOUTUBE_WRITE=true` ve `--write` ile giriş gerekir. Çağrı başına tek yanıt. Toplu veya otomatik yanıt yoktur; açık onayınız olmadan YouTube'a hiçbir şey gönderilmez.
-
-</details>
 
 ## Altyazısız videolar
 
