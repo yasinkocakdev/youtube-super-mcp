@@ -215,7 +215,7 @@ Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik 
 
 ## Skill'ler ve slash komutları
 
-Adlar Türkçe kısaltmalardır: yt = YouTube, ozet = özet, cevir = çevir, sor = sor, notlar = notlar, yorumlar = yorumlar, tarif = tarif, adimlar = adımlar, kod = kod, urunler = ürünler, sponsor = sponsor, seo = SEO, kapak = kapak resmi (thumbnail), shorts = Shorts.
+Komutlar bir videoyu özetler, çevirir ve sorularınızı yanıtlar; ders notu, tarif, adım, kod, ürün ve sponsor bilgisini çıkarır; yorumları inceler; kendi videonuz için SEO, kapak ve Shorts fikirleri hazırlar.
 
 Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemcileri için MCP prompt'ları olarak da vardır; prompt adları aşağıdadır. Skill'ler bir YouTube URL'si veya ID'si alır, çoğu isteğe bağlı bir dil de alır.
 
