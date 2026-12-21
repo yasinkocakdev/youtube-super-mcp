@@ -1,0 +1,27 @@
+{
+  "kind": "youtube#videoListResponse",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "id": "abcdefghijk",
+      "snippet": {
+        "publishedAt": "2023-11-22T18:00:00Z",
+        "channelId": "UCsyntheticchannel0000001",
+        "title": "Synthetic talk about models",
+        "description": "A synthetic description.\n0:00 Giriş\n5:00 Büyük Dil Modelleri\n20:30 Sonuç",
+        "thumbnails": {
+          "default": {"url": "https://img.example/default.jpg", "width": 120, "height": 90},
+          "high": {"url": "https://img.example/high.jpg", "width": 480, "height": 360},
+          "maxres": {"url": "https://img.example/maxres.jpg", "width": 1280, "height": 720}
+        },
+        "channelTitle": "Synthetic Channel",
+        "tags": ["llm", "talk"],
+        "categoryId": "28",
+        "defaultLanguage": "en",
+        "defaultAudioLanguage": "en-US"
+      },
+      "contentDetails": {"duration": "PT25M10S"},
+      "statistics": {"viewCount": "1234567", "likeCount": "4321", "commentCount": "99"}
+    }
+  ]
+}

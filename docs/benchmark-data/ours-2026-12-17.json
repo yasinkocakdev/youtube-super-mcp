@@ -1,0 +1,1057 @@
+{
+  "date": "2026-12-17",
+  "python": "3.13.18",
+  "offline": {
+    "asr_languages": {
+      "count": 100,
+      "source": "mlx_whisper.tokenizer.LANGUAGES",
+      "has_en_tr": true
+    },
+    "recordings": {
+      "en": {
+        "voice": "Samantha",
+        "duration_s": 28.54,
+        "ref_words": 98,
+        "text": "The quick brown fox jumps over the lazy dog near the river bank. Today we are going to talk about how computers learn from examples. A neural network is made of many small units that pass numbers to each other. During training the network sees thousands of pictures and slowly improves its guesses. When the training is finished we can ask it about a new picture it has never seen before. The answer is not magic, it is just a lot of careful arithmetic done very quickly. Thank you for listening and see you in the next video."
+      },
+      "tr": {
+        "voice": "Yelda",
+        "duration_s": 32.86,
+        "ref_words": 62,
+        "text": "Merhaba arkadaşlar, bugün sizlere bilgisayarların örneklerden nasıl öğrendiğini anlatacağım. Yapay sinir ağı birbirine sayı gönderen çok sayıda küçük birimden oluşur. Eğitim sırasında ağ binlerce resim görür ve tahminlerini yavaş yavaş geliştirir. Eğitim bittiğinde ona daha önce hiç görmediği yeni bir resmi sorabiliriz. Cevap bir sihir değildir, sadece çok hızlı yapılan dikkatli bir hesaplamadır. Dinlediğiniz için teşekkür ederim, bir sonraki videoda görüşmek üzere."
+      }
+    },
+    "asr": [
+      {
+        "model": "tiny",
+        "lang": "en",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 1.05,
+        "first_run_elapsed_s": 1.034,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 28.54,
+        "realtime_factor": 0.037,
+        "total_segments": 8,
+        "wer": {
+          "ref_words": 98,
+          "hyp_words": 97,
+          "edits": 3,
+          "wer": 0.0306
+        },
+        "wer_ascii_fold": {
+          "ref_words": 98,
+          "hyp_words": 97,
+          "edits": 2,
+          "wer": 0.0204
+        },
+        "hypothesis": "The quick-brown fox jumps over the lazy dog near the river bank. Today we are going to talk about how computers learn from examples. Anurol network is made of many small units that pass numbers to each other. During training the network sees thousands of pictures and slowly improves its guesses. When the training is finished we can ask it about a new picture it has never seen before. The answer is not magic. It is just a lot of careful arithmetic done very quickly. Thank you for listening and see you in the next video."
+      },
+      {
+        "model": "tiny",
+        "lang": "tr",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 0.23,
+        "first_run_elapsed_s": 0.221,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 32.86,
+        "realtime_factor": 0.007,
+        "total_segments": 6,
+        "wer": {
+          "ref_words": 62,
+          "hyp_words": 61,
+          "edits": 9,
+          "wer": 0.1452
+        },
+        "wer_ascii_fold": {
+          "ref_words": 62,
+          "hyp_words": 61,
+          "edits": 9,
+          "wer": 0.1452
+        },
+        "hypothesis": "Merhaba arkadaşlar, bugün sizlere bilgisayarların örneklerden nasıl öğrendiğini anlatacağım. Yapay seni ralabir birine sayı gönderen çok sayıda küçük birimden oluşur. Eytim sırasında abimler Ceresim görür ve tahminlerini yavaş yavaş geliştirir. Eytim bittiğinde ona daha önce hiç görmediği yeni bir resmi sorabiliriz. Cevap bir sehir değildir, sadece çok hızlı yapılan dikkatli bir hesaplamadır. Dinlediğiniz için teşekkür ederim, bir sonraki videoda görüşmek üzere."
+      },
+      {
+        "model": "base",
+        "lang": "en",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 0.71,
+        "first_run_elapsed_s": 0.709,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 28.54,
+        "realtime_factor": 0.025,
+        "total_segments": 7,
+        "wer": {
+          "ref_words": 98,
+          "hyp_words": 98,
+          "edits": 0,
+          "wer": 0.0
+        },
+        "wer_ascii_fold": {
+          "ref_words": 98,
+          "hyp_words": 98,
+          "edits": 0,
+          "wer": 0.0
+        },
+        "hypothesis": "The quick brown fox jumps over the lazy dog near the river bank. Today we are going to talk about how computers learn from examples. A neural network is made of many small units that pass numbers to each other. During training the network sees thousands of pictures and slowly improves its guesses. When the training is finished we can ask it about a new picture it has never seen before. The answer is not magic, it is just a lot of careful arithmetic done very quickly. Thank you for listening and see you in the next video."
+      },
+      {
+        "model": "base",
+        "lang": "tr",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 0.34,
+        "first_run_elapsed_s": 0.332,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 32.86,
+        "realtime_factor": 0.01,
+        "total_segments": 6,
+        "wer": {
+          "ref_words": 62,
+          "hyp_words": 61,
+          "edits": 9,
+          "wer": 0.1452
+        },
+        "wer_ascii_fold": {
+          "ref_words": 62,
+          "hyp_words": 61,
+          "edits": 9,
+          "wer": 0.1452
+        },
+        "hypothesis": "Merhaba arkadaşlar, bugün sizlere bilgi sayarların örneklerden nasıl öğrendiğini anlatacağım. Yapay siniralı birbirine sayı gönderen çok sayıda küçük birimden oluşur. Eğitim sırasında binler ceresim görül ve tahminlerini yavaş yavaş geliştirir. Eğitim bittiğinde ona daha önce hiç görmediği yeni bir resmi sorabiliriz. Cevap bir sehir değildir, sadece çok hızlı yapılan dikkatli bir hesaplamadır. Dinlediğiniz için teşekkür ederim, bir sonraki videoda görüşmek üzere."
+      },
+      {
+        "model": "small",
+        "lang": "en",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 1.0,
+        "first_run_elapsed_s": 0.991,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 28.54,
+        "realtime_factor": 0.035,
+        "total_segments": 8,
+        "wer": {
+          "ref_words": 98,
+          "hyp_words": 98,
+          "edits": 1,
+          "wer": 0.0102
+        },
+        "wer_ascii_fold": {
+          "ref_words": 98,
+          "hyp_words": 98,
+          "edits": 0,
+          "wer": 0.0
+        },
+        "hypothesis": "The quick brown fox jumps over the lazy dog near the river bank. Today we are going to talk about how computers learn from examples. A neural network is made of many small units that pass numbers to each other. During training the network sees thousands of pictures and slowly improves its guesses. When the training is finished we can ask it about a new picture it has never seen before. The answer is not magic. It is just a lot of careful arithmetic done very quickly. Thank you for listening and see you in the next video."
+      },
+      {
+        "model": "small",
+        "lang": "tr",
+        "engine": "mlx",
+        "model_in_hf_cache_before_run": true,
+        "first_run_wall_s": 0.81,
+        "first_run_elapsed_s": 0.771,
+        "includes_model_download": false,
+        "cached_rerun_wall_s": 0.004,
+        "cached_flag": true,
+        "audio_s": 32.86,
+        "realtime_factor": 0.025,
+        "total_segments": 6,
+        "wer": {
+          "ref_words": 62,
+          "hyp_words": 62,
+          "edits": 6,
+          "wer": 0.0968
+        },
+        "wer_ascii_fold": {
+          "ref_words": 62,
+          "hyp_words": 62,
+          "edits": 6,
+          "wer": 0.0968
+        },
+        "hypothesis": "Merhaba arkadaşlar, bugün sizlere bilgi sayarların örneklerden nasıl öğrendiğini anlatacağım. Yapay sinira'ı birbirine sayı gönderen çok sayıda küçük birimden oluşur. Eğitim sırasında binlerce resim görül ve tahminlerini yavaş yavaş geliştirir. Eğitim bittiğinde ona daha önce hiç görmediği yeni bir resmi sorabiliriz. Cevap bir sihir değildir, sadece çok hızlı yapılan dikkatli bir hesaplamadır. Dinlediğiniz için teşekkür ederim, bir sonraki videoda görüşmek üzere."
+      },
+      {
+        "model": "tiny",
+        "lang": "en (auto-detect)",
+        "detected": "en",
+        "wall_s": 0.59
+      },
+      {
+        "model": "tiny",
+        "lang": "tr (auto-detect)",
+        "detected": "tr",
+        "wall_s": 0.23
+      }
+    ],
+    "media": {
+      "video_s": 60.0,
+      "extract_frames_interval_10s": {
+        "first_s": 0.283,
+        "cached_s": 0.012,
+        "frames": 6,
+        "cached_flag": true
+      },
+      "extract_frames_scene_0.3": {
+        "first_s": 0.503,
+        "cached_s": 0.012,
+        "frames": 1,
+        "cached_flag": true
+      },
+      "cut_clips_3_horizontal": {
+        "wall_s": 1.438,
+        "n_files": 3
+      },
+      "cut_clips_3_vertical_1080x1920": {
+        "wall_s": 2.803,
+        "n_files": 3
+      }
+    },
+    "tool_calls_made": 20
+  },
+  "online": {
+    "cache_dir": "<scratch>/bench-cache",
+    "videos": {
+      "TEST_1": {
+        "expected_duration_s": 3588,
+        "expected_lang": "en",
+        "cold_list_transcript_languages": {
+          "wall_s": 1.126,
+          "cached_flag": false
+        },
+        "languages": {
+          "tracks": [
+            {
+              "language": "en",
+              "name": "English (auto-generated)",
+              "kind": "auto",
+              "translatable": true
+            }
+          ],
+          "n_tracks": 1,
+          "n_translation_targets": 16,
+          "translation_targets_sample": [
+            "ar",
+            "zh-Hant",
+            "nl",
+            "fr",
+            "de",
+            "hi",
+            "id",
+            "it"
+          ]
+        },
+        "cold_get_transcript": {
+          "wall_s": 1.286,
+          "cached_flag": false,
+          "total_segments": 1704
+        },
+        "completeness": {
+          "segments": 1704,
+          "ids_contiguous": true,
+          "first_start_s": 0.16,
+          "last_end_s": 3589.68,
+          "video_duration_s": 3588,
+          "coverage_last_end_over_duration": 1.0005,
+          "gaps_over_5s": 0,
+          "max_gap_s": 0,
+          "starts_sorted": true,
+          "meta": {
+            "video_id": "zjkBMFhNj_g",
+            "language": "en",
+            "language_name": "English (auto-generated)",
+            "kind": "auto",
+            "is_translation": false,
+            "translated_from": null,
+            "source": "youtube-timedtext",
+            "fetched_at": 1797486824
+          }
+        },
+        "speed_cached": {
+          "get_transcript_text_first_page": {
+            "median_s": 0.0054,
+            "runs_s": [
+              0.0054,
+              0.0053,
+              0.0058
+            ]
+          },
+          "get_transcript_segments_first_page": {
+            "median_s": 0.0093,
+            "runs_s": [
+              0.0098,
+              0.0092,
+              0.0093
+            ]
+          },
+          "get_transcript_srt_first_page": {
+            "median_s": 0.0067,
+            "runs_s": [
+              0.0067,
+              0.0068,
+              0.0064
+            ]
+          },
+          "search_transcript_keyword": {
+            "median_s": 0.0087,
+            "runs_s": [
+              0.0106,
+              0.0084,
+              0.0087
+            ]
+          },
+          "search_transcript_fuzzy": {
+            "median_s": 0.0137,
+            "runs_s": [
+              0.0137,
+              0.0137,
+              0.0143
+            ]
+          },
+          "get_chunks_auto": {
+            "median_s": 0.0048,
+            "runs_s": [
+              0.005,
+              0.0048,
+              0.0047
+            ]
+          },
+          "get_moment_signals": {
+            "median_s": 0.0246,
+            "runs_s": [
+              0.0249,
+              0.0246,
+              0.0246
+            ]
+          },
+          "export_subtitles_srt_file": {
+            "median_s": 0.0067,
+            "runs_s": [
+              0.0067,
+              0.0285,
+              0.0066
+            ]
+          }
+        },
+        "export_result": {
+          "path": "<scratch>/bench-work/online/zjkBMFhNj_g.srt",
+          "is_complete": true,
+          "next_id": null,
+          "last_id": 1703
+        },
+        "search_accuracy": {
+          "phrases": [
+            {
+              "segment_id": 170,
+              "start": 364.039,
+              "phrase": "the one more"
+            },
+            {
+              "segment_id": 512,
+              "start": 1072.96,
+              "phrase": "manner so roughly"
+            },
+            {
+              "segment_id": 852,
+              "start": 1789.36,
+              "phrase": "raised to valuation"
+            },
+            {
+              "segment_id": 1193,
+              "start": 2494.48,
+              "phrase": "chpt can actually"
+            },
+            {
+              "segment_id": 1533,
+              "start": 3223.4,
+              "phrase": "background you can"
+            }
+          ],
+          "mode_fuzzy": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 4,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 4,
+              "top1": 3,
+              "precision_at_3": 0.8
+            }
+          },
+          "mode_keyword": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 4,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 0,
+              "top1": 0,
+              "precision_at_3": 0.0
+            }
+          }
+        },
+        "output_quality": {
+          "text_lines": 1704,
+          "text_lines_with_timestamp": 1704,
+          "text_pages": 4,
+          "text_max_page_chars": 19974,
+          "srt_get_transcript": {
+            "blocks": 1704,
+            "bad_blocks": 0,
+            "count_matches_segments": true
+          },
+          "vtt_get_transcript": {
+            "starts_with_WEBVTT": true,
+            "cues": 1704,
+            "bad_cue_times": 0,
+            "count_matches_segments": true
+          },
+          "srt_export_file": {
+            "blocks": 1704,
+            "bad_blocks": 0,
+            "count_matches_segments": true,
+            "bytes": 124590
+          },
+          "chunks": {
+            "max_tokens_500": {
+              "chunks": 33,
+              "max_est_tokens": 500,
+              "median_est_tokens": 495,
+              "all_within_limit": true,
+              "pages": 4,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_2000": {
+              "chunks": 9,
+              "max_est_tokens": 2000,
+              "median_est_tokens": 1995,
+              "all_within_limit": true,
+              "pages": 4,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_8000": {
+              "chunks": 3,
+              "max_est_tokens": 7996,
+              "median_est_tokens": 7994,
+              "all_within_limit": true,
+              "pages": 3,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            }
+          },
+          "chapters_available_without_key": false,
+          "moment_signals": {
+            "top": 15,
+            "warnings": [
+              "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so chapter_start is false everywhere and chapters is empty."
+            ],
+            "all_have_link": true
+          }
+        }
+      },
+      "TEST_2": {
+        "expected_duration_s": 927,
+        "expected_lang": "tr",
+        "cold_list_transcript_languages": {
+          "wall_s": 0.992,
+          "cached_flag": false
+        },
+        "languages": {
+          "tracks": [
+            {
+              "language": "tr",
+              "name": "Turkish (auto-generated)",
+              "kind": "auto",
+              "translatable": true
+            }
+          ],
+          "n_tracks": 1,
+          "n_translation_targets": 1,
+          "translation_targets_sample": [
+            "en"
+          ]
+        },
+        "cold_get_transcript": {
+          "wall_s": 1.103,
+          "cached_flag": false,
+          "total_segments": 385
+        },
+        "completeness": {
+          "segments": 385,
+          "ids_contiguous": true,
+          "first_start_s": 16.2,
+          "last_end_s": 924.96,
+          "video_duration_s": 927,
+          "coverage_last_end_over_duration": 0.9978,
+          "gaps_over_5s": 0,
+          "max_gap_s": 0,
+          "starts_sorted": true,
+          "meta": {
+            "video_id": "iLAQaJH0Esw",
+            "language": "tr",
+            "language_name": "Turkish (auto-generated)",
+            "kind": "auto",
+            "is_translation": false,
+            "translated_from": null,
+            "source": "youtube-timedtext",
+            "fetched_at": 1797486838
+          }
+        },
+        "speed_cached": {
+          "get_transcript_text_first_page": {
+            "median_s": 0.0038,
+            "runs_s": [
+              0.0037,
+              0.0038,
+              0.0045
+            ]
+          },
+          "get_transcript_segments_first_page": {
+            "median_s": 0.0067,
+            "runs_s": [
+              0.0067,
+              0.0067,
+              0.0067
+            ]
+          },
+          "get_transcript_srt_first_page": {
+            "median_s": 0.0041,
+            "runs_s": [
+              0.0041,
+              0.0041,
+              0.004
+            ]
+          },
+          "search_transcript_keyword": {
+            "median_s": 0.0043,
+            "runs_s": [
+              0.0048,
+              0.0043,
+              0.0043
+            ]
+          },
+          "search_transcript_fuzzy": {
+            "median_s": 0.006,
+            "runs_s": [
+              0.006,
+              0.0059,
+              0.0065
+            ]
+          },
+          "get_chunks_auto": {
+            "median_s": 0.0039,
+            "runs_s": [
+              0.0039,
+              0.0039,
+              0.0039
+            ]
+          },
+          "get_moment_signals": {
+            "median_s": 0.0097,
+            "runs_s": [
+              0.0097,
+              0.0099,
+              0.0097
+            ]
+          },
+          "export_subtitles_srt_file": {
+            "median_s": 0.004,
+            "runs_s": [
+              0.0047,
+              0.004,
+              0.004
+            ]
+          }
+        },
+        "export_result": {
+          "path": "<scratch>/bench-work/online/iLAQaJH0Esw.srt",
+          "is_complete": true,
+          "next_id": null,
+          "last_id": 384
+        },
+        "search_accuracy": {
+          "phrases": [
+            {
+              "segment_id": 38,
+              "start": 101.72,
+              "phrase": "bünyamin den fakat"
+            },
+            {
+              "segment_id": 115,
+              "start": 271.32,
+              "phrase": "bir nine vardı"
+            },
+            {
+              "segment_id": 192,
+              "start": 446.6,
+              "phrase": "adwaita adlı bu"
+            },
+            {
+              "segment_id": 273,
+              "start": 642.56,
+              "phrase": "pando ağacı 80"
+            },
+            {
+              "segment_id": 346,
+              "start": 835.16,
+              "phrase": "geçirdiğimizin çok da"
+            }
+          ],
+          "mode_fuzzy": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 3,
+              "top1": 3,
+              "precision_at_3": 0.6
+            },
+            "no_diacritics": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            }
+          },
+          "mode_keyword": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 0,
+              "top1": 0,
+              "precision_at_3": 0.0
+            },
+            "no_diacritics": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            }
+          }
+        },
+        "output_quality": {
+          "text_lines": 385,
+          "text_lines_with_timestamp": 385,
+          "text_pages": 1,
+          "text_max_page_chars": 14112,
+          "srt_get_transcript": {
+            "blocks": 385,
+            "bad_blocks": 0,
+            "count_matches_segments": true
+          },
+          "vtt_get_transcript": {
+            "starts_with_WEBVTT": true,
+            "cues": 385,
+            "bad_cue_times": 0,
+            "count_matches_segments": true
+          },
+          "srt_export_file": {
+            "blocks": 385,
+            "bad_blocks": 0,
+            "count_matches_segments": true,
+            "bytes": 25528
+          },
+          "chunks": {
+            "max_tokens_500": {
+              "chunks": 6,
+              "max_est_tokens": 499,
+              "median_est_tokens": 495.5,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_2000": {
+              "chunks": 2,
+              "max_est_tokens": 2000,
+              "median_est_tokens": 1379.0,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_8000": {
+              "chunks": 1,
+              "max_est_tokens": 2758,
+              "median_est_tokens": 2758,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            }
+          },
+          "chapters_available_without_key": false,
+          "moment_signals": {
+            "top": 13,
+            "warnings": [
+              "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so chapter_start is false everywhere and chapters is empty."
+            ],
+            "all_have_link": true
+          }
+        }
+      },
+      "TEST_3": {
+        "expected_duration_s": 55,
+        "expected_lang": "tr",
+        "cold_list_transcript_languages": {
+          "wall_s": 1.942,
+          "cached_flag": false
+        },
+        "languages": {
+          "tracks": [
+            {
+              "language": "tr",
+              "name": "Turkish (auto-generated)",
+              "kind": "auto",
+              "translatable": true
+            }
+          ],
+          "n_tracks": 1,
+          "n_translation_targets": 1,
+          "translation_targets_sample": [
+            "en"
+          ]
+        },
+        "cold_get_transcript": {
+          "wall_s": 1.127,
+          "cached_flag": false,
+          "total_segments": 24
+        },
+        "completeness": {
+          "segments": 24,
+          "ids_contiguous": true,
+          "first_start_s": 0.0,
+          "last_end_s": 55.4,
+          "video_duration_s": 55,
+          "coverage_last_end_over_duration": 1.0073,
+          "gaps_over_5s": 0,
+          "max_gap_s": 0,
+          "starts_sorted": true,
+          "meta": {
+            "video_id": "rnZ_rEMj6ms",
+            "language": "tr",
+            "language_name": "Turkish (auto-generated)",
+            "kind": "auto",
+            "is_translation": false,
+            "translated_from": null,
+            "source": "youtube-timedtext",
+            "fetched_at": 1797486853
+          }
+        },
+        "speed_cached": {
+          "get_transcript_text_first_page": {
+            "median_s": 0.0032,
+            "runs_s": [
+              0.0036,
+              0.0032,
+              0.0032
+            ]
+          },
+          "get_transcript_segments_first_page": {
+            "median_s": 0.0036,
+            "runs_s": [
+              0.0036,
+              0.0036,
+              0.0036
+            ]
+          },
+          "get_transcript_srt_first_page": {
+            "median_s": 0.0033,
+            "runs_s": [
+              0.0033,
+              0.0032,
+              0.0033
+            ]
+          },
+          "search_transcript_keyword": {
+            "median_s": 0.003,
+            "runs_s": [
+              0.003,
+              0.003,
+              0.0031
+            ]
+          },
+          "search_transcript_fuzzy": {
+            "median_s": 0.0032,
+            "runs_s": [
+              0.0032,
+              0.0033,
+              0.0032
+            ]
+          },
+          "get_chunks_auto": {
+            "median_s": 0.0034,
+            "runs_s": [
+              0.0034,
+              0.0035,
+              0.0034
+            ]
+          },
+          "get_moment_signals": {
+            "median_s": 0.0052,
+            "runs_s": [
+              0.0052,
+              0.0053,
+              0.0052
+            ]
+          },
+          "export_subtitles_srt_file": {
+            "median_s": 0.0033,
+            "runs_s": [
+              0.0034,
+              0.0033,
+              0.0032
+            ]
+          }
+        },
+        "export_result": {
+          "path": "<scratch>/bench-work/online/rnZ_rEMj6ms.srt",
+          "is_complete": true,
+          "next_id": null,
+          "last_id": 23
+        },
+        "search_accuracy": {
+          "phrases": [
+            {
+              "segment_id": 2,
+              "start": 4.4,
+              "phrase": "çalıştı ancak kasayı"
+            },
+            {
+              "segment_id": 8,
+              "start": 17.4,
+              "phrase": "bir oyun açıncaya"
+            },
+            {
+              "segment_id": 12,
+              "start": 26.0,
+              "phrase": "ikinci bir soğutucu"
+            },
+            {
+              "segment_id": 16,
+              "start": 35.9,
+              "phrase": "her şeyin etrafını"
+            },
+            {
+              "segment_id": 21,
+              "start": 47.5,
+              "phrase": "başka bir playstation"
+            }
+          ],
+          "mode_fuzzy": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 4,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            },
+            "no_diacritics": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 4,
+              "precision_at_3": 1.0
+            }
+          },
+          "mode_keyword": {
+            "exact": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            },
+            "one_typo": {
+              "queries": 5,
+              "top3": 0,
+              "top1": 0,
+              "precision_at_3": 0.0
+            },
+            "no_diacritics": {
+              "queries": 5,
+              "top3": 5,
+              "top1": 5,
+              "precision_at_3": 1.0
+            }
+          }
+        },
+        "output_quality": {
+          "text_lines": 24,
+          "text_lines_with_timestamp": 24,
+          "text_pages": 1,
+          "text_max_page_chars": 1009,
+          "srt_get_transcript": {
+            "blocks": 24,
+            "bad_blocks": 0,
+            "count_matches_segments": true
+          },
+          "vtt_get_transcript": {
+            "starts_with_WEBVTT": true,
+            "cues": 24,
+            "bad_cue_times": 0,
+            "count_matches_segments": true
+          },
+          "srt_export_file": {
+            "blocks": 24,
+            "bad_blocks": 0,
+            "count_matches_segments": true,
+            "bytes": 1701
+          },
+          "chunks": {
+            "max_tokens_500": {
+              "chunks": 1,
+              "max_est_tokens": 204,
+              "median_est_tokens": 204,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_2000": {
+              "chunks": 1,
+              "max_est_tokens": 204,
+              "median_est_tokens": 204,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            },
+            "max_tokens_8000": {
+              "chunks": 1,
+              "max_est_tokens": 204,
+              "median_est_tokens": 204,
+              "all_within_limit": true,
+              "pages": 1,
+              "strategy_used": "tokens",
+              "warnings": [
+                "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
+              ]
+            }
+          },
+          "chapters_available_without_key": false,
+          "moment_signals": {
+            "top": 1,
+            "warnings": [
+              "Chapters could not be checked because no YouTube API key is set (YOUTUBE_API_KEY), so chapter_start is false everywhere and chapters is empty."
+            ],
+            "all_have_link": true
+          }
+        }
+      }
+    },
+    "library": {
+      "index_videos_3": {
+        "wall_s": 1.117,
+        "note": "transcripts from cache; titles via oEmbed (3 network requests, not transcript endpoint); n=1",
+        "indexed": 3,
+        "failed": []
+      },
+      "index_videos_noop_rerun": {
+        "median_s": 0.003,
+        "runs_s": [
+          0.0031,
+          0.003,
+          0.003
+        ]
+      },
+      "search_library": {
+        "transformer": {
+          "median_s": 0.0041,
+          "runs_s": [
+            0.0064,
+            0.0041,
+            0.0041
+          ],
+          "hits": 1
+        },
+        "yapay zeka": {
+          "median_s": 0.004,
+          "runs_s": [
+            0.0041,
+            0.004,
+            0.0039
+          ],
+          "hits": 0
+        },
+        "\"neural network\"": {
+          "median_s": 0.0042,
+          "runs_s": [
+            0.0042,
+            0.0042,
+            0.0041
+          ],
+          "hits": 3
+        }
+      }
+    },
+    "link_check_floor_start": {
+      "checked": 159,
+      "bad": 0,
+      "bad_examples": []
+    },
+    "cost": {
+      "youtube_data_api_units_used": {
+        "general": 0,
+        "search": 0,
+        "upload": 0
+      },
+      "api_key_present": false,
+      "usd": 0,
+      "server_side_llm_calls": 0,
+      "youtube_requests_made_by_this_run_estimate": 9,
+      "cache_size_bytes_before": 226416,
+      "cache_size_bytes_after": 1120456
+    },
+    "ip_blocked_during_run": false
+  }
+}

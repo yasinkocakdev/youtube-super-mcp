@@ -1,0 +1,56 @@
+"""`get_comments` tool (Phase 4 task A3). Registered by server.create_server."""
+
+from __future__ import annotations
+
+from mcp.server.mcpserver import MCPServer
+
+from youtube_super_mcp.deps import Deps
+from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.refs import parse_video_id
+from youtube_super_mcp.services.comments import MAX_LIMIT, CommentsResult, load_comments
+
+DESCRIPTION = (
+    "Read the top-level comments of a YouTube video (display names only, no channel IDs). "
+    "Needs YOUTUBE_API_KEY; costs 1 quota unit per 100 threads, cached results (1 hour) cost "
+    "nothing. mode: 'top' (most relevant, default), 'recent' (newest first) or 'questions' "
+    "(relevance order, keeping only comments that look like questions in English or Turkish; "
+    "scans at most limit*5 threads, see `scanned`). limit: 1 to 1000 threads (default 100). "
+    "include_replies=true adds inline replies, but the API returns at most 5 replies per "
+    "thread; `reply_count` is the true number. Each item has a `link` that opens the comment "
+    "on YouTube. Comments turned off by the owner give the error COMMENTS_DISABLED. For an "
+    "analysis (themes, sentiment, FAQ, reply drafts) use the `comment_insights` prompt or "
+    "/yt-yorumlar. This server never posts to YouTube. Set refresh=true to bypass the cache."
+)
+
+_MODES = ("top", "recent", "questions")
+
+
+def register(server: MCPServer, deps: Deps) -> None:
+    @server.tool(name="get_comments", description=DESCRIPTION)
+    async def get_comments(
+        video: str,
+        mode: str = "top",
+        include_replies: bool = False,
+        limit: int = 100,
+        refresh: bool = False,
+    ) -> CommentsResult:
+        if mode not in _MODES:
+            raise YTSMError(
+                ErrorCode.INVALID_ARGUMENT,
+                f"Unknown mode {mode!r}.",
+                "Use one of: top, recent, questions.",
+            )
+        if not 1 <= limit <= MAX_LIMIT:
+            raise YTSMError(
+                ErrorCode.INVALID_ARGUMENT,
+                f"limit must be between 1 and {MAX_LIMIT}, got {limit}.",
+                f"Pass a limit from 1 to {MAX_LIMIT}.",
+            )
+        return await load_comments(
+            deps,
+            parse_video_id(video),
+            mode,  # type: ignore[arg-type]
+            include_replies,
+            limit,
+            refresh,
+        )

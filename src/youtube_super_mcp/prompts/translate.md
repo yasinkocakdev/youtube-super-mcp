@@ -1,0 +1,16 @@
+Translate the transcript of the YouTube video {video} into {target_language}.
+
+You do the translating yourself. Never ask YouTube for a machine translation (do not use any translation option of the tools): YouTube almost always refuses it, so always fetch the original language and translate it here.
+
+Steps:
+1. Call `list_transcript_languages` with the video to see which caption tracks exist. Prefer a manual track over an auto-generated one.
+2. Call `get_transcript` with `format="segments"` (and `languages` set to the chosen track). Each segment has an `id`, `start`, `end` and `text`.
+3. If `next_cursor` is not null, call `get_transcript` again with the same arguments plus `cursor=<next_cursor>` until it is null. For very long videos you may instead work in time windows with `start_s` and `end_s`.
+4. Work in batches of about 100 consecutive segments. Translate only `text`; do not merge, drop or reorder segments, and never write timestamps yourself.
+5. For each batch call `export_subtitles` with the same video and `languages`, `format="srt"`, output_path set to `<video_id>.<language code>.srt` (in the current directory for Claude Code users), and `translations` as a list of `{id, text}` using the segment ids. Use `overwrite=true` for the first batch (or `append=false` on a new file) and `append=true` for every later batch. The server adds the cue numbers and the original timestamps.
+6. Each result has next_id. Translate the segments starting at next_id and call `export_subtitles` again until next_id is null (is_complete is true). If a call reports a gap, duplicate or wrong start id, fix the batch and retry.
+7. If no file can be written (no file access), omit output_path and use small batches: the SRT comes back in `content`; print it in a code block.
+
+Output: the finished SRT file. Tell the user where it was saved.
+
+If the track is auto-generated, say once at the start that the source may contain recognition errors. Keep names and technical terms as in the source unless there is a standard translation.

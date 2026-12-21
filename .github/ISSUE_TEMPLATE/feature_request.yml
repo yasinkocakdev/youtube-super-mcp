@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an idea or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should the tool, prompt or skill do?
+    validations:
+      required: true
+  - type: checkboxes
+    id: legal
+    attributes:
+      label: Legal and ethical rules
+      description: See the legal rules section in the [README](https://github.com/yasinkocakdev/youtube-super-mcp#legal-and-ethics).
+      options:
+        - label: This does not require media download by default, automatic posting, or bypassing DRM or access restrictions.
+          required: true

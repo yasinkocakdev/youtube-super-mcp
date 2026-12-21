@@ -1,0 +1,92 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name
+      description: The tool or prompt involved, for example get_transcript.
+    validations:
+      required: false
+  - type: dropdown
+    id: error-code
+    attributes:
+      label: Error code shown
+      options:
+        - None
+        - INVALID_VIDEO_REF
+        - VIDEO_UNAVAILABLE
+        - NO_TRANSCRIPT
+        - LANGUAGE_NOT_AVAILABLE
+        - IP_BLOCKED
+        - TRANSLATION_UNAVAILABLE
+        - INVALID_ARGUMENT
+        - NOT_FOUND
+        - COMMENTS_DISABLED
+        - QUOTA_EXCEEDED
+        - API_KEY_MISSING
+        - OAUTH_REQUIRED
+        - DOWNLOAD_DISABLED
+        - WRITE_DISABLED
+        - CONFIRMATION_REQUIRED
+        - FILE_NOT_FOUND
+        - DEPENDENCY_MISSING
+        - UPSTREAM_ERROR
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15, Ubuntu 24.04, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12.4"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: youtube-super-mcp version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client
+      options:
+        - Claude Code
+        - Claude Desktop
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: sanitized
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed API keys, tokens and personal data from logs and output.
+          required: true
