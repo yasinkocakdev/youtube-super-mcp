@@ -67,10 +67,11 @@ def drive_redirect(announce_log, *, state_override=None, code="AUTHCODE"):
     """Return an `announce` callback that plays the browser against the loopback server."""
 
     def announce(message: str) -> None:
-        if not message.startswith("https://accounts.google.com"):
+        url = urllib.parse.urlsplit(message)
+        if (url.scheme, url.hostname) != ("https", "accounts.google.com"):
             return
         announce_log.append(message)
-        params = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(message).query))
+        params = dict(urllib.parse.parse_qsl(url.query))
         state = state_override or params["state"]
         target = (
             params["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code, "state": state})
