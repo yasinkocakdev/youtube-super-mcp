@@ -85,3 +85,16 @@ pass before you open a PR. Check the real exit code; do not pipe the result thro
 - **Do not copy competitors' code.** Take ideas, write your own. If you must include code, follow
   its license and give attribution.
 - Output is for personal use and analysis. This is not a tool for republishing transcripts.
+
+## Releasing
+
+For maintainers.
+
+1. Bump the version in `pyproject.toml`, `src/youtube_super_mcp/__init__.py`,
+   `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `server.json` (both version
+   fields). A test checks that they all match.
+2. Fill in `CHANGELOG.md`.
+3. Tag `vX.Y.Z` and push the tag.
+4. The release workflow builds the package and waits for approval in the `pypi` environment. After
+   approval it publishes to PyPI with Trusted Publishing, then publishes `server.json` to the MCP
+   Registry.

@@ -9,6 +9,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [0.1.1] - 2026-12-21
+
+### Added
+
+- Published on PyPI: `uvx youtube-super-mcp`.
+- `server.json` for the official MCP Registry (`io.github.yasinkocakdev/youtube-super-mcp`).
+- Release workflow that publishes with PyPI Trusted Publishing (no stored token) and then to the
+  MCP Registry.
+
+### Changed
+
+- Install instructions use the PyPI package.
+- README links are absolute so they work on PyPI.
+- README has a Glama listing section.
+
 ## [0.1.0] - 2026-12-21
 
 First public release.
@@ -56,5 +71,6 @@ First public release.
 - Data API and OAuth tools have not been tested against live YouTube yet.
 - YouTube may IP-block heavy request volume; this is outside the server's control.
 
-[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/yasinkocakdev/youtube-super-mcp/releases/tag/v0.1.0

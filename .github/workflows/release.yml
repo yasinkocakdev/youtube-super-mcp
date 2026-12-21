@@ -1,0 +1,127 @@
+# Release pipeline: push a tag like v0.1.1 -> test, build, publish to PyPI, then MCP Registry.
+#
+# Manual prerequisites (one time, done by the maintainer):
+#   1. PyPI: add a *pending publisher* (Account > Publishing) for project "youtube-super-mcp":
+#      owner yasinkocakdev, repo youtube-super-mcp, workflow release.yml, environment pypi.
+#   2. GitHub: create the repository environment named "pypi" (Settings > Environments),
+#      optionally with required reviewers.
+# No API token or secret is used anywhere: PyPI and the MCP Registry both use GitHub OIDC.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+
+      - name: Check versions match the tag
+        shell: bash
+        run: |
+          python3 - "${GITHUB_REF_NAME#v}" <<'PY'
+          import json, sys, tomllib
+          tag = sys.argv[1]
+          py = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          srv = json.load(open("server.json"))
+          found = {"pyproject": py, "server.json": srv["version"],
+                   "server.json package": srv["packages"][0]["version"]}
+          bad = {k: v for k, v in found.items() if v != tag}
+          if bad:
+              sys.exit(f"Tag version {tag!r} does not match: {bad}")
+          PY
+
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv build
+
+      - name: Check built wheel metadata
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          whl = glob.glob("dist/*.whl")[0]
+          z = zipfile.ZipFile(whl)
+          name = next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
+          meta = z.read(name).decode()
+          marker = "mcp-name: io.github.yasinkocakdev/youtube-super-mcp"
+          assert marker in meta, "mcp-name marker missing from README/METADATA"
+          for header in ("Author-email", "Maintainer-email"):
+              assert header + ":" not in meta, f"{header} header present"
+          PY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    # Must match the environment name registered in the PyPI trusted publisher.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/youtube-super-mcp
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-mcp-registry:
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      # The registry checks that the PyPI package exists, so wait until it is visible.
+      - name: Wait for the PyPI release
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 -c 'import json; print(json.load(open("server.json"))["packages"][0]["version"])')"
+          url="https://pypi.org/pypi/youtube-super-mcp/${VERSION}/json"
+          until [ "$(curl -s -o /dev/null -w '%{http_code}' "$url")" = "200" ]; do
+            echo "Waiting for youtube-super-mcp ${VERSION} on PyPI..."
+            sleep 15
+          done
+
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

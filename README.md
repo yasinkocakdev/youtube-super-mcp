@@ -1,18 +1,21 @@
 # youtube-super-mcp
 
 [![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](LICENSE)
+[![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/releases)
+[![PyPI](https://img.shields.io/pypi/v/youtube-super-mcp)](https://pypi.org/project/youtube-super-mcp/)
+
+<!-- mcp-name: io.github.yasinkocakdev/youtube-super-mcp -->
 
 Give Claude any captioned YouTube video as a timestamped, searchable, cached transcript.\
 Summaries, translation, Q&A and notes run in your own Claude through 13 skills; the server never calls an LLM.\
 Local, free and MIT licensed: no account, and no API key needed for transcripts.
 
-![Demo: install the plugin, then /yt-ozet writes a Turkish summary of a YouTube video](docs/demo.gif)
+![Demo: install the plugin, then /yt-ozet writes a Turkish summary of a YouTube video](https://raw.githubusercontent.com/yasinkocakdev/youtube-super-mcp/main/docs/demo.gif)
 
 <sub>Demo: plugin install, then a Turkish summary with <code>/yt-ozet</code> (Claude's markdown answer is rendered with <code>glow</code>; the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
 
-[Türkçe](README.tr.md)
+[Türkçe](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/README.tr.md)
 
 What makes it different:
 
@@ -23,7 +26,7 @@ What makes it different:
 - **Turkish-aware search.** Diacritic folding found 10/10 test queries typed without diacritics.
 - **Local speech recognition.** Whisper on your machine, 100 languages, 30-140x realtime on Apple Silicon (measured with mlx-whisper).
 
-Numbers come from [docs/benchmark.md](docs/benchmark.md). Sample sizes are small; treat them as orders of magnitude.
+Numbers come from [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md). Sample sizes are small; treat them as orders of magnitude.
 
 ## Quick start (Claude Code plugin)
 
@@ -60,7 +63,7 @@ Then try:
 Claude Code without the plugin:
 
 ```bash
-claude mcp add youtube-super-mcp -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+claude mcp add youtube-super-mcp -- uvx youtube-super-mcp
 ```
 
 Claude Desktop and other MCP clients (stdio). Add this to `claude_desktop_config.json`. On macOS it is `~/Library/Application Support/Claude/claude_desktop_config.json`. On Windows it is `%APPDATA%\Claude\claude_desktop_config.json`. Restart Claude Desktop after editing.
@@ -70,18 +73,20 @@ Claude Desktop and other MCP clients (stdio). Add this to `claude_desktop_config
   "mcpServers": {
     "youtube-super-mcp": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/yasinkocakdev/youtube-super-mcp", "youtube-super-mcp"],
+      "args": ["youtube-super-mcp"],
       "env": { "YOUTUBE_API_KEY": "optional-your-key" }
     }
   }
 }
 ```
 
-With optional extras (this syntax was checked with the `[download]` extra and a local git URL):
+With optional extras:
 
 ```bash
-uvx --from "youtube-super-mcp[asr,vision] @ git+https://github.com/yasinkocakdev/youtube-super-mcp" youtube-super-mcp
+uvx --from "youtube-super-mcp[asr,vision]" youtube-super-mcp
 ```
+
+The PyPI package is the released version. To run the latest unreleased code instead, use `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp`.
 
 From source (development):
 
@@ -181,7 +186,7 @@ The output language follows your messages, or the language you pass.
 
 ## Configuration
 
-Set these as environment variables or in your MCP client's `env` block. See [.env.example](.env.example). Never commit real values.
+Set these as environment variables or in your MCP client's `env` block. See [.env.example](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/.env.example). Never commit real values.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -204,7 +209,7 @@ How you set `YOUTUBE_API_KEY` (and the other variables) depends on how you insta
 - **Plain MCP in Claude Code.** Pass the variable with `-e`, after the server name (before it, `-e` would also swallow the name):
 
   ```bash
-  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx youtube-super-mcp
   ```
 
   `claude mcp add` uses the `local` scope (this project only) by default. Add `-s user` for all projects.
@@ -235,7 +240,7 @@ youtube-super-mcp auth status           # logged in? which scopes?
 youtube-super-mcp auth logout           # revoke the token at Google and delete the local file
 ```
 
-`youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install git+https://github.com/yasinkocakdev/youtube-super-mcp`. Otherwise run it through uvx, for example `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
+`youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install youtube-super-mcp`. Otherwise run it through uvx, for example `uvx youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
 
 Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
 
@@ -275,7 +280,7 @@ In our tests, about 90 requests in one evening triggered a temporary IP block (i
 
 ## Honest limits
 
-From [docs/benchmark.md](docs/benchmark.md) ("Where we lose"):
+From [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md) ("Where we lose"):
 
 - No automatic speech recognition for public videos without captions (hosted tools do this; we only transcribe local files or opt-in downloads).
 - The translation target list is incomplete.
@@ -287,6 +292,12 @@ From [docs/benchmark.md](docs/benchmark.md) ("Where we lose"):
 - IP rate limits are on you. Hosted services absorb this for their users.
 - Local speech recognition was measured only on clean synthetic speech.
 
+## Glama listing
+
+[![youtube-super-mcp on Glama](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp/badge)](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp)
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp). There you can browse its tools, check its quality score and try it online with [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
+
 ## Development
 
 ```bash
@@ -297,12 +308,12 @@ uv run pytest -m live    # live tests: these hit the real network (YouTube)
 
 Run live tests sparingly (see the rate limit notes above).
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [SECURITY.md](SECURITY.md)
-- [CHANGELOG.md](CHANGELOG.md)
-- [docs/architecture.md](docs/architecture.md)
-- [docs/benchmark.md](docs/benchmark.md)
+- [CONTRIBUTING.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/CONTRIBUTING.md)
+- [SECURITY.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/SECURITY.md)
+- [CHANGELOG.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/CHANGELOG.md)
+- [docs/architecture.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/architecture.md)
+- [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md)
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/LICENSE).

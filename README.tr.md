@@ -3,6 +3,7 @@
 [![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/yasinkocakdev/youtube-super-mcp)](https://github.com/yasinkocakdev/youtube-super-mcp/releases)
+[![PyPI](https://img.shields.io/pypi/v/youtube-super-mcp)](https://pypi.org/project/youtube-super-mcp/)
 
 Altyazısı olan her YouTube videosunu Claude'a zaman damgalı, aranabilir ve önbellekli bir transcript olarak verir.\
 Özet, çeviri, soru-cevap ve notları 13 skill ile kendi Claude'unuz yapar; sunucu hiçbir zaman LLM çağırmaz.\
@@ -60,7 +61,7 @@ Sonra deneyin:
 Eklenti olmadan Claude Code:
 
 ```bash
-claude mcp add youtube-super-mcp -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+claude mcp add youtube-super-mcp -- uvx youtube-super-mcp
 ```
 
 Claude Desktop ve diğer MCP istemcileri (stdio). Bunu `claude_desktop_config.json` dosyasına ekleyin. macOS'ta dosya `~/Library/Application Support/Claude/claude_desktop_config.json` yolundadır. Windows'ta `%APPDATA%\Claude\claude_desktop_config.json` yolundadır. Düzenledikten sonra Claude Desktop'u yeniden başlatın.
@@ -70,18 +71,20 @@ Claude Desktop ve diğer MCP istemcileri (stdio). Bunu `claude_desktop_config.js
   "mcpServers": {
     "youtube-super-mcp": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/yasinkocakdev/youtube-super-mcp", "youtube-super-mcp"],
+      "args": ["youtube-super-mcp"],
       "env": { "YOUTUBE_API_KEY": "optional-your-key" }
     }
   }
 }
 ```
 
-İsteğe bağlı ekstralarla (bu sözdizimi `[download]` ekstrası ve yerel git adresiyle denendi):
+İsteğe bağlı ekstralarla:
 
 ```bash
-uvx --from "youtube-super-mcp[asr,vision] @ git+https://github.com/yasinkocakdev/youtube-super-mcp" youtube-super-mcp
+uvx --from "youtube-super-mcp[asr,vision]" youtube-super-mcp
 ```
+
+PyPI paketi yayımlanmış sürümdür. Henüz yayımlanmamış en güncel kodu çalıştırmak için `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp` kullanın.
 
 Kaynaktan (geliştirme):
 
@@ -204,7 +207,7 @@ Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. B
 - **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (addan önce yazılırsa `-e` adı da yutar):
 
   ```bash
-  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp
+  claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx youtube-super-mcp
   ```
 
   `claude mcp add` varsayılan olarak `local` kapsamı kullanır (yalnızca bu proje). Tüm projeler için `-s user` ekleyin.
@@ -235,7 +238,7 @@ youtube-super-mcp auth status           # giriş yapıldı mı? hangi izinler?
 youtube-super-mcp auth logout           # token'ı Google'da iptal eder ve yerel dosyayı siler
 ```
 
-`youtube-super-mcp` yalnızca bir araç olarak kurarsanız PATH'te olur: `uv tool install git+https://github.com/yasinkocakdev/youtube-super-mcp`. Aksi halde uvx ile çalıştırın, örneğin `uvx --from git+https://github.com/yasinkocakdev/youtube-super-mcp youtube-super-mcp auth login`, ya da kaynak klonunda başına `uv run` ekleyin. Token dosyası mod 0600 ile saklanır.
+`youtube-super-mcp` yalnızca bir araç olarak kurarsanız PATH'te olur: `uv tool install youtube-super-mcp`. Aksi halde uvx ile çalıştırın, örneğin `uvx youtube-super-mcp auth login`, ya da kaynak klonunda başına `uv run` ekleyin. Token dosyası mod 0600 ile saklanır.
 
 Yorum yanıtı iki adımlıdır. İlk çağrı bir önizleme ve bir `confirmation_id` döndürür (10 dakika geçerli). Siz açıkça onaylayınca, aynı metin ve `confirmation_id` ile yapılan ikinci çağrı yanıtı gönderir. `ALLOW_YOUTUBE_WRITE=true` ve `--write` ile giriş gerekir. Çağrı başına tek yanıt. Toplu veya otomatik yanıt yoktur; açık onayınız olmadan YouTube'a hiçbir şey gönderilmez.
 
@@ -286,6 +289,12 @@ Testlerimizde bir akşamda yaklaşık 90 istek geçici bir IP engeline yol açt�
 - Özel veri yok (arama hacmi, sponsor veya içerik üretici veritabanları).
 - IP hız sınırları sizin üzerinizdedir. Barındırılan servisler bunu kullanıcıları adına karşılar.
 - Yerel konuşma tanıma yalnızca temiz sentetik konuşmada ölçüldü.
+
+## Glama kaydı
+
+[![youtube-super-mcp Glama'da](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp/badge)](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp)
+
+Sunucu [Glama](https://glama.ai/mcp/servers/yasinkocakdev/youtube-super-mcp) üzerinde listeleniyor. Kurmadan önce orada araçlarına bakabilir, kalite puanını görebilir ve [MCP Inspector](https://glama.ai/mcp/inspector) ile çevrim içi deneyebilirsiniz.
 
 ## Geliştirme
 

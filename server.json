@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yasinkocakdev/youtube-super-mcp",
+  "title": "YouTube Super MCP",
+  "description": "YouTube transcripts, search, chapters, comments and channel data for Claude, with caching.",
+  "repository": {
+    "url": "https://github.com/yasinkocakdev/youtube-super-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "youtube-super-mcp",
+      "version": "0.1.1",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "YOUTUBE_API_KEY",
+          "description": "YouTube Data API v3 key. Optional: transcripts work without it; metadata, search and comments need it.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "YOUTUBE_OAUTH_CLIENT_ID",
+          "description": "Optional OAuth client ID, only for your own channel's analytics and comment replies.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "YOUTUBE_OAUTH_CLIENT_SECRET",
+          "description": "Optional OAuth client secret, paired with YOUTUBE_OAUTH_CLIENT_ID.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
