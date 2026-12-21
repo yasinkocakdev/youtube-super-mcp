@@ -153,23 +153,30 @@ Söylenen kelimelerin %87'si bulundu. Bu tek, temiz, sentetik bir cümledir; ger
 Sunucu yerelde stdio üzerinden çalışır ve hiçbir zaman LLM çağırmaz: dil işini kendi Claude'unuz yapar. YouTube'un herkese açık altyazı parçasından, isteğe bağlı anahtarlarla resmi API'lerden okur ve her şeyi SQLite'ta önbelleğe alır. Ayrıntılar için [docs/architecture.md](docs/architecture.md) dosyasına bakın.
 
 ```mermaid
-flowchart LR
-  A["Claude (Claude Code, Desktop veya başka bir MCP istemcisi)"]
-  subgraph S["youtube-super-mcp (yerel, stdio)"]
-    T["Araçlar: girdi doğrulama"]
-    C["Çekirdek: parçalama, arama, bölümler, anlar"]
-    G["Korumalar: kota, hız sınırı, devre kesici, isteğe bağlı bayraklar"]
-    DB[("FTS5 ile SQLite önbelleği")]
-    M["Yerel medya: Whisper, kareler ve OCR, ffmpeg klipleri"]
+flowchart TD
+  A["Claude / MCP istemcisi"]
+  subgraph S["youtube-super-mcp (yerel)"]
+    T["Araçlar"]
+    C["Arama, parçalama"]
+    M["Yerel medya"]
+    DB[("SQLite önbelleği")]
+    G["Kota, hız sınırı"]
   end
-  A <-->|"stdio üzerinden MCP"| T
-  T --> C --> G
-  C <--> DB
+  subgraph Y["YouTube"]
+    TT["Altyazılar"]
+    DAPI["Data API"]
+    AAPI["Analytics API"]
+    OE["oEmbed"]
+  end
+  A <-->|"stdio"| S
+  T --> C
   T --> M
-  G --> TT["Altyazı parçası (timedtext)"]
-  G --> DAPI["YouTube Data API v3"]
-  G --> AAPI["YouTube Analytics API (OAuth)"]
-  G --> OE["oEmbed"]
+  C <--> DB
+  C --> G
+  G --> TT
+  G --> DAPI
+  G --> AAPI
+  G --> OE
 ```
 
 ## Araçlar (21)

@@ -155,23 +155,30 @@ base:   Merhaba, bu yer al konuşma tanımayı için kısa bir deneme, bugün ha
 The server runs locally over stdio and never calls an LLM: your own Claude does all the language work. It reads from YouTube's public caption track and, with the optional keys, the official APIs, and caches everything in SQLite. See [docs/architecture.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/architecture.md) for details.
 
 ```mermaid
-flowchart LR
-  A["Claude (Claude Code, Desktop or another MCP client)"]
-  subgraph S["youtube-super-mcp (local, stdio)"]
-    T["Tools: input validation"]
-    C["Core: chunking, search, chapters, moments"]
-    G["Guards: quota, rate limit, circuit breaker, opt-in flags"]
-    DB[("SQLite cache with FTS5")]
-    M["Local media: Whisper, frames and OCR, ffmpeg clips"]
+flowchart TD
+  A["Claude / MCP client"]
+  subgraph S["youtube-super-mcp (local)"]
+    T["Tools"]
+    C["Search, chunks"]
+    M["Local media"]
+    DB[("SQLite cache")]
+    G["Quota, rate limits"]
   end
-  A <-->|"MCP over stdio"| T
-  T --> C --> G
-  C <--> DB
+  subgraph Y["YouTube"]
+    TT["Captions"]
+    DAPI["Data API"]
+    AAPI["Analytics API"]
+    OE["oEmbed"]
+  end
+  A <-->|"stdio"| S
+  T --> C
   T --> M
-  G --> TT["Caption track (timedtext)"]
-  G --> DAPI["YouTube Data API v3"]
-  G --> AAPI["YouTube Analytics API (OAuth)"]
-  G --> OE["oEmbed"]
+  C <--> DB
+  C --> G
+  G --> TT
+  G --> DAPI
+  G --> AAPI
+  G --> OE
 ```
 
 ## Tools (21)
