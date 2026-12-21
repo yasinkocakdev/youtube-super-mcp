@@ -1,0 +1,3871 @@
+{
+  "cut_clips": {
+    "inputSchema": {
+      "$defs": {
+        "ClipRequest": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "label": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "label"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/ClipRequest"
+          },
+          "type": "array"
+        },
+        "output_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "overwrite": {
+          "default": false,
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "subtitles_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vertical": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "clips"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ClipItem": {
+          "properties": {
+            "duration_s": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "index": {
+              "type": "integer"
+            },
+            "label": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer"
+            },
+            "start": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "index",
+            "label",
+            "start",
+            "end",
+            "duration_s",
+            "path",
+            "size_bytes"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/ClipItem"
+          },
+          "type": "array"
+        },
+        "elapsed_s": {
+          "type": "number"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output_dir": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "output_dir",
+        "clips",
+        "elapsed_s",
+        "notes"
+      ],
+      "type": "object"
+    }
+  },
+  "download_media": {
+    "inputSchema": {
+      "properties": {
+        "kind": {
+          "default": "audio",
+          "enum": [
+            "audio",
+            "video"
+          ],
+          "type": "string"
+        },
+        "max_duration_s": {
+          "default": 14400,
+          "maximum": 21600,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "output_dir": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rights_confirmed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "path": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "video_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "kind",
+        "path",
+        "title",
+        "duration_s",
+        "size_bytes",
+        "cached",
+        "notes"
+      ],
+      "type": "object"
+    }
+  },
+  "export_subtitles": {
+    "inputSchema": {
+      "$defs": {
+        "Translation": {
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "append": {
+          "default": false,
+          "type": "boolean"
+        },
+        "format": {
+          "default": "srt",
+          "enum": [
+            "srt",
+            "vtt"
+          ],
+          "type": "string"
+        },
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "output_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "overwrite": {
+          "default": false,
+          "type": "boolean"
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "translations": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Translation"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_id": {
+          "type": "integer"
+        },
+        "format": {
+          "enum": [
+            "srt",
+            "vtt"
+          ],
+          "type": "string"
+        },
+        "is_complete": {
+          "type": "boolean"
+        },
+        "last_id": {
+          "type": "integer"
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "next_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total_segments": {
+          "type": "integer"
+        },
+        "video_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "format",
+        "first_id",
+        "last_id",
+        "total_segments",
+        "next_id",
+        "path",
+        "content",
+        "meta",
+        "is_complete"
+      ],
+      "type": "object"
+    }
+  },
+  "extract_frames": {
+    "inputSchema": {
+      "properties": {
+        "include_images": {
+          "default": 0,
+          "maximum": 10,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "interval_s": {
+          "default": 30.0,
+          "minimum": 1,
+          "type": "number"
+        },
+        "max_frames": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_width": {
+          "default": 1280,
+          "maximum": 4096,
+          "minimum": 160,
+          "type": "integer"
+        },
+        "mode": {
+          "default": "scene",
+          "enum": [
+            "scene",
+            "interval"
+          ],
+          "type": "string"
+        },
+        "ocr": {
+          "default": false,
+          "type": "boolean"
+        },
+        "ocr_languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "path": {
+          "type": "string"
+        },
+        "threshold": {
+          "default": 0.3,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "FrameItem": {
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "ocr_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "time_s": {
+              "type": "number"
+            },
+            "timestamp": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "index",
+            "time_s",
+            "timestamp",
+            "path",
+            "ocr_text"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "elapsed_s": {
+          "type": "number"
+        },
+        "file": {
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/FrameItem"
+          },
+          "type": "array"
+        },
+        "frames_dir": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "file",
+        "duration_s",
+        "mode",
+        "frames",
+        "frames_dir",
+        "cached",
+        "elapsed_s",
+        "notes"
+      ],
+      "type": "object"
+    }
+  },
+  "get_channel_info": {
+    "inputSchema": {
+      "properties": {
+        "channel": {
+          "type": "string"
+        },
+        "refresh": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "channel"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subscribers": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "thumbnail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uploads_playlist_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "video_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "view_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "handle",
+        "published_at",
+        "country",
+        "subscribers",
+        "video_count",
+        "view_count",
+        "uploads_playlist_id",
+        "thumbnail",
+        "link",
+        "cached"
+      ],
+      "type": "object"
+    }
+  },
+  "get_chunks": {
+    "inputSchema": {
+      "properties": {
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "max_tokens": {
+          "default": 2000,
+          "maximum": 8000,
+          "minimum": 200,
+          "type": "integer"
+        },
+        "overlap_s": {
+          "default": 0,
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "strategy": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "chapters",
+            "tokens"
+          ],
+          "type": "string"
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Chunk": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "index": {
+              "type": "integer"
+            },
+            "link": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "index",
+            "start",
+            "end",
+            "text",
+            "link"
+          ],
+          "type": "object"
+        },
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "chunks": {
+          "items": {
+            "$ref": "#/$defs/Chunk"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strategy_used": {
+          "enum": [
+            "chapters",
+            "tokens"
+          ],
+          "type": "string"
+        },
+        "total_chunks": {
+          "type": "integer"
+        },
+        "video_id": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "video_id",
+        "meta",
+        "strategy_used",
+        "total_chunks",
+        "chunks",
+        "next_cursor",
+        "warnings",
+        "cached"
+      ],
+      "type": "object"
+    }
+  },
+  "get_comments": {
+    "inputSchema": {
+      "properties": {
+        "include_replies": {
+          "default": false,
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 100,
+          "type": "integer"
+        },
+        "mode": {
+          "default": "top",
+          "type": "string"
+        },
+        "refresh": {
+          "default": false,
+          "type": "boolean"
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Comment": {
+          "properties": {
+            "author": {
+              "type": "string"
+            },
+            "comment_id": {
+              "type": "string"
+            },
+            "likes": {
+              "type": "integer"
+            },
+            "link": {
+              "type": "string"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "replies": {
+              "items": {
+                "$ref": "#/$defs/Comment"
+              },
+              "type": "array"
+            },
+            "reply_count": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "updated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "comment_id",
+            "author",
+            "text",
+            "likes",
+            "published_at",
+            "updated",
+            "reply_count",
+            "replies",
+            "link"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "comments_disabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Comment"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "top",
+            "recent",
+            "questions"
+          ],
+          "type": "string"
+        },
+        "quota_units": {
+          "type": "integer"
+        },
+        "scanned": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "video_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "mode",
+        "items",
+        "total",
+        "scanned",
+        "cached",
+        "quota_units"
+      ],
+      "type": "object"
+    }
+  },
+  "get_moment_signals": {
+    "inputSchema": {
+      "properties": {
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_gap_s": {
+          "default": 60,
+          "maximum": 3600,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "top": {
+          "default": 15,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "video": {
+          "type": "string"
+        },
+        "window_s": {
+          "default": 30,
+          "maximum": 120,
+          "minimum": 10,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ChapterStartOut": {
+          "properties": {
+            "link": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "title",
+            "link"
+          ],
+          "type": "object"
+        },
+        "MomentSignalsOut": {
+          "properties": {
+            "chapter_start": {
+              "type": "boolean"
+            },
+            "chapter_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hook_phrases": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "hooks": {
+              "type": "integer"
+            },
+            "markers": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "numbers": {
+              "type": "integer"
+            },
+            "pause_before_s": {
+              "type": "number"
+            },
+            "questions": {
+              "type": "integer"
+            },
+            "words_per_min": {
+              "type": "number"
+            },
+            "z_density": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "words_per_min",
+            "z_density",
+            "pause_before_s",
+            "questions",
+            "hooks",
+            "hook_phrases",
+            "numbers",
+            "markers",
+            "chapter_start",
+            "chapter_title"
+          ],
+          "type": "object"
+        },
+        "MomentWindowOut": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "link": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "signals": {
+              "$ref": "#/$defs/MomentSignalsOut"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "score",
+            "signals",
+            "text",
+            "link"
+          ],
+          "type": "object"
+        },
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "chapters": {
+          "items": {
+            "$ref": "#/$defs/ChapterStartOut"
+          },
+          "type": "array"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "top": {
+          "items": {
+            "$ref": "#/$defs/MomentWindowOut"
+          },
+          "type": "array"
+        },
+        "video_id": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "weights": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "window_s": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "video_id",
+        "meta",
+        "window_s",
+        "duration_s",
+        "top",
+        "chapters",
+        "weights",
+        "warnings",
+        "notes",
+        "cached"
+      ],
+      "type": "object"
+    }
+  },
+  "get_transcript": {
+    "inputSchema": {
+      "properties": {
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "end_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "format": {
+          "default": "text",
+          "enum": [
+            "text",
+            "segments",
+            "srt",
+            "vtt"
+          ],
+          "type": "string"
+        },
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "refresh": {
+          "default": false,
+          "type": "boolean"
+        },
+        "start_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timestamps": {
+          "default": true,
+          "type": "boolean"
+        },
+        "translate_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "video": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Segment": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "id": {
+              "type": "integer"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "start",
+            "end",
+            "text"
+          ],
+          "type": "object"
+        },
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segments": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Segment"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total_segments": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "meta",
+        "content",
+        "segments",
+        "next_cursor",
+        "cached",
+        "total_segments"
+      ],
+      "type": "object"
+    }
+  },
+  "get_trending": {
+    "inputSchema": {
+      "properties": {
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 25,
+          "type": "integer"
+        },
+        "region_code": {
+          "default": "US",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "TrendingItem": {
+          "properties": {
+            "channel_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channel_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comments": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "is_short": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "likes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "link": {
+              "type": "string"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rank": {
+              "type": "integer"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_id": {
+              "type": "string"
+            },
+            "views": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "rank",
+            "video_id",
+            "title",
+            "channel_id",
+            "channel_title",
+            "published_at",
+            "duration_s",
+            "views",
+            "likes",
+            "comments",
+            "link",
+            "is_short"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/TrendingItem"
+          },
+          "type": "array"
+        },
+        "quota": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "region_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "region_code",
+        "category_id",
+        "items",
+        "quota"
+      ],
+      "type": "object"
+    }
+  },
+  "get_video_info": {
+    "inputSchema": {
+      "properties": {
+        "refresh": {
+          "default": false,
+          "type": "boolean"
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ChannelRef": {
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "Chapter": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "start": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "end",
+            "title"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "channel": {
+          "$ref": "#/$defs/ChannelRef"
+        },
+        "chapters": {
+          "items": {
+            "$ref": "#/$defs/Chapter"
+          },
+          "type": "array"
+        },
+        "comments": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_audio_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fetched_at": {
+          "type": "integer"
+        },
+        "is_short": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "likes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "data_api",
+            "oembed"
+          ],
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "thumbnails": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "video_id": {
+          "type": "string"
+        },
+        "views": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "video_id",
+        "url",
+        "title",
+        "description",
+        "channel",
+        "published_at",
+        "duration_s",
+        "views",
+        "likes",
+        "comments",
+        "tags",
+        "category_id",
+        "default_language",
+        "default_audio_language",
+        "thumbnails",
+        "chapters",
+        "is_short",
+        "source",
+        "warnings",
+        "cached",
+        "fetched_at"
+      ],
+      "type": "object"
+    }
+  },
+  "index_videos": {
+    "inputSchema": {
+      "properties": {
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 50,
+          "type": "integer"
+        },
+        "max_per_call": {
+          "default": 20,
+          "type": "integer"
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "refresh": {
+          "default": false,
+          "type": "boolean"
+        },
+        "remove": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "playlist",
+                "channel"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "videos": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "FailedVideo": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "code",
+            "message"
+          ],
+          "type": "object"
+        },
+        "IndexedVideo": {
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "segment_count": {
+              "type": "integer"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "title",
+            "language",
+            "kind",
+            "segment_count",
+            "link"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "failed": {
+          "items": {
+            "$ref": "#/$defs/FailedVideo"
+          },
+          "type": "array"
+        },
+        "indexed": {
+          "items": {
+            "$ref": "#/$defs/IndexedVideo"
+          },
+          "type": "array"
+        },
+        "library_size": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "not_found": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pending": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "removed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "skipped_already_indexed": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "indexed",
+        "skipped_already_indexed",
+        "failed",
+        "pending",
+        "library_size",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  "list_transcript_languages": {
+    "inputSchema": {
+      "properties": {
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "TrackOut": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "manual",
+                "auto"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "translatable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "language",
+            "name",
+            "kind",
+            "translatable"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "fetched_at": {
+          "type": "integer"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/$defs/TrackOut"
+          },
+          "type": "array"
+        },
+        "translation_targets_partial": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "video_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "tracks",
+        "translation_targets_partial",
+        "cached",
+        "fetched_at"
+      ],
+      "type": "object"
+    }
+  },
+  "list_videos": {
+    "inputSchema": {
+      "properties": {
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "details": {
+          "default": false,
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 50,
+          "type": "integer"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "enum": [
+                "relevance",
+                "date",
+                "viewCount",
+                "rating"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "published_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "published_before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ref": {
+          "type": "string"
+        },
+        "region_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "relevance_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "enum": [
+            "playlist",
+            "channel",
+            "search"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "ref"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "VideoEntry": {
+          "properties": {
+            "channel_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channel_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "is_short": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "link": {
+              "type": "string"
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_id": {
+              "type": "string"
+            },
+            "views": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "video_id",
+            "title",
+            "published_at",
+            "channel_id",
+            "channel_title",
+            "position",
+            "link"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/VideoEntry"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quota": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "skipped": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "skipped",
+        "quota"
+      ],
+      "type": "object"
+    }
+  },
+  "my_channel_analytics": {
+    "inputSchema": {
+      "properties": {
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 25,
+          "type": "integer"
+        },
+        "report": {
+          "type": "string"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "video": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "report"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Period": {
+          "properties": {
+            "end_date": {
+              "type": "string"
+            },
+            "start_date": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "report": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "report",
+        "period",
+        "columns",
+        "rows",
+        "note"
+      ],
+      "type": "object"
+    }
+  },
+  "post_comment_reply": {
+    "inputSchema": {
+      "properties": {
+        "comment_id": {
+          "type": "string"
+        },
+        "confirmation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comment_id",
+        "text"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "comment_author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "comment_id": {
+          "type": "string"
+        },
+        "comment_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confirmation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "new_comment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quota_cost": {
+          "default": 50,
+          "type": "integer"
+        },
+        "reply_text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "warning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status",
+        "comment_id",
+        "reply_text"
+      ],
+      "type": "object"
+    }
+  },
+  "search_library": {
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "type": "integer"
+        },
+        "per_video": {
+          "default": 3,
+          "type": "integer"
+        },
+        "query": {
+          "default": "",
+          "type": "string"
+        },
+        "video_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "LibraryHit": {
+          "properties": {
+            "link": {
+              "type": "string"
+            },
+            "snippet": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "title",
+            "start",
+            "text",
+            "snippet",
+            "link"
+          ],
+          "type": "object"
+        },
+        "LibraryVideo": {
+          "properties": {
+            "channel_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "duration_s": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "indexed_at": {
+              "type": "integer"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "segment_count": {
+              "type": "integer"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "title",
+            "channel_title",
+            "language",
+            "kind",
+            "segment_count",
+            "duration_s",
+            "indexed_at",
+            "link"
+          ],
+          "type": "object"
+        },
+        "VideoMatchCount": {
+          "properties": {
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "total_matches": {
+              "type": "integer"
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "title",
+            "total_matches"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "hits": {
+          "items": {
+            "$ref": "#/$defs/LibraryHit"
+          },
+          "type": "array"
+        },
+        "library": {
+          "items": {
+            "$ref": "#/$defs/LibraryVideo"
+          },
+          "type": "array"
+        },
+        "library_size": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "videos": {
+          "items": {
+            "$ref": "#/$defs/VideoMatchCount"
+          },
+          "type": "array"
+        },
+        "videos_matched": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query",
+        "hits",
+        "videos",
+        "videos_matched",
+        "library",
+        "library_size",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  "search_transcript": {
+    "inputSchema": {
+      "properties": {
+        "context": {
+          "default": 1,
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "languages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "mode": {
+          "default": "fuzzy",
+          "enum": [
+            "keyword",
+            "fuzzy"
+          ],
+          "type": "string"
+        },
+        "prefer": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "auto",
+            "any"
+          ],
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "video": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video",
+        "query"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "SearchHitOut": {
+          "properties": {
+            "context": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "text",
+            "context",
+            "link",
+            "score"
+          ],
+          "type": "object"
+        },
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "hits": {
+          "items": {
+            "$ref": "#/$defs/SearchHitOut"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "mode": {
+          "enum": [
+            "keyword",
+            "fuzzy"
+          ],
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "total_hits": {
+          "type": "integer"
+        },
+        "video_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "video_id",
+        "meta",
+        "query",
+        "mode",
+        "total_hits",
+        "hits",
+        "cached"
+      ],
+      "type": "object"
+    }
+  },
+  "server_status": {
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "BucketUsageModel": {
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "remaining": {
+              "type": "integer"
+            },
+            "used": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "used",
+            "limit",
+            "remaining"
+          ],
+          "type": "object"
+        },
+        "CacheSummary": {
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "QuotaSummary": {
+          "properties": {
+            "reset_at": {
+              "type": "string"
+            },
+            "usage": {
+              "additionalProperties": {
+                "$ref": "#/$defs/BucketUsageModel"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "usage",
+            "reset_at"
+          ],
+          "type": "object"
+        },
+        "SettingsSummary": {
+          "properties": {
+            "allow_media_download": {
+              "type": "boolean"
+            },
+            "allow_youtube_write": {
+              "type": "boolean"
+            },
+            "api_key_present": {
+              "type": "boolean"
+            },
+            "oauth_configured": {
+              "type": "boolean"
+            },
+            "oauth_logged_in": {
+              "type": "boolean"
+            },
+            "oauth_scopes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "proxy_configured": {
+              "type": "boolean"
+            },
+            "quota_budget_percent": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "api_key_present",
+            "oauth_configured",
+            "oauth_logged_in",
+            "oauth_scopes",
+            "allow_media_download",
+            "allow_youtube_write",
+            "quota_budget_percent",
+            "proxy_configured"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cache": {
+          "$ref": "#/$defs/CacheSummary"
+        },
+        "mcp_sdk_version": {
+          "type": "string"
+        },
+        "package_version": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "quota": {
+          "$ref": "#/$defs/QuotaSummary"
+        },
+        "settings": {
+          "$ref": "#/$defs/SettingsSummary"
+        }
+      },
+      "required": [
+        "package_version",
+        "python_version",
+        "mcp_sdk_version",
+        "settings",
+        "quota",
+        "cache"
+      ],
+      "type": "object"
+    }
+  },
+  "track_stats": {
+    "inputSchema": {
+      "properties": {
+        "mode": {
+          "enum": [
+            "snapshot",
+            "history"
+          ],
+          "type": "string"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "videos": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "videos"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Delta": {
+          "properties": {
+            "comments_gained": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "from_taken_at": {
+              "type": "integer"
+            },
+            "hours_elapsed": {
+              "type": "number"
+            },
+            "likes_gained": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to_taken_at": {
+              "type": "integer"
+            },
+            "views_gained": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "views_per_day": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "from_taken_at",
+            "to_taken_at",
+            "hours_elapsed",
+            "views_gained",
+            "likes_gained",
+            "comments_gained",
+            "views_per_day"
+          ],
+          "type": "object"
+        },
+        "StatRow": {
+          "properties": {
+            "comments": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "likes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "taken_at": {
+              "type": "integer"
+            },
+            "video_id": {
+              "type": "string"
+            },
+            "views": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "video_id",
+            "taken_at",
+            "views",
+            "likes",
+            "comments"
+          ],
+          "type": "object"
+        },
+        "VideoHistory": {
+          "properties": {
+            "deltas": {
+              "items": {
+                "$ref": "#/$defs/Delta"
+              },
+              "type": "array"
+            },
+            "link": {
+              "type": "string"
+            },
+            "overall": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Delta"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "snapshots": {
+              "items": {
+                "$ref": "#/$defs/StatRow"
+              },
+              "type": "array"
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "link",
+            "snapshots",
+            "deltas",
+            "overall"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "mode": {
+          "type": "string"
+        },
+        "no_data": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "not_found": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quota": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stored": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/StatRow"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "taken_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "videos": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/VideoHistory"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    }
+  },
+  "transcribe_local": {
+    "inputSchema": {
+      "properties": {
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "engine": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "mlx",
+            "faster"
+          ],
+          "type": "string"
+        },
+        "format": {
+          "default": "text",
+          "enum": [
+            "text",
+            "segments",
+            "srt",
+            "vtt"
+          ],
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model": {
+          "default": "small",
+          "enum": [
+            "tiny",
+            "base",
+            "small",
+            "medium",
+            "large-v3",
+            "large-v3-turbo"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "timestamps": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Segment": {
+          "properties": {
+            "end": {
+              "type": "number"
+            },
+            "id": {
+              "type": "integer"
+            },
+            "start": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "start",
+            "end",
+            "text"
+          ],
+          "type": "object"
+        },
+        "TranscriptMeta": {
+          "properties": {
+            "fetched_at": {
+              "type": "integer"
+            },
+            "is_translation": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "manual",
+                "auto",
+                "asr-local"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "language_name": {
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "youtube-timedtext",
+                "youtube-captions-api",
+                "whisper"
+              ],
+              "type": "string"
+            },
+            "translated_from": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "video_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "video_id",
+            "language",
+            "language_name",
+            "kind",
+            "is_translation",
+            "source",
+            "fetched_at"
+          ],
+          "type": "object"
+        }
+      },
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "elapsed_s": {
+          "type": "number"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "meta": {
+          "$ref": "#/$defs/TranscriptMeta"
+        },
+        "model": {
+          "type": "string"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segments": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Segment"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total_segments": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "meta",
+        "content",
+        "segments",
+        "next_cursor",
+        "cached",
+        "total_segments",
+        "engine",
+        "model",
+        "duration_s",
+        "elapsed_s"
+      ],
+      "type": "object"
+    }
+  }
+}

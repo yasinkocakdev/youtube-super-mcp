@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver import Image, MCPServer
-from mcp.types import CallToolResult, ImageContent, TextContent
+from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
 from pydantic import BaseModel, Field
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
@@ -201,7 +201,17 @@ class DownloadResult(BaseModel):
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="transcribe_local", description=_DESCRIPTION)
+    @server.tool(
+        name="transcribe_local",
+        description=_DESCRIPTION,
+        # open_world: the first run downloads Whisper model weights from Hugging Face.
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def transcribe_local(
         path: Annotated[str, Field(description="Path of a local audio/video file; `~` allowed.")],
         language: Annotated[
@@ -212,16 +222,22 @@ def register(server: MCPServer, deps: Deps) -> None:
             Field(description="Whisper model size: bigger is slower and more accurate."),
         ] = "small",
         engine: Annotated[
-            Literal["auto", "mlx", "faster"], Field(description="Whisper engine.")
+            Literal["auto", "mlx", "faster"],
+            Field(description="auto (default): mlx on Apple Silicon, else faster; or force one."),
         ] = "auto",
         format: Annotated[
-            Literal["text", "segments", "srt", "vtt"], Field(description="Output format.")
+            Literal["text", "segments", "srt", "vtt"],
+            Field(description="Output format: text (default), segments, srt or vtt."),
         ] = "text",
         timestamps: Annotated[
-            bool, Field(description="For format=text: prefix lines with [mm:ss].")
+            bool, Field(description="For format=text: prefix each line with [mm:ss]. Default true.")
         ] = True,
         cursor: Annotated[
-            str | None, Field(description="`next_cursor` of the previous page.")
+            str | None,
+            Field(
+                description="`next_cursor` of the previous page, with the same other arguments. "
+                "Default: first page."
+            ),
         ] = None,
     ) -> LocalTranscriptPage:
         started = time.monotonic()
@@ -264,32 +280,71 @@ def register(server: MCPServer, deps: Deps) -> None:
             elapsed_s=round(time.monotonic() - started, 3),
         )
 
-    @server.tool(name="extract_frames", description=_FRAMES_DESCRIPTION)
+    @server.tool(
+        name="extract_frames",
+        description=_FRAMES_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,
+        ),
+    )
     async def extract_frames(
-        path: Annotated[str, Field(description="Path of a local video file; `~` allowed.")],
+        path: Annotated[
+            str, Field(description="Path of a local video file (not a URL); `~` allowed.")
+        ],
         mode: Annotated[
             Literal["scene", "interval"],
             Field(description="scene: frame at each scene change; interval: every interval_s."),
         ] = "scene",
         threshold: Annotated[
-            float, Field(gt=0, le=1, description="Scene mode: change score from 0 to 1.")
+            float,
+            Field(
+                gt=0,
+                le=1,
+                description="Scene mode: change score above 0 up to 1; lower finds more changes. "
+                "Default 0.3.",
+            ),
         ] = 0.3,
         interval_s: Annotated[
-            float, Field(ge=1, description="Interval mode: seconds between frames.")
+            float,
+            Field(
+                ge=1, description="Interval mode: seconds between frames, at least 1. Default 30."
+            ),
         ] = 30.0,
-        max_frames: Annotated[int, Field(ge=1, le=100, description="Frame cap.")] = 20,
+        max_frames: Annotated[
+            int,
+            Field(
+                ge=1, le=100, description="Max frames kept, evenly spread, 1 to 100. Default 20."
+            ),
+        ] = 20,
         max_width: Annotated[
-            int, Field(ge=160, le=4096, description="Longest side of each frame, in px.")
+            int,
+            Field(
+                ge=160,
+                le=4096,
+                description="Longest side of each frame in px, 160 to 4096. Default 1280.",
+            ),
         ] = 1280,
         ocr: Annotated[
-            bool, Field(description="Run OCR on every frame (needs the `vision` extra).")
+            bool,
+            Field(description="Run OCR on every frame (needs the `vision` extra). Default false."),
         ] = False,
         ocr_languages: Annotated[
             list[str] | None,
-            Field(description="Apple Vision languages, e.g. ['tr-TR','en-US']."),
+            Field(
+                description="Apple Vision OCR languages, e.g. ['tr-TR','en-US']; ignored by "
+                "rapidocr. Default: engine default."
+            ),
         ] = None,
         include_images: Annotated[
-            int, Field(ge=0, le=10, description="Attach this many ~512 px frames to the result.")
+            int,
+            Field(
+                ge=0,
+                le=10,
+                description="Attach this many ~512 px frames to the result, 0 to 10. Default 0.",
+            ),
         ] = 0,
     ) -> Annotated[CallToolResult, FramesResult]:
         started = time.monotonic()
@@ -345,22 +400,45 @@ def register(server: MCPServer, deps: Deps) -> None:
             content.append(Image(path=thumb, format="jpeg").to_image_content())
         return CallToolResult(content=content, structured_content=result.model_dump(mode="json"))
 
-    @server.tool(name="cut_clips", description=_CLIPS_DESCRIPTION)
+    @server.tool(
+        name="cut_clips",
+        description=_CLIPS_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=True,
+            idempotent_hint=True,
+            open_world_hint=False,
+        ),
+    )
     async def cut_clips(
-        path: Annotated[str, Field(description="Path of a local video file; `~` allowed.")],
+        path: Annotated[
+            str, Field(description="Path of a local video file (not a URL); `~` allowed.")
+        ],
         clips: Annotated[
-            list[ClipRequest], Field(description="1 to 20 clips: {start, end, label}.")
+            list[ClipRequest],
+            Field(
+                description="1 to 20 clips: {start, end, label}; start/end in seconds, each clip "
+                "1 to 180 s long."
+            ),
         ],
         vertical: Annotated[
-            bool, Field(description="Center-crop to 9:16 and scale to 1080x1920.")
+            bool, Field(description="Center-crop to 9:16 and scale to 1080x1920. Default false.")
         ] = False,
         subtitles_path: Annotated[
-            str | None, Field(description="Local .srt covering the full source timeline.")
+            str | None,
+            Field(
+                description="Local .srt covering the full source timeline, burned into the clips. "
+                "Default: none."
+            ),
         ] = None,
         output_dir: Annotated[
-            str | None, Field(description="Folder for the clips; default `<name>_clips/`.")
+            str | None,
+            Field(description="Folder for the clips. Default: `<name>_clips/` next to the source."),
         ] = None,
-        overwrite: Annotated[bool, Field(description="Replace existing clip files.")] = False,
+        overwrite: Annotated[
+            bool,
+            Field(description="Replace existing clip files instead of failing. Default false."),
+        ] = False,
     ) -> CutClipsResult:
         file = _validate_path(path, frames.VIDEO_EXTENSIONS)
         srt = _validate_path(subtitles_path, (".srt",)) if subtitles_path else None
@@ -395,11 +473,24 @@ def register(server: MCPServer, deps: Deps) -> None:
             notes=result.notes,
         )
 
-    @server.tool(name="download_media", description=_DOWNLOAD_DESCRIPTION)
+    @server.tool(
+        name="download_media",
+        description=_DOWNLOAD_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def download_media(
-        video: Annotated[str, Field(description="YouTube video URL or 11-character ID.")],
+        video: Annotated[
+            str,
+            Field(description="YouTube video URL or 11-character video ID."),
+        ],
         kind: Annotated[
-            Literal["audio", "video"], Field(description="audio (default) or video (<=1080p).")
+            Literal["audio", "video"],
+            Field(description="audio (default): best audio; video: up to 1080p."),
         ] = "audio",
         rights_confirmed: Annotated[
             bool,
@@ -409,7 +500,12 @@ def register(server: MCPServer, deps: Deps) -> None:
             str | None, Field(description="Folder for the file; default `<cache dir>/media`.")
         ] = None,
         max_duration_s: Annotated[
-            int, Field(ge=1, le=21600, description="Refuse longer videos (default 4 h, max 6 h).")
+            int,
+            Field(
+                ge=1,
+                le=21600,
+                description="Refuse videos longer than this many seconds (1-21600). Default 14400.",
+            ),
         ] = 14400,
     ) -> DownloadResult:
         require_media_download(deps.settings)

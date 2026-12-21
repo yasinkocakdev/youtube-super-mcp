@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.services.analytics import AnalyticsResult, run_report
@@ -33,18 +37,81 @@ REPLY_DESCRIPTION = (
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="my_channel_analytics", description=ANALYTICS_DESCRIPTION)
+    @server.tool(
+        name="my_channel_analytics",
+        description=ANALYTICS_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def my_channel_analytics(
-        report: str,
-        start_date: str | None = None,
-        end_date: str | None = None,
-        video: str | None = None,
-        limit: int = 25,
+        report: Annotated[
+            str,
+            Field(
+                description="Which report: 'overview', 'daily', 'top_videos', 'traffic_sources', "
+                "'countries' or 'retention'. Required."
+            ),
+        ],
+        start_date: Annotated[
+            str | None,
+            Field(
+                description="First day, ISO date YYYY-MM-DD. Default: 27 days before end_date "
+                "(a 28-day window)."
+            ),
+        ] = None,
+        end_date: Annotated[
+            str | None,
+            Field(description="Last day, ISO date YYYY-MM-DD. Default: yesterday."),
+        ] = None,
+        video: Annotated[
+            str | None,
+            Field(
+                description="YouTube URL or video ID. Required for report='retention'; "
+                "optional filter for the other reports except 'top_videos' (which rejects it). "
+                "Default: none."
+            ),
+        ] = None,
+        limit: Annotated[
+            int,
+            Field(
+                description="Max rows for top_videos and countries, 1 to 200. Default 25. "
+                "Ignored by the other reports."
+            ),
+        ] = 25,
     ) -> AnalyticsResult:
         return await run_report(deps, report, start_date, end_date, video, limit)
 
-    @server.tool(name="post_comment_reply", description=REPLY_DESCRIPTION)
+    @server.tool(
+        name="post_comment_reply",
+        description=REPLY_DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
     async def post_comment_reply_tool(
-        comment_id: str, text: str, confirmation_id: str | None = None
+        comment_id: Annotated[
+            str,
+            Field(description="ID of the top-level comment to reply to, from get_comments."),
+        ],
+        text: Annotated[
+            str,
+            Field(
+                description="Reply text, 1 to 10000 characters. Must be identical in the "
+                "preview call and the confirmed call."
+            ),
+        ],
+        confirmation_id: Annotated[
+            str | None,
+            Field(
+                description="Omit for the preview (step 1). Pass the confirmation_id from the "
+                "preview, after the user agreed, to post (step 2). Valid 10 minutes, single use."
+            ),
+        ] = None,
     ) -> ReplyOutcome:
         return await post_comment_reply(deps, comment_id, text, confirmation_id)

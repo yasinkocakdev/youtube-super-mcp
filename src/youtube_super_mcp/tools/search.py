@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import AfterValidator, BaseModel, Field
 
 from youtube_super_mcp.core.chunking import build_chunks
@@ -153,17 +154,55 @@ def register(server: MCPServer, deps: Deps) -> None:
             "has start (seconds), the matching text, `context` (neighbouring segments), a "
             "score, and a link: the link jumps straight to that moment in the video (the &t= "
             "parameter), so cite it when answering. total_hits counts all matches even when "
-            "`limit` trims the list."
+            "`limit` trims the list. Use it to find where ONE video mentions something; to "
+            "search many videos at once, index them with index_videos and use search_library."
+        ),
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
         ),
     )
     async def search_transcript(
-        video: str,
-        query: Query,
-        mode: Literal["keyword", "fuzzy"] = "fuzzy",
-        context: Annotated[int, Field(ge=0, le=5)] = 1,
-        limit: Annotated[int, Field(ge=1, le=100)] = 20,
-        languages: list[str] | None = None,
-        prefer: Literal["manual", "auto", "any"] = "manual",
+        video: Annotated[
+            str, Field(description="YouTube video URL or 11-character video ID. Required.")
+        ],
+        query: Annotated[
+            Query, Field(description="Text to look for; must not be blank. Required.")
+        ],
+        mode: Annotated[
+            Literal["keyword", "fuzzy"],
+            Field(
+                description="'fuzzy' (default): ignores case and diacritics, matches stems, "
+                "tolerates typos; 'keyword': exact phrase (still case/diacritic-insensitive)."
+            ),
+        ] = "fuzzy",
+        context: Annotated[
+            int,
+            Field(
+                ge=0,
+                le=5,
+                description="Neighbouring segments on each side added to a hit, 0 to 5. Default 1.",
+            ),
+        ] = 1,
+        limit: Annotated[
+            int,
+            Field(ge=1, le=100, description="Max hits returned, 1 to 100. Default 20."),
+        ] = 20,
+        languages: Annotated[
+            list[str] | None,
+            Field(
+                description="Caption language codes in priority order. Default: ['en'], then any."
+            ),
+        ] = None,
+        prefer: Annotated[
+            Literal["manual", "auto", "any"],
+            Field(
+                description="'manual' (default): creator captions first, auto as fallback; "
+                "'auto': the reverse; 'any': language order first."
+            ),
+        ] = "manual",
     ) -> SearchTranscriptResult:
         video_id = parse_video_id(video)
         result = await transcripts.load_transcript(
@@ -204,17 +243,68 @@ def register(server: MCPServer, deps: Deps) -> None:
             "max_tokens caps chunk size; overlap_s repeats the "
             "last seconds of a chunk at the start of the next (token chunks only). Long videos "
             "page: if next_cursor is not null, call again with the same arguments plus "
-            "cursor=next_cursor until it is null."
+            "cursor=next_cursor until it is null. Pick this over get_transcript when you want to "
+            "summarise, take notes or answer questions from the whole video in readable, "
+            "chapter-aware pieces; pick get_transcript when you need the raw timestamped text, "
+            "a specific time window, or srt/vtt output."
+        ),
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
         ),
     )
     async def get_chunks(
-        video: str,
-        strategy: Literal["auto", "chapters", "tokens"] = "auto",
-        max_tokens: Annotated[int, Field(ge=200, le=8000)] = 2000,
-        overlap_s: Annotated[int, Field(ge=0, le=120)] = 0,
-        languages: list[str] | None = None,
-        prefer: Literal["manual", "auto", "any"] = "manual",
-        cursor: str | None = None,
+        video: Annotated[
+            str, Field(description="YouTube video URL or 11-character video ID. Required.")
+        ],
+        strategy: Annotated[
+            Literal["auto", "chapters", "tokens"],
+            Field(
+                description="'auto' (default): chapters if the video has any, else token chunks; "
+                "'chapters': split by chapter (falls back to tokens with a warning when "
+                "there are none); 'tokens': fixed-size chunks."
+            ),
+        ] = "auto",
+        max_tokens: Annotated[
+            int,
+            Field(
+                ge=200,
+                le=8000,
+                description="Approximate max tokens per chunk (about 4 characters each), "
+                "200 to 8000. Default 2000.",
+            ),
+        ] = 2000,
+        overlap_s: Annotated[
+            int,
+            Field(
+                ge=0,
+                le=120,
+                description="Seconds repeated at the start of the next chunk, 0 to 120 "
+                "(token chunks only). Default 0.",
+            ),
+        ] = 0,
+        languages: Annotated[
+            list[str] | None,
+            Field(
+                description="Caption language codes in priority order. Default: ['en'], then any."
+            ),
+        ] = None,
+        prefer: Annotated[
+            Literal["manual", "auto", "any"],
+            Field(
+                description="'manual' (default): creator captions first, auto as fallback; "
+                "'auto': the reverse; 'any': language order first."
+            ),
+        ] = "manual",
+        cursor: Annotated[
+            str | None,
+            Field(
+                description="next_cursor of the previous page, unchanged, with the same other "
+                "arguments. Default: first page."
+            ),
+        ] = None,
     ) -> GetChunksResult:
         video_id = parse_video_id(video)
         result = await transcripts.load_transcript(
@@ -262,14 +352,49 @@ def register(server: MCPServer, deps: Deps) -> None:
             "Cutting a clip needs a local video file (a later tool). Each window has a link "
             "that jumps to it (&t=)."
         ),
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
     )
     async def get_moment_signals(
-        video: str,
-        languages: list[str] | None = None,
-        prefer: Literal["manual", "auto", "any"] = "manual",
-        window_s: Annotated[int, Field(ge=10, le=120)] = 30,
-        top: Annotated[int, Field(ge=1, le=100)] = 15,
-        min_gap_s: Annotated[int, Field(ge=0, le=3600)] = 60,
+        video: Annotated[
+            str, Field(description="YouTube video URL or 11-character video ID. Required.")
+        ],
+        languages: Annotated[
+            list[str] | None,
+            Field(
+                description="Caption language codes in priority order. Default: ['en'], then any."
+            ),
+        ] = None,
+        prefer: Annotated[
+            Literal["manual", "auto", "any"],
+            Field(
+                description="'manual' (default): creator captions first, auto as fallback; "
+                "'auto': the reverse; 'any': language order first."
+            ),
+        ] = "manual",
+        window_s: Annotated[
+            int,
+            Field(ge=10, le=120, description="Window length in seconds, 10 to 120. Default 30."),
+        ] = 30,
+        top: Annotated[
+            int,
+            Field(
+                ge=1, le=100, description="Number of best windows returned, 1 to 100. Default 15."
+            ),
+        ] = 15,
+        min_gap_s: Annotated[
+            int,
+            Field(
+                ge=0,
+                le=3600,
+                description="Minimum seconds between the starts of returned windows, 0 to 3600. "
+                "Default 60.",
+            ),
+        ] = 60,
     ) -> GetMomentSignalsResult:
         video_id = parse_video_id(video)
         result = await transcripts.load_transcript(

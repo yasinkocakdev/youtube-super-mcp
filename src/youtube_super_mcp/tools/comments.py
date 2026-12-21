@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
@@ -26,13 +30,40 @@ _MODES = ("top", "recent", "questions")
 
 
 def register(server: MCPServer, deps: Deps) -> None:
-    @server.tool(name="get_comments", description=DESCRIPTION)
+    @server.tool(
+        name="get_comments",
+        description=DESCRIPTION,
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
     async def get_comments(
-        video: str,
-        mode: str = "top",
-        include_replies: bool = False,
-        limit: int = 100,
-        refresh: bool = False,
+        video: Annotated[
+            str, Field(description="YouTube video URL or 11-character video ID. Required.")
+        ],
+        mode: Annotated[
+            str,
+            Field(
+                description="'top' (most relevant, default), 'recent' (newest first) or "
+                "'questions' (only comments that look like questions)."
+            ),
+        ] = "top",
+        include_replies: Annotated[
+            bool,
+            Field(
+                description="Add inline replies to each thread (at most 5 per thread). "
+                "Default false."
+            ),
+        ] = False,
+        limit: Annotated[
+            int, Field(description="Max top-level threads to return, 1 to 1000. Default 100.")
+        ] = 100,
+        refresh: Annotated[
+            bool, Field(description="Ignore the 1-hour cache and re-fetch. Default false.")
+        ] = False,
     ) -> CommentsResult:
         if mode not in _MODES:
             raise YTSMError(
