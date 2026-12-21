@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `get_transcript` accepts `url` as an alias of `video`. Giving both is fine when they name the
+  same video; different videos, or neither, return `INVALID_ARGUMENT`. Because of the alias, the
+  input schema no longer lists `video` as required; the server enforces it.
+
 ### Changed
 
 - The plugin starts the server with `uv run --no-dev --frozen`, so a first start installs only

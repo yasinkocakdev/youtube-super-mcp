@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from youtube_super_mcp.core import formats
 from youtube_super_mcp.deps import Deps
+from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Segment, TranscriptMeta
 from youtube_super_mcp.refs import parse_video_id
 from youtube_super_mcp.services import transcripts
@@ -79,6 +80,24 @@ class TranscriptPage(BaseModel):
     )
 
 
+def _video_id_from(video: str | None, url: str | None) -> str:
+    """Resolve `video`, or its alias `url`; both may be given only for the same video."""
+    if video is None and url is None:
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "No video given.",
+            "Pass `video`: a YouTube URL or an 11-character video ID.",
+        )
+    ids = {parse_video_id(ref) for ref in (video, url) if ref is not None}
+    if len(ids) > 1:
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "`video` and `url` point to different videos.",
+            "Pass only `video` (`url` is just an alias of it).",
+        )
+    return ids.pop()
+
+
 def register(server: MCPServer, deps: Deps) -> None:
     @server.tool(name="list_transcript_languages", description=_LIST_DESCRIPTION)
     async def list_transcript_languages(
@@ -105,10 +124,16 @@ def register(server: MCPServer, deps: Deps) -> None:
 
     @server.tool(name="get_transcript", description=_GET_DESCRIPTION)
     async def get_transcript(
-        video: Annotated[str, Field(description="YouTube URL or 11-character video ID.")],
+        video: Annotated[
+            str | None, Field(description="YouTube URL or 11-character video ID. Required.")
+        ] = None,
         languages: Annotated[
             list[str] | None,
             Field(description="Language codes in priority order. Default: ['en'], then any."),
+        ] = None,
+        url: Annotated[
+            str | None,
+            Field(description="Alias of `video`, accepted for convenience. Prefer `video`."),
         ] = None,
         prefer: Annotated[
             Literal["manual", "auto", "any"],
@@ -142,7 +167,7 @@ def register(server: MCPServer, deps: Deps) -> None:
         ] = None,
         refresh: Annotated[bool, Field(description="Ignore the cache and re-download.")] = False,
     ) -> TranscriptPage:
-        video_id = parse_video_id(video)
+        video_id = _video_id_from(video, url)
         result = await transcripts.load_transcript(
             deps,
             video_id,

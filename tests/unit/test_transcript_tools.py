@@ -57,7 +57,11 @@ async def test_tools_are_registered_with_guiding_descriptions(server):
     schema = tools["get_transcript"].input_schema
     assert schema["properties"]["format"]["enum"] == ["text", "segments", "srt", "vtt"]
     assert schema["properties"]["prefer"]["enum"] == ["manual", "auto", "any"]
-    assert schema["required"] == ["video"]
+    # `video` or its alias `url` is enforced in code (INVALID_ARGUMENT), so the schema
+    # cannot mark `video` required; its description says so instead.
+    assert "required" not in schema
+    assert "Required" in schema["properties"]["video"]["description"]
+    assert "Alias of `video`" in schema["properties"]["url"]["description"]
 
 
 async def test_list_transcript_languages(server, api):
@@ -203,3 +207,28 @@ async def test_refused_translation_surfaces_translation_unavailable(server, api)
     assert payload["code"] == "TRANSLATION_UNAVAILABLE"
     assert payload["retryable"] is False
     assert payload["hint"]
+
+
+async def test_get_transcript_accepts_url_as_alias_of_video(server, api):
+    # Models sometimes pass `url` instead of `video`; accept it instead of failing.
+    api.add("tr", generated=True, n=2)
+    res = await call(server, "get_transcript", {"url": "https://www.youtube.com/shorts/" + VID})
+    assert res.is_error is False
+    assert res.structured_content["meta"]["video_id"] == VID
+
+    same = await call(server, "get_transcript", {"video": VID, "url": "https://youtu.be/" + VID})
+    assert same.is_error is False
+
+
+async def test_get_transcript_video_and_url_errors(server, api):
+    api.add("tr", generated=True)
+    neither = await call(server, "get_transcript", {})
+    p = error_payload(neither)
+    assert p["code"] == "INVALID_ARGUMENT" and "`video`" in p["hint"]
+
+    conflict = await call(server, "get_transcript", {"video": VID, "url": "dQw4w9WgXcQ"})
+    p = error_payload(conflict)
+    assert p["code"] == "INVALID_ARGUMENT" and "`url`" in p["message"]
+
+    bad = await call(server, "get_transcript", {"url": "https://example.com/x"})
+    assert error_payload(bad)["code"] == "INVALID_VIDEO_REF"
