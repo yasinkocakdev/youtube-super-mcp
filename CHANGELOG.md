@@ -9,6 +9,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [0.1.2] - 2026-12-21
+
+### Added
+
+- MCP tool annotations on all 21 tools (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint`). `post_comment_reply` and the tools that write local files or state are not
+  marked read-only.
+- Security: Dependabot version updates (`uv`, GitHub Actions), CodeQL code scanning (Python and
+  workflows), and private vulnerability reporting (see `SECURITY.md`).
+- `glama.json` naming the maintainer for the Glama listing.
+
+### Changed
+
+- Every tool parameter now has a description with its default and valid range.
+- Tool descriptions say when to use `get_transcript` or `get_chunks`, `search_transcript` or
+  `search_library`, and when to call `server_status`.
+- README (EN/TR): new presentation with a table of contents, alert boxes, collapsible reference
+  sections and an architecture diagram. The content is unchanged.
+
+No tool, parameter or output schema changed; existing clients keep working.
+
 ## [0.1.1] - 2026-12-21
 
 ### Added
@@ -71,6 +92,7 @@ First public release.
 - Data API and OAuth tools have not been tested against live YouTube yet.
 - YouTube may IP-block heavy request volume; this is outside the server's control.
 
-[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/yasinkocakdev/youtube-super-mcp/releases/tag/v0.1.0
