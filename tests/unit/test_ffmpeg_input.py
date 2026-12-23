@@ -1,0 +1,98 @@
+"""The ffmpeg input restrictions against the real binaries (generated clips, no network)."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import clips, frames, whisper
+from youtube_super_mcp.media.clips import ClipSpec
+
+pytestmark = pytest.mark.skipif(
+    shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
+    reason="needs ffmpeg and ffprobe",
+)
+
+VIDEO = ["mp4", "mov", "mkv", "webm", "avi", "m4v"]
+AUDIO = ["m4a", "mp3", "wav", "flac", "ogg", "opus", "aac"]
+
+
+def make(path: Path, *, video: bool) -> Path:
+    inputs = ["-f", "lavfi", "-i", "sine=duration=2"]
+    if video:
+        inputs += ["-f", "lavfi", "-i", "testsrc2=size=64x64:rate=10:duration=2"]
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-shortest", f"file:{path}"], check=True
+    )  # fmt: skip
+    return path
+
+
+def playlist(tmp_path: Path) -> Path:
+    make(tmp_path / "seg.mp4", video=True)
+    path = tmp_path / "list.mp4"
+    path.write_text("ffconcat version 1.0\nfile seg.mp4\n")
+    return path
+
+
+def cut(source: Path, out: Path):
+    return clips.cut(
+        source,
+        [ClipSpec(0, 1.5, "a")],
+        vertical=False,
+        subtitles=None,
+        output_dir=out,
+        overwrite=False,
+    )
+
+
+def extract(source: Path, cache: Path):
+    return frames.extract(
+        source,
+        mode="interval",
+        threshold=0.3,
+        interval_s=1.5,
+        max_frames=2,
+        max_width=160,
+        cache_dir=cache,
+    )
+
+
+@pytest.mark.parametrize("ext", VIDEO)
+def test_video_types_still_work(tmp_path, ext):
+    source = make(tmp_path / f"v.{ext}", video=True)
+    assert cut(source, tmp_path / "out").clips[0].size_bytes > 0
+    found = extract(source, tmp_path / "cache")
+    assert frames.make_thumbnail(found.frames[0].path, width=64).is_file()
+    whisper.check_input(source)
+
+
+@pytest.mark.parametrize("ext", AUDIO)
+def test_audio_types_are_accepted(tmp_path, ext):
+    whisper.check_input(make(tmp_path / f"a.{ext}", video=False))
+
+
+@pytest.mark.parametrize("name", ["-dash.mp4", "Lesson: part 1.mp4", "concat:x.mp4"])
+def test_awkward_relative_names(tmp_path, monkeypatch, name):
+    monkeypatch.chdir(tmp_path)
+    make(tmp_path / name, video=True)
+    assert cut(Path(name), Path("-od")).clips[0].size_bytes > 0
+    assert extract(Path(name), Path("cache")).frames
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        lambda p, tmp: cut(p, tmp / "out"),
+        lambda p, tmp: extract(p, tmp / "cache"),
+        lambda p, tmp: whisper.check_input(p),
+    ],
+    ids=["cut", "frames", "transcribe"],
+)
+def test_playlist_posing_as_media_is_refused(tmp_path, read):
+    with pytest.raises(YTSMError) as e:
+        read(playlist(tmp_path), tmp_path)
+    assert e.value.code == ErrorCode.INVALID_ARGUMENT
+    assert not list(tmp_path.glob("out/*"))
+    assert not list(tmp_path.glob("cache/**/*.jpg"))

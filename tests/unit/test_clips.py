@@ -1,3 +1,4 @@
+import os
 import subprocess
 from pathlib import Path
 
@@ -306,3 +307,152 @@ def test_ffmpeg_failure_is_upstream_error_and_cleans_partial(fake, source):
     assert code_of(e) == ErrorCode.UPSTREAM_ERROR
     assert "last line" in e.value.message
     assert not (source.parent / "talk_clips" / "01_a.mp4").exists()
+
+
+# the source, older clips and links are never destroyed
+
+
+@pytest.mark.parametrize("link", ["none", "symlink", "hardlink"])
+def test_target_that_is_the_source_is_refused(fake, tmp_path, link):
+    fake.fail = True  # the old code deleted the target when ffmpeg failed
+    out = tmp_path / "out"
+    out.mkdir()
+    source = out / "01_a.mp4" if link == "none" else tmp_path / "talk.mp4"
+    source.write_bytes(b"original")
+    if link == "symlink":
+        (out / "01_a.mp4").symlink_to(source)
+    elif link == "hardlink":
+        (out / "01_a.mp4").hardlink_to(source)
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=out, overwrite=True)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert source.read_bytes() == b"original"
+    assert fake.cuts == []
+
+
+def test_source_reached_through_a_missing_folder_is_refused(fake, tmp_path):
+    source = tmp_path / "01_a.mp4"
+    source.write_bytes(b"original")
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=tmp_path / "new" / "..", overwrite=True)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert source.read_bytes() == b"original"
+
+
+def test_target_that_is_the_subtitles_file_is_refused(fake, source, tmp_path):
+    fake.filters = " .. subtitles  V->V  x\n"
+    srt = tmp_path / "s.srt"
+    srt.write_text(SRT)
+    (tmp_path / "01_a.mp4").hardlink_to(srt)
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], subtitles=srt, output_dir=tmp_path, overwrite=True)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert srt.read_text() == SRT
+
+
+@pytest.mark.parametrize("dangling", [False, True])
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_symlink_at_the_target_is_refused(fake, source, tmp_path, dangling, overwrite):
+    out = tmp_path / "out"
+    out.mkdir()
+    victim = tmp_path / "victim.txt"
+    if not dangling:
+        victim.write_bytes(b"keep")
+    (out / "01_a.mp4").symlink_to(victim)
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=out, overwrite=overwrite)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert "link" in e.value.message
+    assert victim.exists() != dangling
+    assert dangling or victim.read_bytes() == b"keep"
+
+
+def test_symlinked_output_folder_is_allowed(fake, source, tmp_path):
+    (tmp_path / "real").mkdir()
+    (tmp_path / "alias").symlink_to(tmp_path / "real")
+    run_cut(source, [spec(0, 5)], output_dir=tmp_path / "alias")
+    assert (tmp_path / "real" / "01_a.mp4").read_bytes() == b"mp4data"
+
+
+@pytest.mark.parametrize("failure", ["error", "timeout", "cancel"])
+def test_failed_recut_keeps_the_older_clip(fake, source, tmp_path, monkeypatch, failure):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "01_a.mp4").write_bytes(b"older clip")
+
+    def broken(cmd, timeout):
+        if "-ss" not in cmd:
+            return fake(cmd, timeout)
+        Path(cmd[-1]).write_bytes(b"half")
+        if failure == "timeout":
+            raise YTSMError(ErrorCode.UPSTREAM_ERROR, "did not finish", "x")
+        if failure == "cancel":
+            raise KeyboardInterrupt
+        return subprocess.CompletedProcess(cmd, 1, "", f"{cmd[-1]}: boom")
+
+    monkeypatch.setattr(clips, "_run", broken)
+    with pytest.raises(KeyboardInterrupt if failure == "cancel" else YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=out, overwrite=True)
+    assert (out / "01_a.mp4").read_bytes() == b"older clip"
+    assert [p.name for p in out.iterdir()] == ["01_a.mp4"]
+    if failure == "error":
+        assert str(out / "01_a.mp4") in e.value.message  # not the temp name
+
+
+@pytest.mark.parametrize("hard_links", [True, False])
+def test_file_that_appears_meanwhile_is_not_replaced(
+    fake, source, tmp_path, monkeypatch, hard_links
+):
+    out = tmp_path / "out"
+
+    def racing(cmd, timeout):
+        result = fake(cmd, timeout)
+        if "-ss" in cmd:
+            (out / "01_a.mp4").write_bytes(b"someone else")
+        return result
+
+    def no_links(*args, **kwargs):
+        raise PermissionError("no hard links here")
+
+    monkeypatch.setattr(clips, "_run", racing)
+    if not hard_links:
+        monkeypatch.setattr("os.link", no_links)
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=out)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert (out / "01_a.mp4").read_bytes() == b"someone else"
+    assert [p.name for p in out.iterdir()] == ["01_a.mp4"]
+
+
+@pytest.mark.parametrize("case", ["output_is_file", "read_only", "long_name"])
+def test_output_folder_errors_name_the_path(fake, source, tmp_path, case):
+    out = tmp_path / ("x" * 300 if case == "long_name" else "out")
+    if case == "output_is_file":
+        out.write_bytes(b"x")
+    elif case == "read_only":
+        out.mkdir(mode=0o500)
+        if os.access(out, os.W_OK):
+            pytest.skip("permissions are not enforced here")
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=out)
+    assert code_of(e) == ErrorCode.INVALID_ARGUMENT
+    assert str(out) in e.value.message
+
+
+def test_relative_paths_reach_ffmpeg_absolute(fake, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("-concat:a.mp4").write_bytes(b"x")
+    run_cut(Path("-concat:a.mp4"), [spec(0, 5)], output_dir=Path("-od"))
+    cmd = fake.cuts[0]
+    assert cmd[cmd.index("-i") + 1] == str(tmp_path / "-concat:a.mp4")
+    assert cmd[-1].startswith(str(tmp_path / "-od"))
+
+
+def test_inputs_are_restricted_to_local_media(fake, source):
+    run_cut(source, [spec(0, 5)])
+    for cmd in fake.calls:
+        if "-ss" not in cmd and "format=duration" not in cmd:
+            continue
+        before = cmd[: cmd.index("-i")] if "-i" in cmd else cmd
+        assert before[before.index("-protocol_whitelist") + 1] == "file"
+        assert "-format_whitelist" in before

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 from youtube_super_mcp.media.whisper import file_key
 
 Mode = Literal["scene", "interval"]
@@ -70,6 +71,8 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
 def _run_checked(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]:
     proc = _run(cmd, timeout)
     if proc.returncode != 0:
+        if refused := files.input_refused(proc.stderr or ""):
+            raise refused
         tail = "\n".join((proc.stderr or "").strip().splitlines()[-5:])
         raise YTSMError(
             ErrorCode.UPSTREAM_ERROR,
@@ -114,9 +117,12 @@ def interval_times(duration_s: float, interval_s: float) -> list[float]:
 
 def _probe_duration(ffprobe: str, path: Path) -> float:
     proc = _run_checked(
-        [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        [
+            ffprobe, "-v", "error", *files.MEDIA_INPUT,
+            "-show_entries", "format=duration", "-of", "csv=p=0", str(path),
+        ],
         _PROBE_TIMEOUT_S,
-    )
+    )  # fmt: skip
     try:
         duration = float(proc.stdout.strip().splitlines()[0])
     except (ValueError, IndexError):
@@ -133,7 +139,7 @@ def _probe_duration(ffprobe: str, path: Path) -> float:
 def _scene_times(ffmpeg: str, path: Path, threshold: float) -> list[float]:
     proc = _run_checked(
         [
-            ffmpeg, "-hide_banner", "-nostdin", "-i", str(path),
+            ffmpeg, "-hide_banner", "-nostdin", *files.MEDIA_INPUT, "-i", str(path),
             "-vf", f"select='gt(scene,{threshold})',showinfo",
             "-an", "-f", "null", "-",
         ],
@@ -154,10 +160,11 @@ def _scale_filter(width: int) -> str:
 def _extract_one(ffmpeg: str, path: Path, t: float | None, width: int, out: Path) -> None:
     """One JPEG at time `t` (None for an image input, where seeking would drop the frame)."""
     seek = [] if t is None else ["-ss", f"{t:.3f}"]
+    limits = files.IMAGE_INPUT if t is None else files.MEDIA_INPUT
     _run_checked(
         [
             ffmpeg, "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
-            *seek, "-i", str(path), "-frames:v", "1",
+            *seek, *limits, "-i", str(path), "-frames:v", "1",
             "-vf", _scale_filter(width), "-q:v", "3", str(out),
         ],
         _FRAME_TIMEOUT_S,
@@ -204,6 +211,8 @@ def extract(
 ) -> FrameSet:
     """Extract key frames (blocking: call through `asyncio.to_thread`)."""
     ffmpeg, ffprobe = require_tools()
+    path = path.absolute()
+    cache_dir = cache_dir.absolute()
     key = file_key(path)[:16]
     directory = (
         cache_dir / "frames" / key / _params_dir(mode, threshold, interval_s, max_frames, max_width)
@@ -220,9 +229,12 @@ def extract(
     )
     times = select_evenly(times, max_frames)
 
-    directory.mkdir(parents=True, exist_ok=True)
-    for stale in directory.glob("frame_*.jpg"):
-        stale.unlink()
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        for stale in directory.glob("frame_*.jpg"):
+            stale.unlink()
+    except (OSError, ValueError) as exc:
+        raise files.fs_error(exc, directory, "write frames to") from None
     items: list[Frame] = []
     for index, t in enumerate(times):
         out = directory / f"frame_{index:03d}_{round(t * 1000)}.jpg"
@@ -232,7 +244,10 @@ def extract(
         "duration_s": duration,
         "frames": [{"index": f.index, "time_s": f.time_s, "file": f.path.name} for f in items],
     }
-    (directory / _MANIFEST).write_text(json.dumps(manifest))
+    try:
+        (directory / _MANIFEST).write_text(json.dumps(manifest))
+    except OSError as exc:
+        raise files.fs_error(exc, directory, "write frames to") from None
     return FrameSet(duration, items, directory, cached=False)
 
 

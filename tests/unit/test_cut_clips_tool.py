@@ -154,3 +154,40 @@ async def test_subtitles_and_overwrite_flow(server, runs, video, tmp_path):
     again = await call(server, args, error=True)
     assert "01_a.mp4" in text_of(again)
     await call(server, {**args, "overwrite": True})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("path", "bad\x00.mp4"),
+        ("path", "~nosuchuser_ytsm/a.mp4"),
+        ("path", "x" * 300 + ".mp4"),
+        ("subtitles_path", "bad\x00.srt"),
+        ("output_dir", "bad\x00dir"),
+        ("output_dir", "~nosuchuser_ytsm/out"),
+    ],
+)
+async def test_bad_paths_are_clean_errors(server, runs, video, field, value):
+    args = {"path": str(video), "clips": [{"start": 0, "end": 5, "label": "a"}], field: value}
+    res = await call(server, args, error=True)
+    assert "INVALID_ARGUMENT" in text_of(res)
+
+
+async def test_unreadable_source_is_clean_error(server, runs, video, monkeypatch):
+    def denied(*args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(Path, "read_text", denied)
+    srt = video.parent / "s.srt"
+    srt.write_bytes(b"x")
+    res = await call(
+        server,
+        {
+            "path": str(video),
+            "clips": [{"start": 0, "end": 5, "label": "a"}],
+            "subtitles_path": str(srt),
+        },
+        error=True,
+    )
+    assert "INVALID_ARGUMENT" in text_of(res)
+    assert "Permission denied" in text_of(res)
