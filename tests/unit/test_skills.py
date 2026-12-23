@@ -307,3 +307,18 @@ def test_claims_are_not_strengthened(name, kind):
         "Keep the speaker's quantities and certainty: do not turn "
         '"more" into "most" or "may" into "does".'
     ) in body_of(name, kind)
+
+
+@both([n for n in SKILL_NAMES if n not in ("yt-comments", "yt-summary", "yt-shorts")])
+def test_missing_transcript_is_handled(name, kind):
+    text = body_of(name, kind)
+    assert "If there is no transcript, say so" in text
+    assert "`transcribe_local`" in text
+    assert "do not guess from the title" in text
+
+
+@both(["yt-seo"])
+def test_seo_says_when_the_api_key_is_missing(name, kind):
+    text = body_of(name, kind)
+    assert "API_KEY_MISSING" in text
+    assert "tags could not be read" in text

@@ -15,7 +15,7 @@ Keep the speaker's quantities and certainty: do not turn "more" into "most" or "
 
 Steps:
 1. Call `get_video_info` for the title, channel, description and chapters.
-2. Read the whole transcript with `get_transcript` and `format="text"`. Every line starts with its own time, `[mm:ss]` or `[h:mm:ss]`. If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
+2. Read the whole transcript with `get_transcript` and `format="text"`. Every line starts with its own time, `[mm:ss]` or `[h:mm:ss]`. If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing. If there is no transcript, say so, name `transcribe_local` for a media file the user has, and stop; do not guess from the title.
 3. Take each timestamp from the transcript line where that moment starts. Label and link must be the same moment. For a transcript line [mm:ss], set &t= to that time in seconds ([11:25] is 11*60+25 = 685). For a tool result with a `time` field, use its `time` as the label of its `link`. Only when you cannot tell which line a moment belongs to, call `search_transcript` with a short exact phrase and use the hit's `link`, labelled with the hit's own time. Never invent a timestamp.
 
 Output (Markdown):
