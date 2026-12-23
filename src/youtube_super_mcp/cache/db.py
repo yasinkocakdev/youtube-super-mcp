@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
-import shutil
 import sqlite3
 import sys
 import time
@@ -107,13 +106,6 @@ def _is_damaged(exc: sqlite3.DatabaseError) -> bool:
     return code in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
 
 
-def _inode(path: Path) -> int | None:
-    try:
-        return path.stat().st_ino
-    except FileNotFoundError:
-        return None
-
-
 def _free_name(path: Path) -> Path:
     stem = f"{path.name}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}"
     target = path.with_name(stem)
@@ -128,17 +120,22 @@ def _sibling(path: Path, suffix: str) -> Path:
     return path.with_name(path.name + suffix)
 
 
-def _set_aside(path: Path, conn: sqlite3.Connection) -> None:
-    """Rename a damaged cache (never delete it: it holds the library and stats history)."""
-    target = _free_name(path)
-    # Copied while the connection is open: closing it can delete the -wal and -shm files.
+def _read_sidecars(path: Path) -> dict[str, bytes]:
+    found = {}
     for suffix in ("-wal", "-shm"):
         with contextlib.suppress(FileNotFoundError):
-            shutil.copyfile(_sibling(path, suffix), _sibling(target, suffix))
-    conn.close()
-    path.replace(target)
+            found[suffix] = _sibling(path, suffix).read_bytes()
+    return found
+
+
+def _set_aside(path: Path, sidecars: dict[str, bytes]) -> None:
+    """Rename a damaged cache (never delete it: it holds the library and stats history)."""
+    target = _free_name(path)
+    for suffix, data in sidecars.items():
+        _sibling(target, suffix).write_bytes(data)
     for suffix in ("-wal", "-shm"):
         _sibling(path, suffix).unlink(missing_ok=True)
+    path.replace(target)
     print(
         f"youtube-super-mcp: the cache database was damaged; it is kept as {target} "
         "and a new one was created.",
@@ -146,24 +143,51 @@ def _set_aside(path: Path, conn: sqlite3.Connection) -> None:
     )
 
 
-def _open(path: Path) -> sqlite3.Connection:
-    before = _inode(path)
+@contextlib.contextmanager
+def _recovery_lock(path: Path) -> Iterator[None]:
+    """One process at a time. The lock is a second SQLite file, so the OS releases it when
+    its owner dies, on every platform."""
+    lock = sqlite3.connect(_sibling(path, ".lock"), timeout=BUSY_TIMEOUT_S)
+    try:
+        lock.execute("BEGIN EXCLUSIVE")
+        yield
+    finally:
+        lock.close()
+
+
+def _connect(path: Path) -> sqlite3.Connection:
+    """Open and migrate. A damaged file raises, with its -wal/-shm bytes on the exception:
+    closing the connection can delete those files."""
     conn = sqlite3.connect(path, timeout=BUSY_TIMEOUT_S, check_same_thread=False)
     try:
         _prepare(conn)
-        return conn
     except sqlite3.DatabaseError as exc:
-        if not _is_damaged(exc) or before is None:
-            conn.close()
-            raise
-        # Another server may have replaced the file meanwhile: then just open the new one.
-        if _inode(path) == before:
-            _set_aside(path, conn)
+        if _is_damaged(exc):
+            exc.sidecars = _read_sidecars(path)  # type: ignore[attr-defined]
+        conn.close()
+        raise
     except BaseException:
         conn.close()
         raise
-    conn.close()
-    return _open(path)
+    return conn
+
+
+def _open(path: Path) -> sqlite3.Connection:
+    try:
+        return _connect(path)
+    except sqlite3.DatabaseError as exc:
+        if not _is_damaged(exc):
+            raise
+        seen: dict[str, bytes] = getattr(exc, "sidecars", {})
+    with _recovery_lock(path):
+        # Another server may have recovered while we waited: look again before renaming.
+        try:
+            return _connect(path)
+        except sqlite3.DatabaseError as exc:
+            if not _is_damaged(exc):
+                raise
+            _set_aside(path, getattr(exc, "sidecars", {}) | seen)
+        return _connect(path)
 
 
 def open_db(cache_dir: str | Path) -> sqlite3.Connection:

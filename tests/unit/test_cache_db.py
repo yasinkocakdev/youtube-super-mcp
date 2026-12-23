@@ -1,3 +1,4 @@
+import contextlib
 import json
 import multiprocessing
 import sqlite3
@@ -165,3 +166,44 @@ def test_locked_or_readonly_cache_is_not_set_aside(tmp_path, monkeypatch, messag
     with pytest.raises(sqlite3.OperationalError):
         open_db(tmp_path)
     assert list(tmp_path.glob("*.corrupt-*")) == []
+
+
+def test_migration_already_applied_by_another_process_is_not_run_again(tmp_path):
+    # The list of applied versions is read before the lock: it can be stale by then.
+    conn = open_db(tmp_path)
+    db._migrate(conn, 1, "CREATE TABLE should_not_exist (x);")
+    assert not conn.execute("SELECT 1 FROM sqlite_master WHERE name='should_not_exist'").fetchone()
+    assert conn.in_transaction is False
+
+
+def test_cache_replaced_while_waiting_for_the_lock_is_not_set_aside(tmp_path, monkeypatch):
+    path = tmp_path / "cache.sqlite3"
+    path.write_bytes(b"garbage " * 500)
+    real_lock = db._recovery_lock
+
+    @contextlib.contextmanager
+    def lock_after_another_server_recovered(target):
+        with real_lock(target):
+            target.unlink()
+            raw = sqlite3.connect(target)
+            raw.execute("CREATE TABLE theirs (x)")
+            raw.close()
+            yield
+
+    monkeypatch.setattr(db, "_recovery_lock", lock_after_another_server_recovered)
+    conn = open_db(tmp_path)
+    assert conn.execute("SELECT 1 FROM sqlite_master WHERE name='theirs'").fetchone()
+    assert list(tmp_path.glob("*.corrupt-*")) == []
+
+
+def test_processes_starting_on_a_damaged_cache_keep_one_copy(tmp_path):
+    ctx = multiprocessing.get_context("spawn")
+    (tmp_path / "cache.sqlite3").write_bytes(b"garbage " * 1000)
+    barrier = ctx.Barrier(4, timeout=20)
+    procs = [ctx.Process(target=_open_behind_barrier, args=(tmp_path, barrier)) for _ in range(4)]
+    for p in procs:
+        p.start()
+    for p in procs:
+        p.join(timeout=30)
+    assert [p.exitcode for p in procs] == [0, 0, 0, 0]
+    assert len(list(tmp_path.glob("cache.sqlite3.corrupt-*"))) == 1
