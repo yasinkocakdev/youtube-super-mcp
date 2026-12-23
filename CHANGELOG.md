@@ -7,7 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- README: a shorter page that starts with a real answer and the install steps. The long reference
+  sections moved to `docs/install.md`, `docs/tools.md`, `docs/configuration.md` and
+  `docs/limits.md`. The demo GIF no longer shows the idle wait.
 
 ## [0.2.0] - 2026-12-23
 

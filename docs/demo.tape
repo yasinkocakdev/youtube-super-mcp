@@ -4,6 +4,7 @@
 # clickable timestamp text only.
 # The plugin commands run in a throwaway Claude config, so your own plugins are not touched.
 # The summary runs with the plugin from this checkout, so the GIF shows the version you record.
+# After recording, the idle wait for "Adding marketplace" was cut with ffmpeg (select filter).
 Output docs/demo.gif
 
 Set Shell "bash"
