@@ -570,7 +570,12 @@ def register(server: MCPServer, deps: Deps) -> None:
             files.user_path(output_dir) if output_dir else Path(deps.settings.cache_dir) / "media"
         )
         result = await asyncio.to_thread(
-            download_engine.fetch, video_id, kind, target, max_duration_s
+            download_engine.fetch,
+            video_id,
+            kind,
+            target,
+            max_duration_s,
+            deps.settings.proxy_url,
         )
         return DownloadResult(
             video_id=result.video_id,

@@ -20,6 +20,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import unquote
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.media import files
@@ -80,10 +81,16 @@ def import_yt_dlp() -> Any:
 
 
 def build_options(
-    kind: str, video_id: str, output_dir: Path, stem: str | None = None
+    kind: str,
+    video_id: str,
+    output_dir: Path,
+    stem: str | None = None,
+    proxy_url: str | None = None,
 ) -> dict[str, Any]:
     """yt-dlp options: single video, no cookies, no login, no post-processing."""
+    proxy = {"proxy": proxy_url} if proxy_url else {}
     return {
+        **proxy,
         "noplaylist": True,
         "allow_unplayable_formats": False,
         "format": _FORMATS[kind],
@@ -181,17 +188,35 @@ def _find_existing(output_dir: Path, video_id: str, kind: str) -> tuple[Path | N
     return None, stem
 
 
-def _upstream(exc: Exception) -> YTSMError:
+def _hide_proxy(text: str, proxy_url: str | None) -> str:
+    """`text` without the proxy URL, its credentials or its password."""
+    if not proxy_url:
+        return text
+    userinfo = proxy_url.split("://", 1)[-1].rpartition("@")[0]
+    password = userinfo.partition(":")[2]
+    for secret in (proxy_url, userinfo, password, unquote(password)):
+        if secret:
+            text = text.replace(secret, "***")
+    return text
+
+
+def _upstream(exc: Exception, proxy_url: str | None = None) -> YTSMError:
     return YTSMError(
         ErrorCode.UPSTREAM_ERROR,
-        f"yt-dlp failed: {str(exc)[:300]}",
+        f"yt-dlp failed: {_hide_proxy(str(exc), proxy_url)[:300]}",  # hide, then cut
         "The video may be unavailable or YouTube changed; try `uv sync --upgrade-package "
         "yt-dlp` or check the video in a browser.",
         retryable=True,
     )
 
 
-def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> DownloadResult:
+def fetch(
+    video_id: str,
+    kind: str,
+    output_dir: Path,
+    max_duration_s: int,
+    proxy_url: str | None = None,
+) -> DownloadResult:
     """Probe, validate and download one video (blocking; call via `asyncio.to_thread`)."""
     yt_dlp = import_yt_dlp()
     url = canonical_url(video_id)
@@ -199,12 +224,12 @@ def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> Do
         output_dir.mkdir(parents=True, exist_ok=True)
     except (OSError, ValueError) as exc:
         raise files.fs_error(exc, output_dir, "create the folder") from None
-    opts = build_options(kind, video_id, output_dir)
+    opts = build_options(kind, video_id, output_dir, proxy_url=proxy_url)
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as exc:
-        raise _upstream(exc) from exc
+        raise _upstream(exc, proxy_url) from exc
     if not isinstance(info, dict):
         raise _upstream(RuntimeError("no metadata returned"))
     check_allowed(info, kind, max_duration_s)
@@ -214,12 +239,12 @@ def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> Do
     existing, stem = _find_existing(output_dir, video_id, kind)
     cached = existing is not None
     if existing is None:
-        opts = build_options(kind, video_id, output_dir, stem)
+        opts = build_options(kind, video_id, output_dir, stem, proxy_url)
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 ydl.download([url])
         except Exception as exc:
-            raise _upstream(exc) from exc
+            raise _upstream(exc, proxy_url) from exc
         existing, _ = _find_existing(output_dir, video_id, kind)
         if existing is None:
             raise YTSMError(
