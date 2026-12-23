@@ -133,7 +133,7 @@ One summary of a 19-minute lecture, median of 3 runs:
 | Tool calls | 13 | **3** |
 | Cost at API prices | $0.130 | **$0.102** |
 
-In the 0.2.0 answers, **174 of 180** links and **325 of 330** statements held up when a second Claude session checked them all without seeing the first grades. This is a small test: 1 video, 3 runs per command, run and graded by Claude, not by a person. On a Claude plan the cost is not an extra bill. The ranges, the two mistakes and the raw data are in the [performance report](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
+In the 0.2.0 answers, **174 of 180** links and **325 of 330** statements held up when a second Claude session checked them all without seeing the first grades. This is a small test: 1 video, 3 runs per command, run and graded by Claude, not by a person. On a Claude plan the cost is not an extra bill. The ranges, the mistakes and the raw data are in the [performance report](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
 
 ## What I got wrong
 

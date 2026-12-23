@@ -133,7 +133,7 @@ Yanıtlar hangi dilde yazıyorsanız o dilde gelir. Başka bir dil için sona ek
 | Araç çağrısı | 13 | **3** |
 | API fiyatlarıyla maliyet | 0,130 $ | **0,102 $** |
 
-İkinci bir Claude oturumu, ilk puanları görmeden 0.2.0 yanıtlarının tamamını kontrol etti: **180 bağlantının 174'ü** ve **330 ifadenin 325'i** doğruydu. Bu küçük bir test: 1 video, komut başına 3 koşu; testi de puanlamayı da bir insan değil, Claude yaptı. Claude planında bu maliyet ek bir fatura değildir. Aralıklar, iki hata ve ham veriler [performans raporunda](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
+İkinci bir Claude oturumu, ilk puanları görmeden 0.2.0 yanıtlarının tamamını kontrol etti: **180 bağlantının 174'ü** ve **330 ifadenin 325'i** doğruydu. Bu küçük bir test: 1 video, komut başına 3 koşu; testi de puanlamayı da bir insan değil, Claude yaptı. Claude planında bu maliyet ek bir fatura değildir. Aralıklar, hatalar ve ham veriler [performans raporunda](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
 
 ## Neyi yanlış yaptım
 
