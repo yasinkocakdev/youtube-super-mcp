@@ -32,6 +32,10 @@ _HINT_FFMPEG = (
 )
 
 
+class _NoFrame(YTSMError):
+    """ffmpeg ran but gave no frame (not a timeout or a missing binary)."""
+
+
 @dataclass(frozen=True)
 class Frame:
     index: int
@@ -74,7 +78,7 @@ def _run_checked(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProc
         if refused := files.input_refused(proc.stderr or ""):
             raise refused
         tail = "\n".join((proc.stderr or "").strip().splitlines()[-5:])
-        raise YTSMError(
+        raise _NoFrame(
             ErrorCode.UPSTREAM_ERROR,
             f"{Path(cmd[0]).name} failed (exit {proc.returncode}): {tail or 'no output'}",
             "Check that the file is a readable, non-corrupt video.",
@@ -170,7 +174,7 @@ def _extract_one(ffmpeg: str, path: Path, t: float | None, width: int, out: Path
         _FRAME_TIMEOUT_S,
     )  # fmt: skip
     if not out.is_file():
-        raise YTSMError(
+        raise _NoFrame(
             ErrorCode.UPSTREAM_ERROR,
             "ffmpeg produced no frame" + ("." if t is None else f" at {t:.1f} s."),
             "Try interval mode or a different `threshold`.",
@@ -236,9 +240,15 @@ def extract(
     except (OSError, ValueError) as exc:
         raise files.fs_error(exc, directory, "write frames to") from None
     items: list[Frame] = []
-    for index, t in enumerate(times):
+    for t in times:
+        index = len(items)
         out = directory / f"frame_{index:03d}_{round(t * 1000)}.jpg"
-        _extract_one(ffmpeg, path, min(t, max(duration - 0.05, 0.0)), max_width, out)
+        try:
+            _extract_one(ffmpeg, path, min(t, max(duration - 0.05, 0.0)), max_width, out)
+        except _NoFrame:  # a sample can lie past the last video frame (e.g. longer audio)
+            if not items:
+                raise
+            continue
         items.append(Frame(index, t, out))
     manifest = {
         "duration_s": duration,

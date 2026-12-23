@@ -164,3 +164,31 @@ def test_thumbnail(fake, tmp_path):
     n = len(fake.calls)
     assert frames.make_thumbnail(src, width=512) == thumb
     assert len(fake.calls) == n
+
+
+def test_samples_without_a_frame_are_skipped(fake, video, tmp_path):
+    fake.duration = "100.0"
+    fake.fail_on = "60.000"
+    res = run(video, tmp_path, mode="interval")
+    assert [f.time_s for f in res.frames] == [0.0, 30.0, 90.0]
+    assert [f.index for f in res.frames] == [0, 1, 2]
+
+
+def test_no_frame_at_all_is_still_an_error(fake, video, tmp_path):
+    fake.fail_on = "-frames:v"
+    with pytest.raises(YTSMError) as e:
+        run(video, tmp_path, mode="interval")
+    assert e.value.code == ErrorCode.UPSTREAM_ERROR
+
+
+def test_timeout_is_not_treated_as_a_missing_frame(fake, video, tmp_path, monkeypatch):
+    fake.duration = "100.0"
+
+    def slow(cmd, timeout):
+        if "30.000" in cmd:
+            raise YTSMError(ErrorCode.UPSTREAM_ERROR, "did not finish", "x")
+        return fake(cmd, timeout)
+
+    monkeypatch.setattr(frames, "_run", slow)
+    with pytest.raises(YTSMError):
+        run(video, tmp_path, mode="interval")
