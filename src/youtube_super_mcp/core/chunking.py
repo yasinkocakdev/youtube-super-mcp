@@ -37,7 +37,9 @@ def _spans(segments: list[Segment], max_tokens: int, overlap_s: float) -> list[t
         nxt = hi
         if overlap_s > 0:
             threshold = segments[hi - 1].end - overlap_s
-            nxt = next((j for j in range(lo + 1, hi) if segments[j].start >= threshold), hi)
+            # At most half a chunk is repeated, so chunks keep moving forward.
+            first = max(lo + 1, lo + (hi - lo + 1) // 2)
+            nxt = next((j for j in range(first, hi) if segments[j].start >= threshold), hi)
             # The overlap plus the first new segment must still fit the cap.
             while nxt < hi:
                 size = sum(lengths[nxt : hi + 1]) + (hi - nxt)

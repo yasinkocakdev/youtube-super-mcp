@@ -289,7 +289,7 @@ def register(server: MCPServer, deps: Deps) -> None:
                 ge=0,
                 le=120,
                 description="Seconds repeated at the start of the next chunk, 0 to 120 "
-                "(token chunks only). Default 0.",
+                "(token chunks only, at most half a chunk). Default 0.",
             ),
         ] = 0,
         languages: Annotated[
