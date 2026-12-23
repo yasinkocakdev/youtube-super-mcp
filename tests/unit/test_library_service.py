@@ -310,3 +310,32 @@ async def test_videos_matched_counts_beyond_the_returned_hits(deps, fakes):
     assert len(res.hits) == 1 and res.videos_matched == 2
     assert res.message == "1 hit(s) shown from 1 of 2 matching video(s)."
     assert library.search_library(deps, "transformer", video_ids=[A]).videos_matched == 1
+
+
+@pytest.mark.parametrize(
+    ("indexed", "query"),
+    [
+        ("오늘은 한국어 자막", "한국어"),
+        ("私は がっこう に行く", "がっこう"),
+        ("新しい ゲーム 開発", "ゲーム"),
+        ("зелёный ёж спит", "ёж"),
+        ("это мой дом", "мой"),
+        ("είναι καλός καιρός", "καλός"),
+        ("die Straße ist lang", "Straße"),
+        ("यह हिन्दी भाषा है", "हिन्दी"),
+        ("Bugün çalışma planı", "çalışma"),
+        ("Bugün çalışma planı", "calisma"),
+        ("Bugün çalışma planı", "ÇALIŞMA"),
+        ("İstanbul güzel", "İstanbul"),
+        ("İstanbul güzel", "istanbul"),
+        ("bir ışık yandı", "ışık"),
+        ("bir ışık yandı", "isik"),
+        ("un café noir", "café"),
+        ("un café noir", "cafe"),
+        ("un café noir", "cafe\u0301"),
+    ],
+)
+async def test_library_finds_words_in_any_script(deps, fakes, monkeypatch, indexed, query):
+    monkeypatch.setitem(TEXTS, A, [indexed])
+    await library.index_videos(deps, video_refs=[A])
+    assert len(library.search_library(deps, query).hits) == 1

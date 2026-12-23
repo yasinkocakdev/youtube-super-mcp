@@ -6,12 +6,13 @@ from youtube_super_mcp.core.fts_query import build_match, fold_for_index
 
 
 def test_words_are_quoted_and_anded():
-    assert build_match("Hello World") == '"hello" "world"'
+    assert build_match("Hello World") == '"Hello" "World"'
 
 
-def test_diacritics_and_dotless_i_fold():
-    assert build_match("ÇALIŞMA") == '"calisma"'
-    assert build_match("Işık") == '"isik"'
+def test_only_dotless_i_is_folded_here():
+    # Case and Latin diacritics are folded by FTS5 itself, on the query as on the index.
+    assert build_match("ÇALIŞMA") == '"ÇALIŞMA"'
+    assert build_match("Işık") == '"Işik"'
 
 
 def test_prefix_star():
