@@ -144,7 +144,7 @@ def decode_cursor(cursor: str) -> int:
         padded = cursor + "=" * (-len(cursor) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded))
         value = data["i"]
-    except (ValueError, KeyError, TypeError, binascii.Error):
+    except (ValueError, KeyError, TypeError, RecursionError, binascii.Error):
         raise _bad_cursor() from None
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
         raise _bad_cursor()

@@ -17,7 +17,7 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Segment, TranscriptMeta, TranscriptResult
 from youtube_super_mcp.refs import parse_channel_ref, parse_playlist_id, parse_video_id
 from youtube_super_mcp.server import create_server
-from youtube_super_mcp.services import channels, transcripts, videos
+from youtube_super_mcp.services import channels, library, transcripts, videos
 from youtube_super_mcp.sources import timedtext
 from youtube_super_mcp.sources.data_api import VIDEOS_URL
 
@@ -196,3 +196,38 @@ async def test_quota_hint_names_the_only_keyless_tool(tmp_path):
         await videos.load_video_info(make(tmp_path), VID)
     assert "get_video_info also works without a key" in exc.value.hint
     assert "oEmbed fallback" not in exc.value.hint
+
+
+# --- odd input ---------------------------------------------------------------------------
+
+DEEP = base64.urlsafe_b64encode(b"[" * 200_000).decode()
+
+
+def test_deeply_nested_transcript_cursor():
+    with pytest.raises(YTSMError) as exc:
+        formats.decode_cursor(DEEP)
+    assert_code(exc, ErrorCode.INVALID_ARGUMENT)
+
+
+async def test_deeply_nested_listing_cursor(tmp_path):
+    with pytest.raises(YTSMError) as exc:
+        await channels.list_videos(make(tmp_path), "search", "q", cursor=DEEP)
+    assert_code(exc, ErrorCode.INVALID_ARGUMENT)
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "options",
+    [{"region_code": "x" * 1_000_000}, {"relevance_language": "\udcff"}],
+    ids=["too_long", "lone_surrogate"],
+)
+async def test_value_that_cannot_be_sent(tmp_path, options):
+    with pytest.raises(YTSMError) as exc:
+        await channels.list_videos(make(tmp_path), "search", "q", **options)
+    assert_code(exc, ErrorCode.INVALID_ARGUMENT)
+
+
+def test_lone_surrogate_in_library_query(tmp_path):
+    with pytest.raises(YTSMError) as exc:
+        library.search_library(make(tmp_path), "a\udcff")
+    assert_code(exc, ErrorCode.INVALID_ARGUMENT)

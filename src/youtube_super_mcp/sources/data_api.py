@@ -149,6 +149,12 @@ async def get_json(
             "Check your internet connection (or YTSM_PROXY_URL) and try again.",
             retryable=True,
         )
+    except (httpx.InvalidURL, UnicodeError):  # neither is an httpx.HTTPError
+        failure = YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"A value for {subject} is too long or has characters that cannot be sent.",
+            "Pass shorter, plain text values.",
+        )
     if failure is not None:
         raise failure
 

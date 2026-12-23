@@ -325,6 +325,12 @@ def search_library(
         raise _bad(f"limit {limit} is out of range.", f"Use 1 to {MAX_SEARCH_LIMIT}.")
     if not 1 <= per_video <= MAX_PER_VIDEO:
         raise _bad(f"per_video {per_video} is out of range.", f"Use 1 to {MAX_PER_VIDEO}.")
+    try:
+        query.encode()
+    except UnicodeEncodeError:  # a lone surrogate: SQLite cannot take it
+        raise _bad(
+            "The query has characters that are not valid text.", "Pass plain text."
+        ) from None
     size = _library_size(deps)
     if not query.strip():
         return SearchResult(

@@ -138,7 +138,7 @@ def _decode_cursor(cursor: str, scope: str) -> tuple[str | None, int]:
         # We only hand out offsets inside one page.
         if not (token is None or isinstance(token, str)) or not 0 <= offset < PAGE_SIZE:
             raise ValueError
-    except (ValueError, KeyError, TypeError, OverflowError, binascii.Error):
+    except (ValueError, KeyError, TypeError, OverflowError, RecursionError, binascii.Error):
         raise _bad_arg(
             "The cursor is not valid.", "Pass next_cursor exactly as returned by list_videos."
         ) from None
