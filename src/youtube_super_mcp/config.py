@@ -11,7 +11,7 @@ from platformdirs import user_cache_dir, user_config_dir
 
 _TRUE = {"true", "1", "yes"}
 _FALSE = {"false", "0", "no"}
-_PROXY_SCHEMES = {"http", "https", "socks5", "socks5h"}
+_PROXY_SCHEMES = {"http", "https"}  # SOCKS needs packages that are not installed
 
 
 @dataclass(frozen=True)
@@ -64,7 +64,7 @@ def _proxy(env: Mapping[str, str]) -> str | None:
     if not usable:
         # The value is not shown: it may hold a password.
         raise ValueError(
-            "YTSM_PROXY_URL is invalid: use a URL such as http://host:port (http, https or socks5)."
+            "YTSM_PROXY_URL is invalid: use a URL such as http://host:port (http or https)."
         ) from None
     return raw
 

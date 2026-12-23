@@ -95,7 +95,14 @@ async def test_huge_offset_in_listing_cursor(tmp_path):
 
 @pytest.mark.parametrize(
     "proxy",
-    ["localhost:8080", "user:s3cret@host:1", "ftp://user:s3cret@host", "http://[s3cret", "http://"],
+    [
+        "localhost:8080",
+        "user:s3cret@host:1",
+        "ftp://user:s3cret@host",
+        "http://[s3cret",
+        "http://",
+        "socks5://h:1",
+    ],
 )
 def test_bad_proxy_url_is_rejected_without_echoing_it(proxy):
     with pytest.raises(ValueError, match="YTSM_PROXY_URL") as exc:
@@ -103,7 +110,7 @@ def test_bad_proxy_url_is_rejected_without_echoing_it(proxy):
     assert "s3cret" not in str(exc.value) and exc.value.__suppress_context__
 
 
-@pytest.mark.parametrize("proxy", ["http://u:p@h:1", "https://h:1", "socks5://h:1"])
+@pytest.mark.parametrize("proxy", ["http://u:p@h:1", "https://h:1"])
 def test_good_proxy_url(proxy):
     assert load_settings({"YTSM_PROXY_URL": proxy}).proxy_url == proxy
 
