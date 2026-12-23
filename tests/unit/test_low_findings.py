@@ -135,7 +135,11 @@ def test_unreadable_cursor_has_a_code():
     ("query", "texts", "starts"),
     [
         ("5", ("iPhone 5 review", "the 15 best", "5G"), [0.0]),
-        ("C++", ("we use c today", "call me", "C++ rules"), [0.0, 10.0]),
+        ("C++", ("we use c today", "call me", "C++ rules"), [10.0]),
+        ("C#", ("vitamin c is good", "car", "c# and .net"), [10.0]),
+        ("c", ("vitamin c is good", "car"), [0.0]),
+        ("猫", ("我喜欢猫和狗", "再见"), [0.0]),
+        ("本", ("これは本です",), [0.0]),
         ("机器学习", ("今天讲机器学习基础", "再见"), [0.0]),
         ("a b", ("java bean", "plan a b now"), [5.0]),
     ],

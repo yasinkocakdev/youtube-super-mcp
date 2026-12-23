@@ -118,7 +118,7 @@ def search_segments(
     tokens >= 5 chars), with at least one of them in the reported segment so each match is
     reported once. Score is the mean best token score. When fuzzy has no usable token or no
     hit it matches the phrase like keyword, but on whole words (substrings only in text
-    written without spaces; a one-character query always as a whole word).
+    written without spaces; "C++" and "C#" must occur as typed).
     """
     if mode not in ("keyword", "fuzzy"):
         raise ValueError(f"unknown search mode {mode!r}")
@@ -146,7 +146,12 @@ def search_segments(
     if not hits:
         # Inside a longer word ("cat" in "category") is not a hit, except where there are
         # no spaces between words.
-        whole = len(phrase) == 1 or not any(map(_unspaced, phrase))
+        whole = not any(map(_unspaced, phrase))
+        raw = query.strip().casefold()
+        if len(phrase) == 1 and raw.endswith(("+", "#")):
+            # "C++" and "C#" lose their symbols when normalized: not any lone "c" then.
+            texts = [s.text.casefold() for s in segments]
+            return _phrase_hits(segments, texts, raw, context=context, limit=limit)
         return _phrase_hits(
             segments, norm, phrase, context=context, limit=limit, whole_tokens=whole
         )
