@@ -1,4 +1,5 @@
 import sqlite3
+import unicodedata
 from types import SimpleNamespace
 
 import pytest
@@ -338,4 +339,37 @@ async def test_videos_matched_counts_beyond_the_returned_hits(deps, fakes):
 async def test_library_finds_words_in_any_script(deps, fakes, monkeypatch, indexed, query):
     monkeypatch.setitem(TEXTS, A, [indexed])
     await library.index_videos(deps, video_refs=[A])
+    assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize(
+    ("indexed", "query"),
+    [
+        ("love ＡＩ today", "AI"),
+        ("love AI today", "ＡＩ"),
+        ("room １２３", "123"),
+        ("room 123", "１２３"),
+        ("the ﬁrst time", "first"),
+        ("the first time", "ﬁrst"),
+        (unicodedata.normalize("NFD", "오늘은 한국어 자막"), "한국어"),
+        (unicodedata.normalize("NFD", "un café noir"), "café"),
+    ],
+)
+async def test_library_matches_compatibility_forms(deps, fakes, monkeypatch, indexed, query):
+    monkeypatch.setitem(TEXTS, A, [indexed])
+    await library.index_videos(deps, video_refs=[A])
+    assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize(
+    ("stored", "query"),
+    [
+        (unicodedata.normalize("NFD", "한국어 자막"), "한국어"),
+        ("love AI today", "ＡＩ"),
+    ],
+)
+async def test_rows_indexed_by_older_versions_are_still_found(deps, fakes, stored, query):
+    await library.index_videos(deps, video_refs=[A])
+    with deps.db:
+        deps.db.execute("UPDATE transcript_fts SET text = ? WHERE segment_id = 0", (stored,))
     assert len(library.search_library(deps, query).hits) == 1
