@@ -5,7 +5,7 @@ Answer this question about the YouTube video {video}:
 Answer only from the video's transcript, not from your own knowledge.
 
 Steps:
-1. Call `search_transcript` with the video and a few well-chosen keywords or phrases from the question (try synonyms and a second query if the first finds nothing). Each hit has a start time and a link.
+1. Call `search_transcript` with the video and a few well-chosen keywords or phrases from the question (try synonyms if nothing is found). Each hit has a start time and a link. Search in the transcript's language (`meta.language` in the result), not the question's: if they differ, search again with translated words; before saying the video does not answer, read the transcript (`get_transcript`, every page).
 2. For the best hits, call `get_transcript` with `start_s` and `end_s` set to a window of 60 to 120 seconds around the hit. Cite the line where the statement starts, not simply the hit.
 3. For broad questions ("what does the video say about X overall"), run several searches and read all relevant windows before answering.
 

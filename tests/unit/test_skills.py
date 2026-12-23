@@ -238,3 +238,12 @@ def test_label_and_link_are_the_same_moment(name, kind):
     assert "with a `time` field, use its `time` as the label of its `link`" in text
     assert "`link` values" not in text
     assert "comes from the transcript line" not in text
+
+
+@both(["yt-ask"])
+def test_ask_reads_lines_and_searches_in_the_transcript_language(name, kind):
+    text = body_of(name, kind)
+    assert "`get_chunks`" not in text
+    assert "where the statement starts" in text
+    assert "`meta.language`" in text
+    assert "before saying the video does not answer, read the transcript" in text
