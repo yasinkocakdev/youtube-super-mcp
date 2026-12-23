@@ -12,6 +12,7 @@ import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -21,6 +22,8 @@ from youtube_super_mcp.guards.permissions import require_youtube_write
 from youtube_super_mcp.sources.oauth import SCOPE_WRITE, authorized_json, get_access_token
 
 COMMENTS_URL = "https://www.googleapis.com/youtube/v3/comments"
+CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
+VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 QUOTA_COST = 50
 MAX_TEXT = 10_000
 MAX_SHOWN = 1_000
@@ -32,6 +35,7 @@ WARNING = (
     "again with confirmation_id after they explicitly agree."
 )
 
+_USED = "The confirmation_id is unknown, expired or already used."
 _COMMENT_ID = re.compile(r"[A-Za-z0-9_.\-]{1,100}")
 
 _now: Callable[[], datetime] = lambda: datetime.now(UTC)  # noqa: E731  (tests patch this)
@@ -99,6 +103,40 @@ def _validate(comment_id: str, text: str) -> str:
     return cleaned
 
 
+async def _require_own_channel(deps: Deps, snippet: dict[str, Any]) -> None:
+    """Refuse unless the comment sits on the signed-in channel; unknown counts as not ours."""
+
+    async def channel_ids(url: str, method: str, params: dict[str, str]) -> list[str]:
+        body = await authorized_json(
+            deps,
+            "GET",
+            url,
+            subject="the channel ownership check",
+            params=params,
+            quota_method=method,
+            required_scope=SCOPE_WRITE,
+        )
+        found = body.get("items") or []
+        if method == "channels.list":
+            return [str(i["id"]) for i in found if i.get("id")]
+        return [str(c) for i in found if (c := i.get("snippet", {}).get("channelId"))]
+
+    mine = await channel_ids(CHANNELS_URL, "channels.list", {"part": "id", "mine": "true"})
+    video_id = snippet.get("videoId")
+    if video_id:
+        owners = await channel_ids(
+            VIDEOS_URL, "videos.list", {"part": "snippet", "id": str(video_id)}
+        )
+    else:  # a comment on the channel itself, not on a video
+        owners = [str(snippet["channelId"])] if snippet.get("channelId") else []
+    if not owners or owners[0] not in mine:
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "That comment is not on your own channel, or this could not be verified.",
+            "Replies are limited to comments on the signed-in channel and its videos.",
+        )
+
+
 async def _preview(deps: Deps, comment_id: str, text: str) -> ReplyOutcome:
     body = await authorized_json(
         deps,
@@ -123,6 +161,7 @@ async def _preview(deps: Deps, comment_id: str, text: str) -> ReplyOutcome:
             "That comment is itself a reply; YouTube cannot reply to replies.",
             "Pass the top-level comment ID of the thread.",
         )
+    await _require_own_channel(deps, snippet)
     _purge(deps)
     if len(deps.pending_actions) >= MAX_PENDING:
         raise _confirmation_error("Too many unconfirmed previews are waiting.")
@@ -151,7 +190,7 @@ async def _post(deps: Deps, comment_id: str, text: str, confirmation_id: str) ->
     _purge(deps)
     pending = deps.pending_actions.get(confirmation_id)
     if pending is None:
-        raise _confirmation_error("The confirmation_id is unknown, expired or already used.")
+        raise _confirmation_error(_USED)
     if pending.comment_id != comment_id or not secrets.compare_digest(
         pending.text_hash, _hash(text)
     ):
@@ -160,7 +199,9 @@ async def _post(deps: Deps, comment_id: str, text: str, confirmation_id: str) ->
         )
     # Fail before consuming the id if the login cannot write.
     await get_access_token(deps, required_scope=SCOPE_WRITE)
-    del deps.pending_actions[confirmation_id]  # single use, even if the insert then fails
+    # Single use, even if the insert then fails. A concurrent call may have taken it meanwhile.
+    if deps.pending_actions.pop(confirmation_id, None) is None:
+        raise _confirmation_error(_USED)
     body = await authorized_json(
         deps,
         "POST",
