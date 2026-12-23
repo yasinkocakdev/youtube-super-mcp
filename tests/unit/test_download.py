@@ -1,5 +1,7 @@
 """Engine tests for media.download with a FAKE yt_dlp module (nothing is ever downloaded)."""
 
+import shutil
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -305,3 +307,64 @@ def test_output_dir_errors_are_clean(fake, tmp_path, name):
         download.fetch(VID, "audio", tmp_path / name, 3600)
     assert e.value.code == ErrorCode.INVALID_ARGUMENT
     assert repr(str(tmp_path))[1:-1] in e.value.message  # paths are quoted with repr
+
+
+# a plain <id>.webm may be audio saved by 0.2.0
+
+_NEEDS_FFMPEG = pytest.mark.skipif(
+    shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
+    reason="needs ffmpeg and ffprobe",
+)
+
+
+def media(path, *, video=False, cover=False):
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=1"]
+    if video or cover:
+        cmd += ["-f", "lavfi", "-i", "testsrc2=size=64x64:rate=5:duration=1"]
+    if cover:
+        cmd += ["-map", "0", "-map", "1", "-frames:v", "1", "-c:v", "mjpeg",
+                "-disposition:v", "attached_pic"]  # fmt: skip
+    subprocess.run([*cmd, str(path)], check=True)
+    return path.read_bytes()
+
+
+@pytest.fixture
+def no_clobber(fake, monkeypatch):
+    """Like yt-dlp with "overwrites": False: an existing file is left alone."""
+    fake.write = "webm"
+
+    def download_(self, urls):
+        self.download_calls.append(list(urls))
+        out = Path(self.opts["outtmpl"].replace("%(ext)s", FakeYDL.write))
+        if not out.exists():
+            out.write_bytes(b"new video")
+
+    monkeypatch.setattr(fake, "download", download_)
+    return fake
+
+
+@_NEEDS_FFMPEG
+@pytest.mark.parametrize(("name", "cover"), [("webm", False), ("mp4", False), ("mp4", True)])
+def test_legacy_audio_is_not_returned_as_video(no_clobber, tmp_path, name, cover):
+    no_clobber.write = name
+    old = tmp_path / f"{VID}.{name}"
+    before = media(old, cover=cover)
+    r = run(tmp_path, "video")
+    assert r.cached is False and r.path.name == f"{VID}.video.{name}"
+    assert r.path.read_bytes() == b"new video"
+    assert old.read_bytes() == before
+    again = run(tmp_path, "video")
+    assert again.cached is True and again.path == r.path
+
+
+@_NEEDS_FFMPEG
+def test_legacy_video_with_a_video_stream_is_reused(fake, tmp_path):
+    media(tmp_path / f"{VID}.webm", video=True)
+    r = run(tmp_path, "video")
+    assert r.cached is True and r.path.name == f"{VID}.webm"
+
+
+def test_without_ffprobe_a_plain_file_counts_as_video(fake, tmp_path, monkeypatch):
+    monkeypatch.setattr(download.shutil, "which", lambda name: None)
+    (tmp_path / f"{VID}.webm").write_bytes(b"abc")
+    assert run(tmp_path, "video").cached is True
