@@ -13,9 +13,9 @@ Give Claude any captioned YouTube video as a timestamped, searchable, cached tra
 Summaries, translation, Q&A and notes run in your own Claude through 13 skills; the server never calls an LLM.\
 Local, free and MIT licensed: no account, and no API key needed for transcripts.
 
-![Demo: install the plugin, then /yt-ozet writes a Turkish summary of a YouTube video](https://raw.githubusercontent.com/yasinkocakdev/youtube-super-mcp/main/docs/demo.gif)
+![Demo: install the plugin, then /yt-summary writes a summary of a YouTube video](https://raw.githubusercontent.com/yasinkocakdev/youtube-super-mcp/main/docs/demo.gif)
 
-<sub>Demo: plugin install, then a Turkish summary with <code>/yt-ozet</code> (Claude's markdown answer is rendered with <code>glow</code>; the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
+<sub>Demo: plugin install, then a summary with <code>/yt-summary</code> (Claude's markdown answer is rendered with <code>glow</code>; the wait for Claude is cut). Video: <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a> by Ellen MacArthur Foundation, CC BY.</sub>
 
 [Türkçe](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/README.tr.md)
 
@@ -24,6 +24,7 @@ Local, free and MIT licensed: no account, and no API key needed for transcripts.
 ## Contents
 
 - [Quick start (Claude Code plugin)](#quick-start-claude-code-plugin)
+- [What can you do with it?](#what-can-you-do-with-it)
 - [Example](#example)
 - [Architecture](#architecture)
 - [Tools (21)](#tools-21)
@@ -34,6 +35,7 @@ Local, free and MIT licensed: no account, and no API key needed for transcripts.
 - [Videos without captions](#videos-without-captions)
 - [Rate limits and request budget](#rate-limits-and-request-budget)
 - [Legal and ethics](#legal-and-ethics)
+- [What I got wrong and how I fixed it](#what-i-got-wrong-and-how-i-fixed-it)
 - [Honest limits](#honest-limits)
 - [Glama listing](#glama-listing)
 - [Development](#development)
@@ -80,7 +82,7 @@ Claude Code names the tools like this. Plugin install: `mcp__plugin_youtube-supe
 Then try:
 
 ```text
-/yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
+/yt-summary https://www.youtube.com/watch?v=VIDEO_ID
 ```
 
 ### Other install options
@@ -128,6 +130,32 @@ bash scripts/check.sh
 - Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/).
 - `ffmpeg` and `ffprobe`, only for the local media tools (`transcribe_local`, `extract_frames`, `cut_clips`). Burning subtitles into clips needs an ffmpeg built with libass.
 - Optional extras: `asr` (Whisper: mlx-whisper on Apple Silicon, faster-whisper elsewhere), `vision` (OCR for `extract_frames`), `download` (yt-dlp).
+
+## What can you do with it?
+
+Never used an MCP tool before? Install the plugin, open Claude Code, copy a line, and replace `<url>` with a YouTube link. 🔑 means you need a free [YouTube API key](#youtube-data-api-key); everything else works without one.
+
+| You are | Type this | You get |
+|---|---|---|
+| **Student** | `/yt-notes <url>` | Study notes: concepts, definitions, examples and takeaways. |
+| | `/yt-ask <url> What is the difference between a stack and a queue?` | An answer from the video only, with links to the moments it comes from. |
+| | `/yt-summary <url>` | Key points and a section-by-section summary. |
+| **Developer** | `/yt-steps <url>` | A tutorial as prerequisites, tools and numbered steps. |
+| | `/yt-code <url>` | Code and commands that are said in the video. Code rebuilt from speech is marked "verify". |
+| **Content creator** | `/yt-shorts <url>` | 3-5 ideas for Shorts, with hooks, captions and a cut list. |
+| | `/yt-seo <url>` | Titles, a description with chapters, tags and hashtags for your own video. |
+| | `/yt-comments <url>` 🔑 | Themes, frequent questions and reply drafts. Nothing is posted. |
+| **Researcher** | `Index these videos, then find where they mention inflation: <url> <url>` | Matching moments from all the videos, with links. |
+| | `/yt-sponsors <url>` | Sponsor reads and self-promotion, with start and end links. |
+| | `List the last 20 videos of @handle` 🔑 | The channel's latest uploads. |
+| **Language learner** | `/yt-translate Spanish <url>` | A Spanish subtitle file (SRT) with the original timing. |
+| | `/yt-ask <url> Where do they say "by the way"?` | The moments where the phrase is said, so you can listen to it. |
+
+**Language.** Answers come in the language you write in. For another one, add it at the end: `/yt-summary <url> Spanish`.
+
+**Opening timestamp links.** Cmd+click on macOS, Ctrl+click on Windows and Linux. Some terminals use Option/Alt+click. Or just ask Claude: `open 20:40`.
+
+The `/yt-...` commands come with the Claude Code plugin. In other MCP clients, use the [MCP prompts](#skills-and-slash-commands) with the same workflows, or ask in plain words.
 
 ## Example
 
@@ -224,7 +252,9 @@ A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) o
 
 ## Skills and slash commands
 
-The names are Turkish: yt = YouTube, ozet = summary, cevir = translate, sor = ask, notlar = notes, yorumlar = comments, tarif = recipe, adimlar = steps, kod = code, urunler = products, sponsor = sponsor, seo = SEO, kapak = thumbnail, shorts = Shorts.
+The commands summarize and translate a video and answer questions about it; extract study notes, recipes, steps, code, products and sponsor reads; analyze comments; and prepare SEO, thumbnail and Shorts ideas for your own video. They answer in the language you write in.
+
+Upgrading from 0.1.x: the skills had Turkish names before 0.2.0. The [changelog](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/CHANGELOG.md) lists the old and new names.
 
 The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP prompts (for other MCP clients), with the prompt names below. Skills take a YouTube URL or ID, and most take an optional language.
 
@@ -233,18 +263,18 @@ The plugin ships 13 Claude Code skills. The same 13 workflows exist as MCP promp
 
 | Skill | MCP prompt | What it does |
 |---|---|---|
-| `/yt-ozet` | `summary` | Timestamped key points and a per-chapter summary. |
-| `/yt-cevir <lang> <video>` | `translate` | Translate the transcript to another language, SRT with original timestamps. |
-| `/yt-sor <video> <question>` | `ask` | Answer a question using only the transcript, with timestamp links. |
-| `/yt-notlar` | `notes` | Structured study notes with timestamps. |
-| `/yt-yorumlar` | `comment_insights` | Comment themes, sentiment, frequent questions, reply drafts (never posted). |
-| `/yt-tarif` | `recipe_card` | Recipe card: ingredients, steps with links, tips. |
-| `/yt-adimlar` | `tutorial_steps` | Prerequisites, tools and numbered steps from a tutorial. |
-| `/yt-kod` | `code_extraction` | Code shown or dictated in a programming video. |
-| `/yt-urunler` | `product_list` | Products and brands mentioned, with sponsor signals. |
-| `/yt-sponsor` | `sponsor_segments` | Sponsor reads, integrations and self-promotion with start/end links. |
+| `/yt-summary` | `summary` | Timestamped key points and a per-chapter summary. |
+| `/yt-translate <lang> <video>` | `translate` | Translate the transcript to another language, SRT with original timestamps. |
+| `/yt-ask <video> <question>` | `ask` | Answer a question using only the transcript, with timestamp links. |
+| `/yt-notes` | `notes` | Structured study notes with timestamps. |
+| `/yt-comments` | `comment_insights` | Comment themes, sentiment, frequent questions, reply drafts (never posted). |
+| `/yt-recipe` | `recipe_card` | Recipe card: ingredients, steps with links, tips. |
+| `/yt-steps` | `tutorial_steps` | Prerequisites, tools and numbered steps from a tutorial. |
+| `/yt-code` | `code_extraction` | Code shown or dictated in a programming video. |
+| `/yt-products` | `product_list` | Products and brands mentioned, with sponsor signals. |
+| `/yt-sponsors` | `sponsor_segments` | Sponsor reads, integrations and self-promotion with start/end links. |
 | `/yt-seo` | `seo_pack` | For your own video: titles, description with chapters, tags, hashtags. |
-| `/yt-kapak` | `thumbnail_brief` | For your own video: three thumbnail concepts tied to real moments. |
+| `/yt-thumbnail` | `thumbnail_brief` | For your own video: three thumbnail concepts tied to real moments. |
 | `/yt-shorts` | `shorts_plan` | Plan 3-5 Shorts with hooks, captions and a cut list for `cut_clips`. |
 
 </details>
@@ -351,7 +381,7 @@ What the server does for you:
 
 ### Translation
 
-`list_transcript_languages` returns `translation_targets_partial`. The list is partial: YouTube usually offers about 150 targets, and we often see fewer (1-16 in our tests). Do not treat it as the full list. The recommended path is to fetch the original transcript and let Claude translate: use `/yt-cevir`, and `export_subtitles` keeps the timestamps.
+`list_transcript_languages` returns `translation_targets_partial`. The list is partial: YouTube usually offers about 150 targets, and we often see fewer (1-16 in our tests). Do not treat it as the full list. The recommended path is to fetch the original transcript and let Claude translate: use `/yt-translate`, and `export_subtitles` keeps the timestamps.
 
 ## Legal and ethics
 
@@ -362,6 +392,18 @@ What the server does for you:
 - Outputs are for your personal use and analysis. Do not republish transcripts.
 - Nothing is ever posted to YouTube without your explicit confirmation. No bulk replies, no spam.
 - Transcripts use an unofficial public endpoint. You are responsible for how you use it.
+
+## What I got wrong and how I fixed it
+
+| Mistake | How I noticed | Fix | Version |
+|---|---|---|---|
+| The command names were Turkish (`/yt-ozet`) in a tool meant for everyone. | I used it myself. | English names, such as `/yt-summary`. | 0.2.0 |
+| The summary called the search tool 15 times on a 22-minute video (18 tool calls in total). | One real use. Hundreds of passing tests did not show it. | It reads the times from the transcript itself: 3 tool calls and no searches on the same video. | 0.2.0 |
+| In short videos without chapters, every key point linked to the same second. | A fresh install from GitHub, tried like a new user. | One search per key point. That fixed the links and caused the 15 searches above. | 0.1.0 |
+| A refused caption translation was treated as an IP block, so all transcript requests paused for 10 minutes. | Tests against real YouTube. | It is now a separate error and does not pause anything. | 0.1.0 |
+| I sent about 90 transcript requests in one evening, and YouTube blocked my IP temporarily. | Requests started to fail with `IP_BLOCKED`. | The cache, rate limit and circuit breaker were already there and did not prevent it. They only reduce requests and stop calling after a block. I added a [request budget warning](#rate-limits-and-request-budget). | 0.1.0 |
+
+What is still not solved is listed in [Honest limits](#honest-limits). Found something else that is wrong? Please [open an issue](https://github.com/yasinkocakdev/youtube-super-mcp/issues).
 
 ## Honest limits
 

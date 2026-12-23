@@ -11,9 +11,9 @@ Altyazısı olan her YouTube videosunu Claude'a zaman damgalı, aranabilir ve ö
 Özet, çeviri, soru-cevap ve notları 13 skill ile kendi Claude'unuz yapar; sunucu hiçbir zaman LLM çağırmaz.\
 Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtarı da gerekmez.
 
-![Demo: eklentiyi kur, ardından /yt-ozet bir YouTube videosunun Türkçe özetini yazar](docs/demo.gif)
+![Demo: eklentiyi kur, ardından /yt-summary bir YouTube videosunun İngilizce özetini yazar](docs/demo.gif)
 
-<sub>Demo: eklenti kurulumu, ardından <code>/yt-ozet</code> ile Türkçe özet (Claude'un markdown yanıtı <code>glow</code> ile gösteriliyor; Claude'u bekleme süresi kesildi). Video: Ellen MacArthur Foundation, <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a>, CC BY.</sub>
+<sub>Demo: eklenti kurulumu, ardından <code>/yt-summary</code> ile İngilizce özet (Claude'un markdown yanıtı <code>glow</code> ile gösteriliyor; Claude'u bekleme süresi kesildi). Video: Ellen MacArthur Foundation, <a href="https://www.youtube.com/watch?v=zCRKvDyyHmI">"Explaining the Circular Economy and How Society Can Re-think Progress"</a>, CC BY.</sub>
 
 [English](README.md)
 
@@ -22,6 +22,7 @@ Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtar�
 ## İçindekiler
 
 - [Hızlı başlangıç (Claude Code eklentisi)](#hızlı-başlangıç-claude-code-eklentisi)
+- [Bununla ne yapabilirsiniz?](#bununla-ne-yapabilirsiniz)
 - [Örnek](#örnek)
 - [Mimari](#mimari)
 - [Araçlar (21)](#araçlar-21)
@@ -32,6 +33,7 @@ Yerel, ücretsiz ve MIT lisanslı: hesap gerekmez, transcript için API anahtar�
 - [Altyazısız videolar](#altyazısız-videolar)
 - [Hız sınırları ve istek bütçesi](#hız-sınırları-ve-istek-bütçesi)
 - [Hukuk ve etik](#hukuk-ve-etik)
+- [Neyi yanlış yaptım, nasıl düzelttim](#neyi-yanlış-yaptım-nasıl-düzelttim)
 - [Dürüst sınırlar](#dürüst-sınırlar)
 - [Glama kaydı](#glama-kaydı)
 - [Geliştirme](#geliştirme)
@@ -78,7 +80,7 @@ Claude Code araç adlarını şöyle gösterir. Eklenti kurulumu: `mcp__plugin_y
 Sonra deneyin:
 
 ```text
-/yt-ozet https://www.youtube.com/watch?v=VIDEO_ID
+/yt-summary https://www.youtube.com/watch?v=VIDEO_ID
 ```
 
 ### Diğer kurulum seçenekleri
@@ -126,6 +128,32 @@ bash scripts/check.sh
 - Python 3.12 veya üstü ve [uv](https://docs.astral.sh/uv/).
 - `ffmpeg` ve `ffprobe`: yalnızca yerel medya araçları için (`transcribe_local`, `extract_frames`, `cut_clips`). Altyazıyı kliplere gömmek için libass destekli bir ffmpeg gerekir.
 - İsteğe bağlı ekstralar: `asr` (Whisper: Apple Silicon'da mlx-whisper, diğerlerinde faster-whisper), `vision` (`extract_frames` için OCR), `download` (yt-dlp).
+
+## Bununla ne yapabilirsiniz?
+
+Daha önce hiç MCP aracı kullanmadınız mı? Eklentiyi kurun, Claude Code'u açın, bir satırı kopyalayın ve `<url>` yerine YouTube bağlantısını yazın. 🔑 işareti, ücretsiz bir [YouTube API anahtarı](#youtube-data-api-anahtarı) gerektiğini gösterir; diğerleri anahtarsız çalışır.
+
+| Siz | Bunu yazın | Sonuç |
+|---|---|---|
+| **Öğrenci** | `/yt-notes <url>` | Ders notu: kavramlar, tanımlar, örnekler ve özet maddeler. |
+| | `/yt-ask <url> Yığın ile kuyruk arasındaki fark ne?` | Yalnızca videoya dayanan bir yanıt ve ilgili anların bağlantıları. |
+| | `/yt-summary <url>` | Ana noktalar ve bölüm bölüm özet. |
+| **Yazılımcı** | `/yt-steps <url>` | Eğitim videosunun ön koşulları, araçları ve numaralı adımları. |
+| | `/yt-code <url>` | Videoda söylenen kod ve komutlar. Konuşmadan çıkarılan kod "doğrulayın" diye işaretlenir. |
+| **İçerik üreticisi** | `/yt-shorts <url>` | Kanca, altyazı ve kesim listesiyle 3-5 Shorts fikri. |
+| | `/yt-seo <url>` | Kendi videonuz için başlıklar, bölümlü açıklama, etiketler ve hashtag'ler. |
+| | `/yt-comments <url>` 🔑 | Temalar, sık sorulan sorular ve yanıt taslakları. Hiçbir şey gönderilmez. |
+| **Araştırmacı** | `Bu videoları dizinle, sonra enflasyondan nerede söz ettiklerini bul: <url> <url>` | Bütün videolardan eşleşen anlar, bağlantılarıyla. |
+| | `/yt-sponsors <url>` | Sponsor bölümleri ve kendi tanıtımları, başlangıç ve bitiş bağlantılarıyla. |
+| | `@handle kanalının son 20 videosunu listele` 🔑 | Kanalın en son yüklemeleri. |
+| **Dil öğrenen** | `/yt-translate İspanyolca <url>` | Özgün zamanlamayla İspanyolca altyazı dosyası (SRT). |
+| | `/yt-ask <url> "by the way" nerede geçiyor?` | İfadenin söylendiği anlar; açıp dinleyebilirsiniz. |
+
+**Dil.** Yanıtlar, yazdığınız dilde gelir. Başka bir dil için sona ekleyin: `/yt-summary <url> İspanyolca`.
+
+**Zaman bağlantılarını açma.** macOS'ta Cmd+tık, Windows ve Linux'ta Ctrl+tık. Bazı terminallerde Option/Alt+tık. Ya da Claude'a yazın: `20:40'ı aç`.
+
+`/yt-...` komutları Claude Code eklentisiyle gelir. Diğer MCP istemcilerinde aynı iş akışları için [MCP prompt'larını](#skilller-ve-slash-komutları) kullanın veya isteğinizi düz cümleyle yazın.
 
 ## Örnek
 
@@ -222,7 +250,9 @@ Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik 
 
 ## Skill'ler ve slash komutları
 
-Komutlar bir videoyu özetler, çevirir ve sorularınızı yanıtlar; ders notu, tarif, adım, kod, ürün ve sponsor bilgisini çıkarır; yorumları inceler; kendi videonuz için SEO, kapak ve Shorts fikirleri hazırlar.
+Komutlar bir videoyu özetler, çevirir ve sorularınızı yanıtlar; ders notu, tarif, adım, kod, ürün ve sponsor bilgisini çıkarır; yorumları inceler; kendi videonuz için SEO, kapak ve Shorts fikirleri hazırlar. Yanıtlar, yazdığınız dilde gelir.
+
+0.1.x'ten geçiyorsanız: skill adları 0.2.0'dan önce Türkçeydi. Eski ve yeni adlar [değişiklik günlüğünde](CHANGELOG.md).
 
 Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemcileri için MCP prompt'ları olarak da vardır; prompt adları aşağıdadır. Skill'ler bir YouTube URL'si veya ID'si alır, çoğu isteğe bağlı bir dil de alır.
 
@@ -231,18 +261,18 @@ Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemc
 
 | Skill | MCP prompt | Ne yapar |
 |---|---|---|
-| `/yt-ozet` | `summary` | Zaman damgalı ana noktalar ve bölüm bölüm özet. |
-| `/yt-cevir <dil> <video>` | `translate` | Transkripti başka dile çevirir; özgün zaman damgalı SRT. |
-| `/yt-sor <video> <soru>` | `ask` | Soruyu yalnızca transkripte dayanarak, zaman bağlantılarıyla yanıtlar. |
-| `/yt-notlar` | `notes` | Zaman damgalı, yapılandırılmış ders notları. |
-| `/yt-yorumlar` | `comment_insights` | Yorum temaları, duygu, sık sorulan sorular, yanıt taslakları (asla gönderilmez). |
-| `/yt-tarif` | `recipe_card` | Tarif kartı: malzemeler, bağlantılı adımlar, ipuçları. |
-| `/yt-adimlar` | `tutorial_steps` | Eğitim videosundan ön koşullar, araçlar ve numaralı adımlar. |
-| `/yt-kod` | `code_extraction` | Programlama videosunda gösterilen veya dikte edilen kod. |
-| `/yt-urunler` | `product_list` | Anılan ürünler ve markalar, sponsor sinyalleriyle. |
-| `/yt-sponsor` | `sponsor_segments` | Sponsor okumaları, entegrasyonlar ve kendi tanıtımı; başlangıç/bitiş bağlantılarıyla. |
+| `/yt-summary` | `summary` | Zaman damgalı ana noktalar ve bölüm bölüm özet. |
+| `/yt-translate <dil> <video>` | `translate` | Transkripti başka dile çevirir; özgün zaman damgalı SRT. |
+| `/yt-ask <video> <soru>` | `ask` | Soruyu yalnızca transkripte dayanarak, zaman bağlantılarıyla yanıtlar. |
+| `/yt-notes` | `notes` | Zaman damgalı, yapılandırılmış ders notları. |
+| `/yt-comments` | `comment_insights` | Yorum temaları, duygu, sık sorulan sorular, yanıt taslakları (asla gönderilmez). |
+| `/yt-recipe` | `recipe_card` | Tarif kartı: malzemeler, bağlantılı adımlar, ipuçları. |
+| `/yt-steps` | `tutorial_steps` | Eğitim videosundan ön koşullar, araçlar ve numaralı adımlar. |
+| `/yt-code` | `code_extraction` | Programlama videosunda gösterilen veya dikte edilen kod. |
+| `/yt-products` | `product_list` | Anılan ürünler ve markalar, sponsor sinyalleriyle. |
+| `/yt-sponsors` | `sponsor_segments` | Sponsor okumaları, entegrasyonlar ve kendi tanıtımı; başlangıç/bitiş bağlantılarıyla. |
 | `/yt-seo` | `seo_pack` | Kendi videonuz için: başlık seçenekleri, bölümlü açıklama, etiketler, hashtag'ler. |
-| `/yt-kapak` | `thumbnail_brief` | Kendi videonuz için: gerçek anlara bağlı üç kapak fikri. |
+| `/yt-thumbnail` | `thumbnail_brief` | Kendi videonuz için: gerçek anlara bağlı üç kapak fikri. |
 | `/yt-shorts` | `shorts_plan` | `cut_clips` için kanca, altyazı ve kesim listesiyle 3-5 Shorts planı. |
 
 </details>
@@ -349,7 +379,7 @@ Sunucunun sizin için yaptıkları:
 
 ### Çeviri
 
-`list_transcript_languages`, `translation_targets_partial` alanını döndürür. Liste kısmidir: YouTube genellikle yaklaşık 150 hedef sunar, biz çoğu zaman daha azını görürüz (testlerimizde 1-16). Tam liste sanmayın. Önerilen yol, özgün transkripti alıp çeviriyi Claude'a yaptırmaktır: `/yt-cevir` kullanın, `export_subtitles` zaman damgalarını korur.
+`list_transcript_languages`, `translation_targets_partial` alanını döndürür. Liste kısmidir: YouTube genellikle yaklaşık 150 hedef sunar, biz çoğu zaman daha azını görürüz (testlerimizde 1-16). Tam liste sanmayın. Önerilen yol, özgün transkripti alıp çeviriyi Claude'a yaptırmaktır: `/yt-translate` kullanın, `export_subtitles` zaman damgalarını korur.
 
 ## Hukuk ve etik
 
@@ -360,6 +390,18 @@ Sunucunun sizin için yaptıkları:
 - Çıktılar kişisel kullanım ve analiz içindir. Transkriptleri yeniden yayımlamayın.
 - Açık onayınız olmadan YouTube'a hiçbir şey gönderilmez. Toplu yanıt yok, spam yok.
 - Transkriptler resmi olmayan herkese açık bir uç nokta kullanır. Nasıl kullandığınızdan siz sorumlusunuz.
+
+## Neyi yanlış yaptım, nasıl düzelttim
+
+| Hata | Nasıl fark ettim | Çözüm | Sürüm |
+|---|---|---|---|
+| Herkes için yaptığım bir araçta komut adları Türkçeydi (`/yt-ozet`). | Kendim kullanırken. | İngilizce adlar, örneğin `/yt-summary`. | 0.2.0 |
+| Özet, 22 dakikalık bir videoda arama aracını 15 kez çağırıyordu (toplam 18 araç çağrısı). | Tek bir gerçek kullanımda. Geçen yüzlerce test bunu göstermedi. | Zamanları doğrudan transkriptten okuyor: aynı videoda 3 araç çağrısı, hiç arama yok. | 0.2.0 |
+| Bölümü olmayan kısa videolarda her ana nokta aynı saniyeye bağlanıyordu. | GitHub'dan sıfırdan kurup yeni bir kullanıcı gibi denerken. | Her ana nokta için bir arama. Bağlantılar düzeldi ama yukarıdaki 15 aramaya bu yol açtı. | 0.1.0 |
+| Reddedilen altyazı çevirisi IP engeli sayılıyor, bütün transkript istekleri 10 dakika duruyordu. | Gerçek YouTube'a karşı yapılan testlerde. | Artık ayrı bir hata ve hiçbir şeyi durdurmuyor. | 0.1.0 |
+| Bir akşamda yaklaşık 90 transkript isteği gönderdim ve YouTube IP adresimi geçici olarak engelledi. | İstekler `IP_BLOCKED` hatası vermeye başladı. | Önbellek, hız sınırı ve devre kesici zaten vardı ama engeli önlemedi. Yalnızca istek sayısını azaltır ve engelden sonra istekleri durdururlar. Bir [istek bütçesi uyarısı](#hız-sınırları-ve-istek-bütçesi) ekledim. | 0.1.0 |
+
+Hâlâ çözülmemiş olanlar [Dürüst sınırlar](#dürüst-sınırlar) bölümünde. Yanlış olan başka bir şey mi buldunuz? Lütfen [issue açın](https://github.com/yasinkocakdev/youtube-super-mcp/issues).
 
 ## Dürüst sınırlar
 
