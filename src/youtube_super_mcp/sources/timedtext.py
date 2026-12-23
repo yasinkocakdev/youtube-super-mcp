@@ -75,6 +75,8 @@ class _TimeoutSession(requests.Session):
 
     def request(self, method: str, url: str | bytes, **kwargs: Any) -> requests.Response:  # type: ignore[override]
         kwargs.setdefault("timeout", REQUEST_TIMEOUT_S)
+        # HTTP(S)_PROXY of the environment beats `session.proxies`, not per-request ones.
+        kwargs.setdefault("proxies", dict(self.proxies))
         return super().request(method, url, **kwargs)
 
 
