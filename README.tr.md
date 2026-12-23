@@ -35,7 +35,9 @@ Sonra bir video yapıştırın:
 
 İlk açılışta gerekenler indirilir, bu yaklaşık 30 saniye sürebilir. `/mcp` ilk seferde sunucuyu başarısız gösterirse Claude Code'u yeniden başlatın.
 
-**Claude Desktop ya da başka bir MCP istemcisi mi kullanıyorsunuz?** Sunucu `uvx youtube-super-mcp` ile çalışır. [Tüm kurulum seçeneklerine](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md) bakın.
+Claude Code'un kendisi için bir Claude planı ya da API hesabı gerekir.
+
+**Claude Desktop ya da başka bir MCP istemcisi** (dışarıdan araç kullanabilen bir uygulama) mi kullanıyorsunuz? Sunucu `uvx youtube-super-mcp` ile çalışır. [Tüm kurulum seçeneklerine](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md) bakın.
 
 <details>
 <summary>Terminalde çalışırken izleyin</summary>

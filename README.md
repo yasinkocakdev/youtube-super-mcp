@@ -37,7 +37,9 @@ Then paste a video:
 
 The first start downloads what it needs and can take about 30 seconds. If `/mcp` shows the server as failed the first time, restart Claude Code.
 
-**Claude Desktop or another MCP client?** The server runs with `uvx youtube-super-mcp`. See [all install options](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md).
+Claude Code itself needs a Claude plan or an API account.
+
+**Claude Desktop or another MCP client** (an app that can use outside tools)? The server runs with `uvx youtube-super-mcp`. See [all install options](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md).
 
 <details>
 <summary>Watch it run in a terminal</summary>
