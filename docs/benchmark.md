@@ -123,3 +123,38 @@ Wall times include opening an MCP client per call.
 | 6 | IP limits | Already: cache, rate limit, breaker. Add a README note on request budgets. | Phase 6 (docs) |
 | 7 | Speaker labels | Optional `[diarize]` extra (pyannote, HF token). Only if users ask. | backlog |
 | 8 | ASR measured only on synthetic speech | Re-measure WER on a real recording the user provides (TEST_LOCAL). | when a file is given |
+
+## Moved from the README (2026-12-23)
+
+What makes it different:
+
+- **Local and free.** It runs on your machine. No account, no hosted service, no LLM cost. Transcripts need no API key.
+- **Every transcript is labeled.** Each result says where the text came from: `manual`, `auto`, `asr-local` or a translation (`kind`, `is_translation`, `source`).
+- **Structure on top of the text.** Segment ids, pages, `&t=` links, search and chunking. In our benchmark (2026-12-17, 3 test videos) the transcript text was identical to the free `youtube-transcript-api` CLI (1704/1704, 385/385, 24/24 segments), and all 159 checked `&t=` links pointed to the right second.
+- **Fast once cached.** A cached transcript page takes 3-9 ms. A cold fetch took about 1.1-1.3 s.
+- **Turkish-aware search.** Diacritic folding found 10/10 test queries typed without diacritics.
+- **Local speech recognition.** Whisper on your machine, 100 languages, 30-140x realtime on Apple Silicon (measured with mlx-whisper).
+
+> [!NOTE]
+> Sample sizes are small; treat them as orders of magnitude.
+
+### Example
+
+Real output captured while testing, not mocked. Transcript metadata for a 55-second Turkish Shorts video (from `docs/benchmark-data/ours-2026-12-17.json`):
+
+```json
+{"video_id": "rnZ_rEMj6ms", "language": "tr", "language_name": "Turkish (auto-generated)",
+ "kind": "auto", "is_translation": false, "translated_from": null,
+ "source": "youtube-timedtext", "fetched_at": 1797486853}
+```
+
+The same run: 24 segments, ids contiguous, no gap over 5 s, first cold fetch 1.127 s, cached first page 3.2 ms.
+
+Local speech recognition of a Turkish test sentence (macOS `say` voice, mlx-whisper `base`, from `docs/test-reports/phase4-e2e.md`):
+
+```text
+spoken: Merhaba, bu yerel konuşma tanıma için kısa bir deneme. Bugün hava çok güzel ve güneşli.
+base:   Merhaba, bu yer al konuşma tanımayı için kısa bir deneme, bugün hava çok güzel ve güneşli.
+```
+
+87 % of the spoken words were found. This is one clean synthetic sentence; real speech will be worse.
