@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import SplitResult, parse_qs, unquote, urlsplit
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 
@@ -42,6 +42,14 @@ def _valid_id(candidate: str | None) -> str | None:
     return None
 
 
+def _split(text: str) -> SplitResult:
+    """`urlsplit` of a URL with or without a scheme; a malformed one has no host."""
+    try:
+        return urlsplit(text if "://" in text else f"https://{text}")
+    except ValueError:  # e.g. an unbalanced "[" in the host
+        return urlsplit("")
+
+
 def parse_video_id(ref: str) -> str:
     """Extract the 11-character video ID from a URL or bare ID, or raise INVALID_VIDEO_REF."""
     text = ref.strip()
@@ -50,7 +58,7 @@ def parse_video_id(ref: str) -> str:
     if not text or any(c.isspace() for c in text):
         raise _invalid(ref)
 
-    parts = urlsplit(text if "://" in text else f"https://{text}")
+    parts = _split(text)
     host = (parts.hostname or "").lower()
     segments = [s for s in parts.path.split("/") if s]
     found: str | None = None
@@ -129,7 +137,7 @@ def parse_channel_ref(ref: str) -> ChannelLookup:
     if not text or any(c.isspace() for c in text):
         raise _bad_channel(ref)
 
-    parts = urlsplit(text if "://" in text else f"https://{text}")
+    parts = _split(text)
     if (parts.hostname or "").lower() not in _HOSTS:
         raise _bad_channel(ref)
     segments = [unquote(s) for s in parts.path.split("/") if s]
@@ -158,7 +166,7 @@ def parse_playlist_id(ref: str) -> str:
     if _PLAYLIST_ID.fullmatch(text):
         return text
     if "/" in text or "?" in text:
-        parts = urlsplit(text if "://" in text else f"https://{text}")
+        parts = _split(text)
         if (parts.hostname or "").lower() in _HOSTS | {_SHORT_HOST}:
             for value in parse_qs(parts.query).get("list", []):
                 if _PLAYLIST_ID.fullmatch(value):

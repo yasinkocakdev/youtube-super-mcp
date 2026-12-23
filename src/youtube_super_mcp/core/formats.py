@@ -16,6 +16,7 @@ from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import OUTPUT_CHAR_CAP, Segment
 
 Format = Literal["text", "segments", "srt", "vtt"]
@@ -129,10 +130,12 @@ def encode_cursor(next_segment_id: int) -> str:
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
-def _bad_cursor() -> ToolError:
-    return ToolError(
-        "The cursor is not valid. Pass the `next_cursor` value from a previous response "
-        "unchanged, with the same video, languages, format, start_s and end_s."
+def _bad_cursor() -> YTSMError:
+    return YTSMError(
+        ErrorCode.INVALID_ARGUMENT,
+        "The cursor is not valid.",
+        "Pass the `next_cursor` value from a previous response unchanged, with the same video, "
+        "languages, format, start_s and end_s.",
     )
 
 
@@ -172,6 +175,8 @@ def render_page(
     window = [s for s in segments if _in_window(s, start_s, end_s)]
     first_id = decode_cursor(cursor) if cursor else 0
     start = next((i for i, s in enumerate(window) if s.id >= first_id), len(window))
+    if cursor and start == len(window):
+        raise _bad_cursor()  # past the end
 
     if fmt == "text":
         pieces, overhead = _text_pieces(window, timestamps), 0

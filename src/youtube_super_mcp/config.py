@@ -5,11 +5,13 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from platformdirs import user_cache_dir, user_config_dir
 
 _TRUE = {"true", "1", "yes"}
 _FALSE = {"false", "0", "no"}
+_PROXY_SCHEMES = {"http", "https", "socks5", "socks5h"}
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,24 @@ def _bool(env: Mapping[str, str], name: str) -> bool:
     raise ValueError(f"{name}={raw!r} is invalid: use true/false, 1/0 or yes/no.")
 
 
+def _proxy(env: Mapping[str, str]) -> str | None:
+    raw = _get(env, "YTSM_PROXY_URL")
+    if raw is None:
+        return None
+    try:
+        parts = urlsplit(raw)
+        _ = parts.port  # raises on a port that is not a number
+        usable = parts.scheme in _PROXY_SCHEMES and bool(parts.hostname)
+    except ValueError:
+        usable = False
+    if not usable:
+        # The value is not shown: it may hold a password.
+        raise ValueError(
+            "YTSM_PROXY_URL is invalid: use a URL such as http://host:port (http, https or socks5)."
+        ) from None
+    return raw
+
+
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     """Build Settings from `env` (defaults to os.environ). Raises ValueError on bad values."""
     e = os.environ if env is None else env
@@ -83,7 +103,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         allow_youtube_write=_bool(e, "ALLOW_YOUTUBE_WRITE"),
         cache_dir=_get(e, "YTSM_CACHE_DIR") or user_cache_dir("youtube-super-mcp"),
         quota_budget_percent=budget,
-        proxy_url=_get(e, "YTSM_PROXY_URL"),
+        proxy_url=_proxy(e),
         timedtext_rps=rps,
         oauth_client_id=_get(e, "YOUTUBE_OAUTH_CLIENT_ID"),
         oauth_client_secret=_get(e, "YOUTUBE_OAUTH_CLIENT_SECRET"),

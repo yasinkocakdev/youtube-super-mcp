@@ -70,6 +70,37 @@ def _context(segments: list[Segment], index: int, context: int) -> str:
     return " ".join(s.text for s in (*segments[lo:index], *segments[index + 1 : hi]))
 
 
+def _unspaced(ch: str) -> bool:
+    """Chinese, Japanese or Thai characters: written without spaces between words."""
+    return unicodedata.east_asian_width(ch) in "WF" or "\u0e00" <= ch <= "\u0e7f"
+
+
+def _phrase_hits(
+    segments: list[Segment],
+    norm: list[str],
+    phrase: str,
+    *,
+    context: int,
+    limit: int,
+    whole_tokens: bool = False,
+) -> list[SearchHit]:
+    """Segments where `phrase` starts, matched in the segment joined with its next one."""
+    if not phrase:
+        return []
+    pad = " " if whole_tokens else ""
+    hits: list[SearchHit] = []
+    for i, seg in enumerate(segments):
+        if not norm[i]:
+            continue
+        joined = norm[i] if i + 1 >= len(norm) else f"{norm[i]} {norm[i + 1]}"
+        pos = f"{pad}{joined}{pad}".find(f"{pad}{phrase}{pad}")
+        if 0 <= pos < len(norm[i]):
+            hits.append(SearchHit(seg.start, seg.text, _context(segments, i, context), 1.0))
+            if len(hits) >= limit:
+                break
+    return hits
+
+
 def search_segments(
     segments: list[Segment],
     query: str,
@@ -85,33 +116,22 @@ def search_segments(
     fuzzy: every query token (1-char tokens dropped) must match a token of a segment or its next
     one (exact, prefix either way when the shorter is >= 4 chars, or rapidfuzz ratio >= 85 for
     tokens >= 5 chars), with at least one of them in the reported segment so each match is
-    reported once. Score is the mean best token score.
+    reported once. Score is the mean best token score. When fuzzy has no usable token or no
+    hit it matches the phrase like keyword, but on whole words (substrings only in text
+    written without spaces; a one-character query always as a whole word).
     """
     if mode not in ("keyword", "fuzzy"):
         raise ValueError(f"unknown search mode {mode!r}")
     norm = [normalize(s.text) for s in segments]
     hits: list[SearchHit] = []
-
+    phrase = normalize(query)
     if mode == "keyword":
-        phrase = normalize(query)
-        if not phrase:
-            return []
-        for i, seg in enumerate(segments):
-            if not norm[i]:
-                continue
-            joined = norm[i] if i + 1 >= len(norm) else f"{norm[i]} {norm[i + 1]}"
-            pos = joined.find(phrase)
-            if 0 <= pos < len(norm[i]):
-                hits.append(SearchHit(seg.start, seg.text, _context(segments, i, context), 1.0))
-                if len(hits) >= limit:
-                    break
-        return hits
+        return _phrase_hits(segments, norm, phrase, context=context, limit=limit)
 
-    q_tokens = [t for t in normalize(query).split() if len(t) > 1]
-    if not q_tokens:
-        return []
+    q_tokens = [t for t in phrase.split() if len(t) > 1]
     tokens = [n.split() for n in norm]
-    for i, seg in enumerate(segments):
+    # Without a usable token the loop is skipped and the fallback below answers.
+    for i, seg in enumerate(segments if q_tokens else []):
         own = tokens[i]
         if not own:
             continue
@@ -123,5 +143,12 @@ def search_segments(
             continue
         score = sum(scores) / len(scores)
         hits.append(SearchHit(seg.start, seg.text, _context(segments, i, context), score))
+    if not hits:
+        # Inside a longer word ("cat" in "category") is not a hit, except where there are
+        # no spaces between words.
+        whole = len(phrase) == 1 or not any(map(_unspaced, phrase))
+        return _phrase_hits(
+            segments, norm, phrase, context=context, limit=limit, whole_tokens=whole
+        )
     hits.sort(key=lambda h: h.start)
     return hits[:limit]

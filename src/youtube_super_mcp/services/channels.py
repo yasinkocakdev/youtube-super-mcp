@@ -7,6 +7,7 @@ import binascii
 import contextlib
 import json
 import time
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -18,6 +19,7 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.refs import ChannelLookup, parse_channel_ref, parse_playlist_id, video_link
 from youtube_super_mcp.services.videos import SHORT_MAX_S
 from youtube_super_mcp.sources.channels_api import (
+    PAGE_SIZE,
     fetch_channel_item,
     fetch_playlist_page,
     fetch_video_details,
@@ -133,9 +135,10 @@ def _decode_cursor(cursor: str, scope: str) -> tuple[str | None, int]:
         padded = cursor + "=" * (-len(cursor) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded.encode()))
         token, offset, found = data["t"], int(data["o"]), data["s"]
-        if not (token is None or isinstance(token, str)) or offset < 0:
+        # We only hand out offsets inside one page.
+        if not (token is None or isinstance(token, str)) or not 0 <= offset < PAGE_SIZE:
             raise ValueError
-    except (ValueError, KeyError, TypeError, binascii.Error):
+    except (ValueError, KeyError, TypeError, OverflowError, binascii.Error):
         raise _bad_arg(
             "The cursor is not valid.", "Pass next_cursor exactly as returned by list_videos."
         ) from None
@@ -145,6 +148,22 @@ def _decode_cursor(cursor: str, scope: str) -> tuple[str | None, int]:
             "Use next_cursor only with the same source and ref that produced it.",
         )
     return token, offset
+
+
+def _rfc3339(name: str, value: str | None) -> str | None:
+    """The form Google accepts; a date or a time without a zone is taken as UTC."""
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(value.strip())
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=UTC)
+        return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (ValueError, OverflowError):
+        raise _bad_arg(
+            f"{name} {value!r} is not an ISO 8601 date or time.",
+            "Use e.g. 2026-01-31 or 2026-01-31T12:00:00Z.",
+        ) from None
 
 
 def _skip_reason(item: dict[str, Any]) -> bool:
@@ -233,6 +252,9 @@ async def list_videos(
             )
     if order is not None and order not in SEARCH_ORDERS:
         raise _bad_arg(f"Unknown order {order!r}.", f"Use one of {', '.join(SEARCH_ORDERS)}.")
+
+    published_after = _rfc3339("published_after", published_after)
+    published_before = _rfc3339("published_before", published_before)
 
     before = _used(deps)
     playlist_id = ""

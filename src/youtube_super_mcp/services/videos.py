@@ -197,13 +197,24 @@ async def load_video_info(
     return _with_hint(info, is_short_hint)
 
 
+class Chapters(list[Chapter]):
+    """A chapter list that says why it could not be checked (`unknown`), if so."""
+
+    def __init__(
+        self, chapters: list[Chapter] | None = None, *, unknown: str | None = None
+    ) -> None:
+        super().__init__(chapters or [])
+        self.unknown = unknown
+
+
 async def load_chapters(deps: Deps, video_id: str) -> list[Chapter]:
     """Chapters of `video_id` parsed from its description, from cache when fresh.
 
     Returns [] when the video has no chapters OR when they cannot be known (no API key,
     quota exhausted, YouTube temporarily failing): callers then fall back to token-based
     chunking. Never raises for those cases. An unavailable video still raises
-    VIDEO_UNAVAILABLE. Contract fixed by the lead.
+    VIDEO_UNAVAILABLE. Contract fixed by the lead. After a failed request the empty list is
+    a `Chapters` carrying the reason.
     """
     cached = _cached_info(deps, video_id, int(time.time()))
     if cached is not None and cached.source == "data_api":
@@ -214,6 +225,8 @@ async def load_chapters(deps: Deps, video_id: str) -> list[Chapter]:
         info = await load_video_info(deps, video_id)
     except YTSMError as exc:
         if exc.code in (ErrorCode.QUOTA_EXCEEDED, ErrorCode.UPSTREAM_ERROR):
-            return []
+            return Chapters(
+                unknown=f"the YouTube Data API request failed ({exc.code.value}: {exc.message})"
+            )
         raise
     return info.chapters
