@@ -193,7 +193,10 @@ async def load_video_info(
         cached=False,
         fetched_at=now,
     )
-    put_cached(deps.db, "videos", (video_id,), info.model_dump(), now=now)
+    # A keyless refresh must not replace a full row that is still fresh.
+    current = _cached_info(deps, video_id, now)
+    if current is None or current.source == "oembed":
+        put_cached(deps.db, "videos", (video_id,), info.model_dump(), now=now)
     return _with_hint(info, is_short_hint)
 
 

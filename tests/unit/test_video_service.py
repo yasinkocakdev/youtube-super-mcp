@@ -283,3 +283,17 @@ async def test_load_chapters_empty_for_video_without_chapters(deps):
     data = fixture_with(snippet__description="no timestamps here")
     respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=data))
     assert await load_chapters(deps, VID) == []
+
+
+@respx.mock
+async def test_keyless_refresh_keeps_a_fresh_full_row(tmp_path):
+    respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=FIXTURE))
+    respx.get(OEMBED_URL).mock(return_value=httpx.Response(200, json=OEMBED))
+    await load_video_info(build_deps(Settings(cache_dir=str(tmp_path), youtube_api_key=KEY)), VID)
+    keyless = build_deps(Settings(cache_dir=str(tmp_path)))
+    assert (await load_video_info(keyless, VID, refresh=True)).source == "oembed"
+    assert (await load_video_info(keyless, VID)).source == "data_api"
+    keyless.db.execute("UPDATE videos SET fetched_at = fetched_at - 7 * 3600")
+    keyless.db.commit()
+    await load_video_info(keyless, VID, refresh=True)  # the full row has expired: replaced
+    assert (await load_video_info(keyless, VID)).source == "oembed"
