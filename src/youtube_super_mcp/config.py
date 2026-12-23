@@ -101,12 +101,16 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         youtube_api_key=_get(e, "YOUTUBE_API_KEY"),
         allow_media_download=_bool(e, "ALLOW_MEDIA_DOWNLOAD"),
         allow_youtube_write=_bool(e, "ALLOW_YOUTUBE_WRITE"),
-        cache_dir=_get(e, "YTSM_CACHE_DIR") or user_cache_dir("youtube-super-mcp"),
+        cache_dir=os.path.expanduser(
+            _get(e, "YTSM_CACHE_DIR") or user_cache_dir("youtube-super-mcp")
+        ),
         quota_budget_percent=budget,
         proxy_url=_proxy(e),
         timedtext_rps=rps,
         oauth_client_id=_get(e, "YOUTUBE_OAUTH_CLIENT_ID"),
         oauth_client_secret=_get(e, "YOUTUBE_OAUTH_CLIENT_SECRET"),
-        token_path=_get(e, "YTSM_TOKEN_PATH")
-        or os.path.join(user_config_dir("youtube-super-mcp"), "oauth_token.json"),
+        token_path=os.path.expanduser(
+            _get(e, "YTSM_TOKEN_PATH")
+            or os.path.join(user_config_dir("youtube-super-mcp"), "oauth_token.json")
+        ),
     )
