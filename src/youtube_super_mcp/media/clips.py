@@ -130,7 +130,7 @@ def require_tools() -> tuple[str, str]:
 
 
 def has_subtitles_filter(ffmpeg: str) -> bool:
-    proc = _run_checked([ffmpeg, "-hide_banner", "-filters"], _PROBE_TIMEOUT_S)
+    proc = _run_checked([ffmpeg, "-hide_banner", "-nostdin", "-filters"], _PROBE_TIMEOUT_S)
     return any(
         len(parts := line.split()) >= 2 and parts[1] == "subtitles"
         for line in proc.stdout.splitlines()
