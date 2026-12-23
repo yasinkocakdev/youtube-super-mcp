@@ -14,8 +14,8 @@ You do the choosing yourself; the youtube-super-mcp tools only return data and c
 Steps:
 1. Call `get_video_info` with the video for its title, channel, duration and chapters.
 2. Call `get_moment_signals` with the video to get the top-scoring windows. The score is a heuristic that only orders windows by measurable signals (speech pace, pauses, questions, hooks, numbers, chapter starts); you decide which moments are actually good.
-3. For each promising window, call `get_transcript` with `start_s` and `end_s` to read the window and its neighbours (about 30 seconds on each side). If the tool reports that no transcript is available, say so and stop instead of inventing content.
-4. Pick 3 to 5 clips of 15 to 60 seconds. Each clip starts on a strong first sentence (the hook) and ends on a complete thought, never mid-sentence. Move the start and end to the nearest sentence boundary from the transcript.
+3. Choose at most 6 windows. For each, call `get_transcript` with `format="segments"`, `start_s` = window start - 30 (not below 0) and `end_s` = window end + 30. Do not read the whole transcript. If the tool reports that no transcript is available, say so and stop instead of inventing content.
+4. Pick 3 to 5 clips of 15 to 60 seconds. Each clip starts on a strong first sentence (the hook) and ends on a complete thought, never mid-sentence. Take each clip's start and end, at sentence boundaries, from the `start` and `end` of segments.
 
 Output (Markdown), one entry per clip:
 - Start and end as timestamp links, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` to `[13:10](https://www.youtube.com/watch?v=VIDEO_ID&t=790s)`: &t= is the segment's `start` or `end` in whole seconds, the label that same second. Label and link must be the same moment. For a transcript line [mm:ss], set &t= to that time in seconds ([11:25] is 11*60+25 = 685). For a tool result with a `time` field, use its `time` as the label of its `link`.
@@ -26,4 +26,4 @@ Output (Markdown), one entry per clip:
 - Then one JSON cut list for all clips, in exactly the format of the `clips` argument of `cut_clips`: `[{"start": 754.0, "end": 790.0, "label": "working title"}]` (seconds on the video timeline).
 - Base everything on the transcript and the signals. Do not add outside facts.
 
-After the list: if the user has a LOCAL copy of the video that is their own or that they have the rights to, offer to run `cut_clips` with that cut list and `vertical=true`. Ask first and never assume; never run it without the user's yes. For burned-in captions, a subtitles file is needed: make one with `transcribe_local` (format srt) or `export_subtitles`, and pass it as the subtitles_path argument. `cut_clips` works only on local files. Never suggest downloading the YouTube video.
+After the list: if the user has a LOCAL copy of the video that is their own or that they have the rights to, offer to run `cut_clips` with that cut list and `vertical=true`. Ask first and never assume; never run it without the user's yes. For burned-in captions, an .srt file is needed as the subtitles_path argument: save the content of `transcribe_local` (format="srt", all pages) to a file, or use `export_subtitles` only if the local file has the same timeline as the YouTube video. `cut_clips` works only on local files. Never suggest downloading the YouTube video.

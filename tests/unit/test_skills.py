@@ -247,3 +247,15 @@ def test_ask_reads_lines_and_searches_in_the_transcript_language(name, kind):
     assert "where the statement starts" in text
     assert "`meta.language`" in text
     assert "before saying the video does not answer, read the transcript" in text
+
+
+@both(["yt-shorts"])
+def test_shorts_reads_only_the_chosen_windows(name, kind):
+    text = body_of(name, kind)
+    assert "at most 6 windows" in text
+    assert '`format="segments"`' in text
+    assert "window start - 30 (not below 0)" in text
+    assert "window end + 30" in text
+    assert "Do not read the whole transcript" in text
+    assert "`start` and `end` of segments" in text
+    assert "same timeline" in text
