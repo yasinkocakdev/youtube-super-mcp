@@ -55,8 +55,8 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
     """Run a command without a shell; a hang or a missing binary becomes a clean error."""
     try:
         return subprocess.run(  # noqa: S603 - argv list, shell is never used
-            list(cmd), capture_output=True, text=True, timeout=timeout, check=False,
-            stdin=subprocess.DEVNULL,
+            list(cmd), capture_output=True, encoding="utf-8", errors="replace",
+            timeout=timeout, check=False, stdin=subprocess.DEVNULL,
         )  # fmt: skip
     except subprocess.TimeoutExpired:
         raise YTSMError(

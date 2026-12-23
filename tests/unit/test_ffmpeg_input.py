@@ -157,3 +157,24 @@ def test_truncated_video_is_an_error(tmp_path):
     source.write_bytes(data[: len(data) * 6 // 10])
     with pytest.raises(YTSMError):
         extract(source, tmp_path / "cache")
+
+
+def test_tag_that_is_not_utf8(tmp_path):
+    source = make(tmp_path / "v.mkv", video=True)
+    tagged = tmp_path / "tagged.mkv"
+    cmd = ["ffmpeg", "-v", "error", "-i", str(source), "-c", "copy", "-metadata", "title=AAAA"]
+    subprocess.run([*cmd, str(tagged)], check=True, stdin=subprocess.DEVNULL, timeout=60)
+    data = tagged.read_bytes()
+    assert b"AAAA" in data
+    tagged.write_bytes(data.replace(b"AAAA", b"caf\xe9"))
+    found = frames.extract(
+        tagged,
+        mode="scene",  # reads the log of ffmpeg, which prints the tags
+        threshold=0.3,
+        interval_s=1.0,
+        max_frames=2,
+        max_width=160,
+        cache_dir=tmp_path / "cache",
+    )
+    assert found.frames
+    assert cut(tagged, tmp_path / "out").clips
