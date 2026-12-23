@@ -46,5 +46,6 @@ def test_checkout_does_not_keep_the_token(path):
 def test_release_builds_without_cache_and_only_from_main():
     text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "enable-cache: false" in text
+    assert "fetch-depth: 0" in text  # the check below needs origin/main
     assert "git merge-base --is-ancestor" in text
     assert text.index("git merge-base --is-ancestor") < text.index("uv build")
