@@ -140,7 +140,7 @@ async def test_max_duration_validated(tmp_path):
 async def test_success_default_dir(tmp_path):
     res = await call(make_server(tmp_path), ARGS)
     sc = res.structured_content
-    expected = tmp_path / "cache" / "media" / f"{VID}.m4a"
+    expected = tmp_path / "cache" / "media" / f"{VID}.audio.m4a"
     assert sc["path"] == str(expected) and expected.exists()
     assert sc["video_id"] == VID and sc["kind"] == "audio"
     assert sc["title"] == "A talk" and sc["duration_s"] == 120
@@ -158,5 +158,5 @@ async def test_custom_output_dir_and_cached(tmp_path):
     await call(server, {**ARGS, "output_dir": str(out)})
     res = await call(server, {**ARGS, "output_dir": str(out)})
     assert res.structured_content["cached"] is True
-    assert (out / f"{VID}.m4a").exists()
+    assert (out / f"{VID}.audio.m4a").exists()
     assert len(FakeYDL.downloads) == 1

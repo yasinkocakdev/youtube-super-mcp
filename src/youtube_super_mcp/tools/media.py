@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import stat
 import time
 from pathlib import Path
 from typing import Annotated, Literal
@@ -18,7 +19,7 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.guards.permissions import require_media_download
 from youtube_super_mcp.media import clips as clip_engine
 from youtube_super_mcp.media import download as download_engine
-from youtube_super_mcp.media import frames, whisper
+from youtube_super_mcp.media import files, frames, whisper
 from youtube_super_mcp.media import ocr as ocr_engine
 from youtube_super_mcp.models import Segment, TranscriptMeta
 from youtube_super_mcp.refs import parse_video_id
@@ -70,8 +71,14 @@ def _validate_path(raw: str, extensions: tuple[str, ...] = MEDIA_EXTENSIONS) -> 
             "This tool works on local files only; URLs are not supported.",
             "Pass the path of a file on this machine. It never downloads from YouTube.",
         )
-    path = Path(raw).expanduser()
-    if not path.is_file():
+    path = files.user_path(raw)
+    try:
+        is_file = stat.S_ISREG(path.stat().st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        is_file = False
+    except OSError as exc:
+        raise files.fs_error(exc, path, "read") from None
+    if not is_file:
         raise YTSMError(
             ErrorCode.FILE_NOT_FOUND,
             f"No file at {str(path)!r}.",
@@ -181,9 +188,10 @@ _DOWNLOAD_DESCRIPTION = (
     "rights_confirmed=true. It refuses private, age-restricted, members-only or paid, live "
     "and DRM-protected videos and never uses cookies or logins. Needs the optional `download` "
     "extra (yt-dlp; DEPENDENCY_MISSING says how to install it). `kind` is audio (best audio, "
-    "native container) or video (up to 1080p). Files are saved as `<video_id>.<ext>` in "
-    "`output_dir` (default `<cache dir>/media`); an existing file is returned without "
-    "downloading again (cached=true). `max_duration_s` (default 14400, max 21600) rejects "
+    "native container) or video (up to 1080p). Files are saved as `<video_id>.audio.<ext>` "
+    "(audio) or `<video_id>.<ext>` (video) in `output_dir` (default `<cache dir>/media`); a "
+    "complete earlier download of the same kind is returned without downloading again "
+    "(cached=true). `max_duration_s` (default 14400, max 21600) rejects "
     "longer videos; files over 4 GB are not downloaded. Long videos can take minutes."
 )
 _DOWNLOAD_NOTE = "For personal use of content you have rights to; see YouTube's Terms of Service."
@@ -444,7 +452,7 @@ def register(server: MCPServer, deps: Deps) -> None:
         srt = _validate_path(subtitles_path, (".srt",)) if subtitles_path else None
         specs = [clip_engine.ClipSpec(c.start, c.end, c.label) for c in clips]
         clip_engine.validate_clips(specs)
-        out_dir = Path(output_dir).expanduser() if output_dir else None
+        out_dir = files.user_path(output_dir) if output_dir else None
         result = await asyncio.to_thread(
             clip_engine.cut,
             file,
@@ -518,7 +526,7 @@ def register(server: MCPServer, deps: Deps) -> None:
             )
         video_id = parse_video_id(video)
         target = (
-            Path(output_dir).expanduser() if output_dir else Path(deps.settings.cache_dir) / "media"
+            files.user_path(output_dir) if output_dir else Path(deps.settings.cache_dir) / "media"
         )
         result = await asyncio.to_thread(
             download_engine.fetch, video_id, kind, target, max_duration_s

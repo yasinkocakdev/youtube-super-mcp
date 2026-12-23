@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 
 Kind = Literal["audio", "video"]
 
@@ -29,7 +30,17 @@ _FORMATS: dict[str, str] = {
     "audio": "bestaudio/best",
     "video": "bv*[height<=1080]+ba/b[height<=1080]",
 }
-_PARTIAL_SUFFIXES = (".part", ".ytdl", ".temp", ".tmp")
+# A finished download is exactly `<id><stem>.<ext>`; `.fNNN.`, `.part`, subtitle and image
+# files never match. Audio is saved as `<id>.audio.<ext>`, so a plain `<id>.webm` or `.mp4` is
+# video; older versions saved audio as `<id>.<ext>`, reused when the extension is audio only.
+_AUDIO_ONLY = ("m4a", "mp3", "opus", "ogg", "aac", "wav", "flac")
+_CONTAINERS = ("webm", "mp4", "mkv", "mov", "m4v", "flv", "avi", "3gp")
+_STEMS = {"audio": ".audio", "video": ""}
+_CACHED: dict[str, tuple[str, ...]] = {
+    "audio": tuple(f".audio.{e}" for e in _AUDIO_ONLY + _CONTAINERS)
+    + tuple(f".{e}" for e in _AUDIO_ONLY),
+    "video": tuple(f".{e}" for e in _CONTAINERS),
+}
 
 _HINT_INSTALL = (
     "Install the optional download extra: from a clone run `uv sync --extra download`; with "
@@ -69,7 +80,7 @@ def build_options(kind: str, video_id: str, output_dir: Path) -> dict[str, Any]:
         "noplaylist": True,
         "allow_unplayable_formats": False,
         "format": _FORMATS[kind],
-        "outtmpl": str(output_dir).replace("%", "%%") + f"/{video_id}.%(ext)s",
+        "outtmpl": str(output_dir).replace("%", "%%") + f"/{video_id}{_STEMS[kind]}.%(ext)s",
         "max_filesize": MAX_FILESIZE,
         "overwrites": False,
         "quiet": True,
@@ -117,10 +128,14 @@ def check_allowed(info: dict[str, Any], kind: str, max_duration_s: int) -> None:
             )
 
 
-def _find_existing(output_dir: Path, video_id: str) -> Path | None:
-    for candidate in sorted(output_dir.glob(f"{video_id}.*")):
-        if candidate.is_file() and not candidate.name.endswith(_PARTIAL_SUFFIXES):
-            return candidate
+def _find_existing(output_dir: Path, video_id: str, kind: str) -> Path | None:
+    try:
+        for ending in _CACHED[kind]:
+            candidate = output_dir / f"{video_id}{ending}"
+            if candidate.is_file():
+                return candidate
+    except OSError as exc:
+        raise files.fs_error(exc, output_dir, "read") from None
     return None
 
 
@@ -138,7 +153,10 @@ def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> Do
     """Probe, validate and download one video (blocking; call via `asyncio.to_thread`)."""
     yt_dlp = import_yt_dlp()
     url = canonical_url(video_id)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+    except (OSError, ValueError) as exc:
+        raise files.fs_error(exc, output_dir, "create the folder") from None
     opts = build_options(kind, video_id, output_dir)
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -151,7 +169,7 @@ def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> Do
     title = str(info.get("title") or video_id)
     duration = float(info.get("duration") or 0)
 
-    existing = _find_existing(output_dir, video_id)
+    existing = _find_existing(output_dir, video_id, kind)
     cached = existing is not None
     if existing is None:
         try:
@@ -159,12 +177,13 @@ def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> Do
                 ydl.download([url])
         except Exception as exc:
             raise _upstream(exc) from exc
-        existing = _find_existing(output_dir, video_id)
+        existing = _find_existing(output_dir, video_id, kind)
         if existing is None:
             raise YTSMError(
                 ErrorCode.UPSTREAM_ERROR,
                 "yt-dlp finished but no file was written.",
-                "The file may exceed the 4 GB limit or no allowed format exists; try kind='audio'.",
+                "The file may exceed the 4 GB limit, merging video needs ffmpeg, or no allowed "
+                "format exists; try kind='audio'.",
             )
     return DownloadResult(
         video_id=video_id,
