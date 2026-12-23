@@ -5,7 +5,8 @@ local settings, no other plugin or MCP server, no CLAUDE.md, no memory. The scri
 the session really loaded from its first event and stops if anything else is there.
 
 Every run gets its own empty working folder and its own copy of a warm cache folder. So no run
-asks YouTube for anything, and no run reuses the prompt cache of an earlier transcript.
+downloads the transcript, and no run reuses the prompt cache of an earlier transcript. Without a
+YouTube API key, `get_video_info` still sends one small title request (oEmbed) per run.
 
     git archive v0.1.2 | tar -x -C OLD_DIR      # the two versions, as plain folders
     git archive HEAD   | tar -x -C NEW_DIR
@@ -101,6 +102,7 @@ def summarize(events: list[dict[str, Any]]) -> dict[str, Any]:
     result = next((e for e in events if e["type"] == "result"), {})
     calls: dict[str, dict[str, Any]] = {}
     tool_errors = 0
+    replies = {e["message"]["id"] for e in events if e["type"] == "assistant"}
     for event in events:
         content = event.get("message", {}).get("content")
         for block in content if isinstance(content, list) else []:
@@ -124,7 +126,7 @@ def summarize(events: list[dict[str, Any]]) -> dict[str, Any]:
         "tool_calls": len(calls),
         "tool_calls_by_name": dict(Counter(c["tool"] for c in calls.values())),
         "tool_errors": tool_errors,
-        "turns": result.get("num_turns"),
+        "model_requests": len(replies),
         "tokens": tokens,
         "cost_usd_api_equivalent": result.get("total_cost_usd"),
         "models": sorted(models),

@@ -59,18 +59,19 @@ async def main() -> None:
     search = {"video": a.video, "query": a.phrase}
     async with Client(stdio_client(params)) as client:
         cold_ms, page = await timed(client, "get_transcript", transcript)
-        if page["cached"]:
-            raise SystemExit("The cache folder already holds this video; use an empty one.")
         info_ms, info = await timed(client, "get_video_info", {"video": a.video})
         cached = [(await timed(client, "get_transcript", transcript))[0] for _ in range(a.repeat)]
         hits = [await timed(client, "search_transcript", search) for _ in range(a.repeat)]
+    if not hits[0][1]["hits"]:
+        raise SystemExit("The search phrase has no hit; use one that the video contains.")
+    warm = page["cached"]  # a folder that already holds the video gives no cold numbers
     print(
         json.dumps(
             {
                 "video": a.video,
                 "transport": "stdio",
-                "cold_transcript": {"n": 1, "ms": cold_ms},
-                "cold_video_info": {"n": 1, "ms": info_ms},
+                "cold_transcript": None if warm else {"n": 1, "ms": cold_ms},
+                "cold_video_info": None if warm else {"n": 1, "ms": info_ms},
                 "cached_transcript": spread(cached),
                 "cached_search": {"phrase": a.phrase, **spread([ms for ms, _ in hits])},
                 "transcript": {

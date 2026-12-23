@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 428" role="img" aria-label="Old and new video summary compared; the numbers are in the report table">
+<style>
+.bg{fill:#ffffff}.t{fill:#191919}.s{fill:#666666}.old{fill:#f47230}.new{fill:#257de0}
+.r{stroke:#666666;stroke-width:1.5}
+@media (prefers-color-scheme:dark){
+.bg{fill:#191919}.t{fill:#efefef}.s{fill:#9c9c9c}.old{fill:#e76624}.new{fill:#338ced}
+.r{stroke:#9c9c9c}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+</style>
+<rect class="bg" width="680" height="428" rx="8"/>
+<text class="t" x="24" y="32" font-size="17" font-weight="600">One video summary: old version and new version</text>
+<rect class="old" x="24" y="48" width="12" height="12" rx="3"/>
+<text class="s" x="42" y="59" font-size="13">0.1.2, /yt-ozet</text>
+<rect class="new" x="150" y="48" width="12" height="12" rx="3"/>
+<text class="s" x="168" y="59" font-size="13">0.2.0, /yt-summary</text>
+<text class="t" x="24" y="108" font-size="14">Time (seconds)</text>
+<path class="old" d="M230 84h310.9a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-310.9z"/>
+<path class="r" fill="none" d="M525.8 93H560.0M525.8 89v8M560.0 89v8"/>
+<text class="t" x="570.0" y="98" font-size="13">23.0</text>
+<path class="new" d="M230 104h237.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-237.0z"/>
+<path class="r" fill="none" d="M466.9 113H509.3M466.9 109v8M509.3 109v8"/>
+<text class="t" x="519.3" y="118" font-size="13">17.6</text>
+<text class="t" x="24" y="170" font-size="14">Tool calls</text>
+<path class="old" d="M230 146h326.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-326.0z"/>
+<text class="t" x="570.0" y="160" font-size="13">13</text>
+<path class="new" d="M230 166h72.2a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-72.2z"/>
+<text class="t" x="316.2" y="180" font-size="13">3</text>
+<text class="t" x="24" y="232" font-size="14">Input tokens, not cached</text>
+<path class="old" d="M230 208h252.9a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-252.9z"/>
+<path class="r" fill="none" d="M486.5 217H560.0M486.5 213v8M560.0 213v8"/>
+<text class="t" x="570.0" y="222" font-size="13">21,675</text>
+<path class="new" d="M230 228h195.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-195.0z"/>
+<path class="r" fill="none" d="M429.0 237H443.4M429.0 233v8M443.4 233v8"/>
+<text class="t" x="453.4" y="242" font-size="13">16,787</text>
+<text class="t" x="24" y="294" font-size="14">Output tokens</text>
+<path class="old" d="M230 270h325.3a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-325.3z"/>
+<path class="r" fill="none" d="M537.5 279H560.0M537.5 275v8M560.0 275v8"/>
+<text class="t" x="570.0" y="284" font-size="13">3,506</text>
+<path class="new" d="M230 290h238.7a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-238.7z"/>
+<path class="r" fill="none" d="M472.2 299H508.6M472.2 295v8M508.6 295v8"/>
+<text class="t" x="518.6" y="304" font-size="13">2,584</text>
+<text class="t" x="24" y="356" font-size="14">API-equivalent cost (USD)</text>
+<path class="old" d="M230 332h271.3a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-271.3z"/>
+<path class="r" fill="none" d="M500.2 341H560.0M500.2 337v8M560.0 337v8"/>
+<text class="t" x="570.0" y="346" font-size="13">$0.130</text>
+<path class="new" d="M230 352h212.6a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-212.6z"/>
+<path class="r" fill="none" d="M438.6 361H448.5M438.6 357v8M448.5 357v8"/>
+<text class="t" x="458.5" y="366" font-size="13">$0.102</text>
+<text class="s" x="24" y="412" font-size="12">Bars: median of 3 runs. Thin lines: lowest to highest run. Shorter is better. Each row has its own scale.</text>
+</svg>

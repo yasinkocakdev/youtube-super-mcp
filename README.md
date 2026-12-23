@@ -54,6 +54,18 @@ Numbers come from [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-s
 > [!NOTE]
 > Sample sizes are small; treat them as orders of magnitude.
 
+**0.2.0 against 0.1.2:** one summary of a 19-minute video, median of 3 runs.
+
+| | 0.1.2 | 0.2.0 |
+|---|---|---|
+| Time | 23.0 s | 17.6 s |
+| Tool calls | 13 | 3 |
+| Input tokens, not cached | 21,675 | 16,787 |
+| Output tokens | 3,506 | 2,584 |
+| API-equivalent cost (not an extra bill on a Claude plan) | $0.130 | $0.102 |
+
+Ranges, accuracy, limits and raw data: [performance report](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
+
 ## Quick start (Claude Code plugin)
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it fetches Python for you) and `git`.
@@ -72,7 +84,7 @@ claude plugin marketplace add yasinkocakdev/youtube-super-mcp
 claude plugin install youtube-super-mcp@youtube-super-mcp
 ```
 
-The plugin is installed for your user (all projects) by default. It starts the server with `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp`.
+The plugin is installed for your user (all projects) by default. It starts the server with `uv run --no-dev --frozen --project ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp`.
 
 > [!NOTE]
 > The first start downloads dependencies and can take up to about 30 seconds. Type `/mcp` inside Claude Code to see the server status. If it shows as failed on the very first start, restart Claude Code.
@@ -440,6 +452,7 @@ Run live tests sparingly (see the rate limit notes above).
 - [CHANGELOG.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/CHANGELOG.md)
 - [docs/architecture.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/architecture.md)
 - [docs/benchmark.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/benchmark.md)
+- [docs/performance-report.md](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md)
 
 ## License
 

@@ -1,0 +1,1118 @@
+{
+  "video": {
+    "id": "59QDwgguggM",
+    "title": "Lesson 9 - Lecture 1 - Atomic Theory - OpenStax",
+    "channel": "Introduction to Physical Science",
+    "license": "Creative Commons Attribution (CC BY)",
+    "duration_s": 1156,
+    "captions": "en, manual"
+  },
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "old-summary-1",
+      "version": "old",
+      "prompt": "/yt-ozet https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:36:05+00:00",
+      "seconds": 24.1,
+      "success": true,
+      "tool_calls": 13,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_chunks": 1,
+        "search_transcript": 10
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 27834,
+        "input_cache_read": 92194,
+        "output": 3513
+      },
+      "cost_usd_api_equivalent": 0.1557014,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.1.2",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "youtube transcript get_video_info get_chunks search_transcript",
+            "max_results": 10
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_chunks",
+          "input": {
+            "video": "59QDwgguggM"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Dalton's atomic theory",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "created or destroyed",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "definite proportions",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Compound a has",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "cathode ray",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "oil drop experiment",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "plum pudding",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Rutherford",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "football field",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "isotopes",
+            "mode": "keyword"
+          }
+        }
+      ],
+      "answer": "**Lesson 9, Lecture 1: Atomic Theory** (channel: Introduction to Physical Science)\n\nIn this chemistry lecture, Robert Wagner explains how the understanding of atoms developed. It covers Dalton's atomic theory, how atoms combine in fixed ratios, the measurement of the electron, early atomic models, Rutherford's gold foil experiment and isotopes.\n\n## Key points\n\n- [0:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s) Dalton's atomic theory states that matter is made of atoms. An atom is the smallest unit of an element that keeps its properties.\n- [2:33](https://www.youtube.com/watch?v=59QDwgguggM&t=153s) Setting aside nuclear chemistry, atoms are neither created nor destroyed. Chemical changes only rearrange them, so the number of each type is conserved.\n- [5:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) The law of definite proportions says a given compound always has its elements in the same ratio. Matching carbon-to-hydrogen mass ratios (5.33) show that three isooctane samples are the same compound.\n- [8:20](https://www.youtube.com/watch?v=59QDwgguggM&t=500s) Two carbon-oxygen compounds have 1.33 and 2.67 g of oxygen per gram of carbon. These are in a simple 1:2 ratio, and the compounds are carbon monoxide and carbon dioxide.\n- [11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s) Thomson used a cathode ray tube to measure the electron's charge-to-mass ratio: 1.759 × 10¹¹ C/kg.\n- [11:49](https://www.youtube.com/watch?v=59QDwgguggM&t=709s) Millikan's oil drop experiment found the electron's charge, 1.6 × 10⁻¹⁹ C. Combined with Thomson's ratio, this gives a mass of 9.107 × 10⁻³¹ kg.\n- [13:32](https://www.youtube.com/watch?v=59QDwgguggM&t=812s) Early models included the \"plum pudding\" model (electrons embedded in a positive mass) and a Saturn-like model (electrons orbiting a positive nucleus).\n- [14:31](https://www.youtube.com/watch?v=59QDwgguggM&t=871s) In Rutherford's experiment, most alpha particles passed straight through gold foil, but a few bounced almost straight back. This showed that atoms are mostly empty space with a small, heavy, positive nucleus.\n- [16:36](https://www.youtube.com/watch?v=59QDwgguggM&t=996s) For scale, if the nucleus were a grape seed at the center of a football field, the electrons would orbit beyond the field's edge.\n- [17:06](https://www.youtube.com/watch?v=59QDwgguggM&t=1026s) Isotopes are forms of the same element with different masses. They have the same number of protons but different numbers of neutrons, as in carbon-12 and carbon-14.\n\n## Section summaries\n\nThe video's chapters couldn't be checked because no YouTube API key is set, so these two sections follow the transcript chunks. The titles are mine.\n\n### [Dalton's theory and combining ratios](https://www.youtube.com/watch?v=59QDwgguggM&t=5s) (0:05–10:40)\nWagner introduces atoms, elements and compounds, and shows that reactions rearrange atoms without creating, destroying or converting them. Worked mass-ratio examples then show how to tell whether samples are the same compound, and that different compounds of the same elements differ by simple whole-number ratios.\n\n### [Electrons, atomic structure and isotopes](https://www.youtube.com/watch?v=59QDwgguggM&t=640s) (10:40–19:15)\nThe lecture moves from measuring the electron to early atomic models and Rutherford's discovery of the nucleus. It closes with isotopes, explained by the neutron (discovered in 1932), and a short recap.",
+      "model_requests": 4
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-summary-1",
+      "version": "new",
+      "prompt": "/yt-summary https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:36:29+00:00",
+      "seconds": 17.6,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 17997,
+        "input_cache_read": 52969,
+        "output": 2578
+      },
+      "cost_usd_api_equivalent": 0.10308089999999999,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "**Lesson 9, Lecture 1: Atomic Theory** (channel: Introduction to Physical Science) is an introductory chemistry lecture by Robert Wagner. It covers Dalton's atomic theory, the laws of definite and multiple proportions, the measurement of the electron's charge and mass, early atomic models, Rutherford's gold foil experiment and isotopes.\n\n## Key points\n\n- [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s) Dalton's theory says matter is made of atoms, the smallest units that keep an element's properties and take part in chemical changes.\n- [02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s) Compounds contain two or more elements combined in small whole-number ratios.\n- [02:30](https://www.youtube.com/watch?v=59QDwgguggM&t=150s) Chemical reactions rearrange atoms without creating or destroying them. Nuclear chemistry is treated separately.\n- [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) Law of definite proportions: a given compound always has its elements in the same ratio.\n- [08:17](https://www.youtube.com/watch?v=59QDwgguggM&t=497s) Carbon monoxide and carbon dioxide have 1.33 and 2.67 g of oxygen per gram of carbon, a simple 1:2 relationship.\n- [11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s) Thomson's cathode ray tube gave the electron's charge-to-mass ratio, and Millikan's oil drop experiment gave its charge.\n- [12:26](https://www.youtube.com/watch?v=59QDwgguggM&t=746s) Combining the two results gives an electron mass of 9.107 × 10⁻³¹ kg.\n- [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s) Rutherford's experiment showed that atoms are mostly empty space, with a tiny, heavy, positive nucleus.\n- [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s) Isotopes of an element have the same number of protons but different numbers of neutrons.\n\n## Section summaries\n\nThe video's chapter list wasn't available, so these sections follow the topics in the transcript.\n\n### Dalton's atomic theory ([00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s))\nAn element consists of one type of atom. The lecturer uses a copper coin as an illustration, noting that coins are not pure copper and that those made after 1982 contain far more zinc.\n\n### Compounds and conservation of atoms ([02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s))\nCopper and oxygen combine to form copper oxide. Colored-atom diagrams show that each side of a reaction must have the same number of each type of atom.\n\n### Law of definite proportions ([05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s))\nThree isooctane samples with different masses all have 5.33 g of carbon per gram of hydrogen. This shows they are consistent with being the same compound.\n\n### Multiple proportions ([07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s))\nThe same two elements can form different compounds, such as green and brown copper chlorides. Their mass ratios relate to each other by small whole numbers, as the carbon oxide example also shows.\n\n### Measuring the electron ([11:02](https://www.youtube.com/watch?v=59QDwgguggM&t=662s))\nThe charge-to-mass ratio was 1.759 × 10¹¹ C/kg and the charge 1.6 × 10⁻¹⁹ C. Together they give the electron's very small mass.\n\n### Early atomic models ([13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s))\nThe plum pudding model put electrons inside a positively charged mass. The Saturn-like model had electrons orbiting a positive nucleus.\n\n### Rutherford's gold foil experiment ([14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s))\nMost alpha particles passed straight through the foil, some were deflected and a few bounced almost straight back. To give a sense of scale, the lecturer compares the nucleus to a grape seed at the center of a football field.\n\n### Isotopes ([17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s))\nCarbon-12 and carbon-14 both have six protons, but six and eight neutrons respectively. They behave essentially the same chemically, and carbon-14 is radioactive and used for dating once-living material.\n\n### Recap ([18:30](https://www.youtube.com/watch?v=59QDwgguggM&t=1110s))\nThe lecture closes by reviewing Dalton's theory, the proportion laws and Rutherford's finding.",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-notes-1",
+      "version": "new",
+      "prompt": "/yt-notes https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:36:47+00:00",
+      "seconds": 30.9,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 17992,
+        "input_cache_read": 52959,
+        "output": 5164
+      },
+      "cost_usd_api_equivalent": 0.1289199,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "# Lesson 9, Lecture 1: Atomic Theory (OpenStax)\n\n**Channel:** Introduction to Physical Science · **Speaker:** Robert Wagner\n\n**Overview:** The lecture covers Dalton's atomic theory, the laws of definite and multiple proportions, the experiments that revealed the electron and nucleus, and isotopes.\n\nThe video's chapter list wasn't available (no YouTube API key is configured), so the sections below follow the topics in the transcript.\n\n## 1. Dalton's atomic theory · [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s)\n\n**Concepts**\n- Matter is made of atoms.\n- An element consists of exactly one type of atom, and atoms of different elements have different properties.\n- A compound combines two or more elements in small whole-number ratios.\n\n**Definitions**\n- **Atom:** the smallest individual piece that retains the element's property, and the smallest unit that participates in a chemical change.\n- **Compound:** \"two or more elements, combined in a small whole number ratio\" ([02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s)).\n\n**Examples**\n- Dividing a copper coin down to single atoms ([00:43](https://www.youtube.com/watch?v=59QDwgguggM&t=43s)).\n- A copper cent isn't pure copper. Coins were mainly copper before 1982, and newer ones contain far more zinc, which is cheaper ([01:21](https://www.youtube.com/watch?v=59QDwgguggM&t=81s)).\n\n## 2. Atoms are conserved in chemical changes · [02:23](https://www.youtube.com/watch?v=59QDwgguggM&t=143s)\n\n**Concepts**\n- Chemical changes don't create or destroy atoms; they rearrange them into new substances. Nuclear chemistry, in the last unit, is set apart from this rule.\n- The number of atoms of *each type* stays the same, not just the total.\n- One type of atom can't turn into another in a reaction.\n\n**Examples**\n- Metallic copper plus oxygen from the air gives copper oxide ([03:11](https://www.youtube.com/watch?v=59QDwgguggM&t=191s)).\n- Two green plus two blue atoms can't become just one green and one blue, because atoms would vanish ([03:48](https://www.youtube.com/watch?v=59QDwgguggM&t=228s)).\n- Four green plus two blue atoms can form two compounds, each with two green and one blue ([04:22](https://www.youtube.com/watch?v=59QDwgguggM&t=262s)).\n- Water (H₂O) has two hydrogens and one oxygen ([05:11](https://www.youtube.com/watch?v=59QDwgguggM&t=311s)).\n\n## 3. Law of definite proportions · [05:34](https://www.youtube.com/watch?v=59QDwgguggM&t=334s)\n\n**Definition**\n- **Law of definite proportions:** the atoms of the elements in a given compound always exist in the same ratio.\n\n**Concepts**\n- To test whether samples are the same compound, divide the mass of one element by the mass of the other and compare.\n- Different ratios mean you may have different compounds, even with the same elements.\n\n**Example: isooctane** (carbon and hydrogen, [05:56](https://www.youtube.com/watch?v=59QDwgguggM&t=356s))\n- 14.82 g C ÷ 2.78 g H = 5.33\n- 22.33 g C ÷ 4.19 g H = 5.33\n- The third sample gives the same ratio, so all three are the same compound ([06:30](https://www.youtube.com/watch?v=59QDwgguggM&t=390s)).\n\n## 4. Multiple proportions · [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s)\n\n**Concept**\n- When two elements form more than one compound, the masses of one that combine with a fixed mass of the other are in small whole-number ratios.\n\n**Examples**\n- **Copper and chlorine** form a green solid and a brown solid ([07:21](https://www.youtube.com/watch?v=59QDwgguggM&t=441s)). Per gram of copper, they contain 1.116 g and 0.58 g of chlorine, described as a factor of two ([07:48](https://www.youtube.com/watch?v=59QDwgguggM&t=468s)).\n- **Carbon and oxygen** ([08:17](https://www.youtube.com/watch?v=59QDwgguggM&t=497s)):\n\n| Compound | Carbon | Oxygen | g O per g C | Identified as |\n|---|---|---|---|---|\n| A | 4.27 g | 5.69 g | 1.33 | Carbon monoxide |\n| B | 5.19 g | 13.84 g | 2.67 | Carbon dioxide |\n\n- 1.33 ÷ 2.67 = ½, so B has twice as much oxygen per gram of carbon ([09:53](https://www.youtube.com/watch?v=59QDwgguggM&t=593s)).\n\n## 5. Measuring the electron · [11:00](https://www.youtube.com/watch?v=59QDwgguggM&t=660s)\n\n**Concepts**\n- **Thomson:** used cathode ray tubes to measure the charge-to-mass ratio. He couldn't measure either quantity alone ([11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s)).\n- **Millikan:** sprayed oil droplets, charged them with X-rays and adjusted charged plates to keep them suspended. This gave the electron's charge ([11:49](https://www.youtube.com/watch?v=59QDwgguggM&t=709s)).\n- Mass = charge ÷ (charge-to-mass ratio).\n\n**Numbers**\n- Charge/mass = 1.759 × 10¹¹ C/kg ([11:36](https://www.youtube.com/watch?v=59QDwgguggM&t=696s))\n- Charge = 1.6 × 10⁻¹⁹ C ([12:15](https://www.youtube.com/watch?v=59QDwgguggM&t=735s))\n- Mass = 9.107 × 10⁻³¹ kg ([12:48](https://www.youtube.com/watch?v=59QDwgguggM&t=768s))\n\n## 6. Early atomic models · [13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)\n\n**Definitions**\n- **Plum pudding model:** negative electrons scattered through a solid, positively charged mass ([13:32](https://www.youtube.com/watch?v=59QDwgguggM&t=812s)).\n- **Saturn-like model:** electrons orbiting a positive nucleus, like a ringed planet. Traces of it remain in today's models ([14:04](https://www.youtube.com/watch?v=59QDwgguggM&t=844s)).\n\n## 7. Rutherford's gold foil experiment · [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s)\n\n**Concepts**\n- Alpha particles (helium nuclei) were beamed at thin gold foil.\n- Most passed straight through, some deflected slightly, and occasionally one bounced almost straight back ([14:57](https://www.youtube.com/watch?v=59QDwgguggM&t=897s)).\n- A nearly head-on approach to a positive nucleus repels the positive alpha particle at a high angle ([15:42](https://www.youtube.com/watch?v=59QDwgguggM&t=942s)).\n- Atoms are mostly empty space, with a tiny, heavy, positive nucleus at the center.\n\n**Example**\n- If the nucleus were a grape seed at the center of a football field, the electrons would orbit outside the field's edge ([16:31](https://www.youtube.com/watch?v=59QDwgguggM&t=991s)).\n\n## 8. Isotopes and the neutron · [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s)\n\n**Definition**\n- **Isotopes:** the same material with different mass. They have identical numbers of protons but different numbers of neutrons.\n\n**Concepts**\n- Isotopes were first found in the early 1900s and were thought to be possible new elements.\n- The neutron, discovered in 1932, explains them ([17:51](https://www.youtube.com/watch?v=59QDwgguggM&t=1071s)).\n- Isotopes behave essentially the same chemically.\n\n**Example** ([18:01](https://www.youtube.com/watch?v=59QDwgguggM&t=1081s))\n\n| Isotope | Protons | Neutrons | Note |\n|---|---|---|---|\n| Carbon-12 | 6 | 6 | Standard carbon in our bodies |\n| Carbon-14 | 6 | 8 | Radioactive, used to date once-living things |\n\n## Key takeaways\n- Matter is made of atoms, and each element has its own type.\n- Chemical reactions rearrange atoms, keeping the count of each type the same.\n- A given compound always has the same ratio of its elements.\n- Two elements can form different compounds, related by small whole-number ratios.\n- Thomson's ratio and Millikan's charge together give the electron's mass.\n- Rutherford showed that atoms are mostly empty space around a compact, positive nucleus.\n- Isotopes differ in neutron number, and therefore mass.\n\n## Things worth checking\n- **Copper vs. carbon:** the captions say \"carbon\" in places where the context is copper, around [00:54](https://www.youtube.com/watch?v=59QDwgguggM&t=54s) and [03:36](https://www.youtube.com/watch?v=59QDwgguggM&t=216s). Read those as copper.\n- **Chlorine figures:** 1.116 ÷ 0.58 is about 1.92, not exactly 2. One of the numbers may be misstated or mis-captioned, so check the slide ([07:48](https://www.youtube.com/watch?v=59QDwgguggM&t=468s)).\n- **Electron mass:** the rounded charge of 1.6 × 10⁻¹⁹ gives about 9.096 × 10⁻³¹ kg. The quoted 9.107 presumably used a more precise charge.\n- **Coming later:** the speaker says nuclear chemistry is covered in the last unit ([02:27](https://www.youtube.com/watch?v=59QDwgguggM&t=147s)) and that atomic models will be discussed further ([13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)).",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-ask-1",
+      "version": "new",
+      "prompt": "/yt-ask https://www.youtube.com/watch?v=59QDwgguggM What charge-to-mass ratio does the lecture give for the electron, and what equipment did Thomson use to measure it?",
+      "started_utc": "2026-12-23T19:37:18+00:00",
+      "seconds": 10.1,
+      "success": true,
+      "tool_calls": 4,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "search_transcript": 2,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 10,
+        "input_cache_write": 14180,
+        "input_cache_read": 77738,
+        "output": 1125
+      },
+      "cost_usd_api_equivalent": 0.07576379999999999,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_chunks,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "charge to mass ratio"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Thomson"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "start_s": 630,
+            "end_s": 790
+          }
+        }
+      ],
+      "answer": "The lecture gives the electron's charge-to-mass ratio as **1.759 × 10¹¹ coulombs per kilogram**, and says Thomson measured it using a **cathode ray tube** ([11:11](https://www.youtube.com/watch?v=59QDwgguggM&t=671s)).\n\n- **Equipment:** the lecturer says Thomson used \"cathode ray tubes, such as the one shown here\" ([11:11](https://www.youtube.com/watch?v=59QDwgguggM&t=671s)). He couldn't measure charge or mass on its own, but could measure their ratio by sending them \"through these plates\" ([11:25](https://www.youtube.com/watch?v=59QDwgguggM&t=680s)). The transcript describes no other parts of the apparatus. The tube is shown on screen, and I only read the captions.\n- **Value:** \"1.759, times 10 to the 11th Coulombs per kilogram\" ([11:36](https://www.youtube.com/watch?v=59QDwgguggM&t=696s)).\n\nThe lecture then uses this to find the electron's mass. Millikan's oil drop experiment gave the charge, 1.6 × 10⁻¹⁹ C ([11:43](https://www.youtube.com/watch?v=59QDwgguggM&t=703s)). Combining the two gives a mass of 9.107 × 10⁻³¹ kg ([12:30](https://www.youtube.com/watch?v=59QDwgguggM&t=750s)).",
+      "model_requests": 4
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "old-summary-2",
+      "version": "old",
+      "prompt": "/yt-ozet https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:37:28+00:00",
+      "seconds": 21.6,
+      "success": true,
+      "tool_calls": 13,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_chunks": 1,
+        "search_transcript": 10
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 10,
+        "input_cache_write": 21633,
+        "input_cache_read": 81806,
+        "output": 3274
+      },
+      "cost_usd_api_equivalent": 0.1274726,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.1.2",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_chunks,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_chunks",
+          "input": {
+            "video": "59QDwgguggM"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Dalton's atomic theory",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "created or destroyed",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "definite proportions",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "green",
+            "mode": "keyword",
+            "limit": 40
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "carbon monoxide",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "cathode ray",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "oil drop",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "plum pudding",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Rutherford",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "isotopes",
+            "mode": "keyword"
+          }
+        }
+      ],
+      "answer": "**Summary: Lesson 9, Lecture 1, Atomic Theory (OpenStax), from Introduction to Physical Science**\n\nIn this lecture, Robert Wagner begins the course's study of chemistry by introducing atomic theory. It covers Dalton's postulates, the laws of definite and multiple proportions, the measurement of the electron's charge and mass, early atomic models, Rutherford's gold foil experiment and isotopes.\n\n## Key points\n\n- [0:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s) Dalton's atomic theory says matter is made of atoms. An atom is the smallest unit of an element that can take part in a chemical change.\n- [2:33](https://www.youtube.com/watch?v=59QDwgguggM&t=153s) In chemical reactions, atoms are neither created nor destroyed, only rearranged. The lecturer sets nuclear chemistry aside for a later unit.\n- [5:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) The law of definite proportions says a given compound always has its elements in the same ratio. Three isooctane samples each give 5.33 g of carbon per gram of hydrogen.\n- [7:21](https://www.youtube.com/watch?v=59QDwgguggM&t=441s) Two elements can form more than one compound, such as the green and brown copper chlorides. Their mass ratios differ by small whole numbers.\n- [10:19](https://www.youtube.com/watch?v=59QDwgguggM&t=619s) Carbon monoxide and carbon dioxide have 1.33 and 2.67 g of oxygen per gram of carbon, a 1:2 relationship.\n- [11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s) Thomson used a cathode ray tube to measure the electron's charge-to-mass ratio: 1.759 × 10¹¹ C/kg.\n- [11:49](https://www.youtube.com/watch?v=59QDwgguggM&t=709s) Millikan's oil drop experiment found the electron's charge (1.6 × 10⁻¹⁹ C). Combined with Thomson's ratio, this gives a mass of 9.107 × 10⁻³¹ kg.\n- [13:32](https://www.youtube.com/watch?v=59QDwgguggM&t=812s) Early models included the \"plum pudding\" atom, with electrons embedded in positive material, and a Saturn-like atom with electrons orbiting a positive nucleus.\n- [14:31](https://www.youtube.com/watch?v=59QDwgguggM&t=871s) Rutherford's experiment showed that atoms are mostly empty space, with a tiny, heavy, positive nucleus.\n- [17:06](https://www.youtube.com/watch?v=59QDwgguggM&t=1026s) Isotopes are forms of the same element with different masses because they have different numbers of neutrons. Carbon-12 has 6 and carbon-14 has 8.\n\n## Section by section\n\nThe video's chapters couldn't be checked, so these two sections follow the transcript chunks.\n\n### [Dalton's theory and the laws of proportions](https://www.youtube.com/watch?v=59QDwgguggM&t=5s) (0:05–10:40)\nThe lecture defines atoms, elements and compounds, and shows that the number of each type of atom is conserved in a reaction. It then works through mass-ratio examples to tell whether samples are the same compound or different ones.\n\n### [The electron, atomic models, the nucleus and isotopes](https://www.youtube.com/watch?v=59QDwgguggM&t=640s) (10:40–19:15)\nIt explains how the electron's charge and mass were determined and compares early models with Rutherford's results. The nucleus is likened to a grape seed at the centre of a football field, and the lecture ends with isotopes, the neutron (discovered in 1932) and a recap.",
+      "model_requests": 4
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-summary-2",
+      "version": "new",
+      "prompt": "/yt-summary https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:37:50+00:00",
+      "seconds": 17.3,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 16779,
+        "input_cache_read": 54184,
+        "output": 2584
+      },
+      "cost_usd_api_equivalent": 0.0983904,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "**Summary of \"Lesson 9 - Lecture 1 - Atomic Theory - OpenStax\"** (Introduction to Physical Science)\n\nIn this lecture, Robert Wagner introduces atomic theory and how our understanding of atoms has developed. It covers Dalton's theory, the laws of definite and multiple proportions, the measurement of the electron, early atomic models, Rutherford's gold foil experiment and isotopes.\n\n## Key points\n\n- [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s) Dalton's atomic theory states that matter is made of atoms, and an element consists of one type of atom.\n- [02:23](https://www.youtube.com/watch?v=59QDwgguggM&t=143s) Chemical changes rearrange atoms without creating or destroying them (nuclear chemistry is set aside for a later unit).\n- [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) Law of definite proportions: a given compound always has its elements in the same ratio.\n- [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s) When two elements form more than one compound, the masses combining with a fixed mass of one element are in small whole-number ratios.\n- [11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s) Thomson's cathode ray tube measured the electron's charge-to-mass ratio, 1.759 × 10¹¹ C/kg.\n- [11:43](https://www.youtube.com/watch?v=59QDwgguggM&t=703s) Millikan's oil drop experiment found the electron's charge, 1.6 × 10⁻¹⁹ C. Combining the two results gives a mass of 9.107 × 10⁻³¹ kg.\n- [14:52](https://www.youtube.com/watch?v=59QDwgguggM&t=892s) In Rutherford's experiment, most alpha particles passed straight through gold foil, but a few bounced almost straight back.\n- [16:17](https://www.youtube.com/watch?v=59QDwgguggM&t=977s) Atoms are mostly empty space, with a tiny, heavy, positively charged nucleus.\n- [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s) Isotopes have the same number of protons but different masses, which the neutron explains.\n\n## Section by section\n\nThe video has no chapter list available, so these sections follow the topics in the transcript.\n\n### Dalton's atomic theory ([00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s))\nThe atom is the smallest piece that keeps an element's properties. A copper coin illustrates the idea, though the lecturer notes that pennies contain other metals too, much more zinc in recent ones.\n\n### Compounds and conservation of atoms ([02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s))\nCompounds combine two or more elements in small whole-number ratios, as when copper and oxygen form copper oxide. In a reaction, the number of atoms of each type is the same on both sides.\n\n### Law of definite proportions ([05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s))\nThree samples of isooctane (carbon and hydrogen) all give a carbon-to-hydrogen mass ratio of 5.33. This shows they are the same compound.\n\n### Multiple proportions ([07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s))\nCopper and chlorine form a green and a brown compound whose chlorine masses differ by about a factor of two. Carbon monoxide and carbon dioxide have 1.33 and 2.67 g of oxygen per gram of carbon, a 1:2 ratio.\n\n### Measuring the electron ([11:00](https://www.youtube.com/watch?v=59QDwgguggM&t=660s))\nThomson's charge-to-mass ratio and Millikan's charge measurement together give the electron's mass, which is extremely small.\n\n### Early atomic models ([13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s))\nThe plum pudding model placed electrons inside a solid positive mass. The Saturn-like model had electrons orbiting a positive nucleus.\n\n### Rutherford's experiment ([14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s))\nThe deflected alpha particles showed that positive charge and mass are concentrated in a tiny nucleus. To scale, it is like a grape seed at the center of a football field, with the electrons outside the field's edge.\n\n### Isotopes and the neutron ([17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s))\nCarbon-12 has six protons and six neutrons, while radioactive carbon-14 has six protons and eight neutrons. They behave essentially the same chemically, and the neutron, discovered in 1932, explains the difference.\n\n### Wrap-up ([18:30](https://www.youtube.com/watch?v=59QDwgguggM&t=1110s))\nThe lecturer recaps Dalton's theory, the proportion laws and Rutherford's picture of the atom.",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-notes-2",
+      "version": "new",
+      "prompt": "/yt-notes https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:38:07+00:00",
+      "seconds": 31.7,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 16780,
+        "input_cache_read": 54174,
+        "output": 5242
+      },
+      "cost_usd_api_equivalent": 0.1249734,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "# Study notes: Lesson 9, Lecture 1, Atomic Theory (OpenStax)\n\n**Channel:** Introduction to Physical Science · **Speaker:** Robert Wagner\n\n**Overview:** The lecture covers Dalton's atomic theory, the laws of how elements combine, the measurement of the electron, early atomic models, Rutherford's experiment and isotopes.\n\n*The video details returned no chapters, so I divided the sections by topic.*\n\n---\n\n## 1. Dalton's atomic theory and the atom · [00:19](https://www.youtube.com/watch?v=59QDwgguggM&t=19s)\n\n**Concepts**\n- Matter is made of atoms.\n- Dividing an atom means losing the element's properties.\n- Atoms of one element have different properties from atoms of other elements.\n\n**Definitions**\n- **Atom:** the smallest individual piece that retains the element's property, and the smallest unit that participates in a chemical change.\n- **Element:** consists of exactly one type of atom.\n\n**Examples**\n- Dividing a copper coin down to single atoms ([00:43](https://www.youtube.com/watch?v=59QDwgguggM&t=43s)).\n- A copper cent isn't pure copper. It was mainly copper until before 1982, and newer ones contain far more zinc, which is cheaper ([01:25](https://www.youtube.com/watch?v=59QDwgguggM&t=85s)).\n\n## 2. Compounds and conservation of atoms · [02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s)\n\n**Concepts**\n- Elements combine in whole-number ratios, such as 1:2, 1:3 or 2:3.\n- In chemical changes, atoms are not created or destroyed, only rearranged into new substances. The speaker saves nuclear chemistry for the last unit ([02:27](https://www.youtube.com/watch?v=59QDwgguggM&t=147s)).\n- The number of atoms **of each type** is the same before and after a reaction. One type can't turn into another.\n\n**Definitions**\n- **Compound:** two or more elements combined in a small whole-number ratio.\n\n**Examples**\n- Copper metal plus oxygen from the air makes copper oxide ([03:17](https://www.youtube.com/watch?v=59QDwgguggM&t=197s)).\n- Two green and two blue atoms becoming just one green and one blue would break Dalton's rules, because atoms vanish ([03:48](https://www.youtube.com/watch?v=59QDwgguggM&t=228s)).\n- Valid version: 4 green + 2 blue atoms make two units, each with 2 green and 1 blue ([04:28](https://www.youtube.com/watch?v=59QDwgguggM&t=268s)).\n- If green is hydrogen and blue is oxygen, the product is water, H₂O ([05:17](https://www.youtube.com/watch?v=59QDwgguggM&t=317s)).\n\n## 3. Law of definite proportions · [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s)\n\n**Concepts**\n- A given compound always has its elements in the same ratio.\n- To compare samples, divide the mass of one element by the mass of the other.\n- Different ratios suggest different compounds, even if the elements are the same.\n\n**Definitions**\n- **Law of definite proportions:** the atoms of the elements in a given compound always exist in the same ratio.\n\n**Examples**\n- Isooctane (carbon and hydrogen): 14.82 g C / 2.78 g H = 5.33, and 22.33 / 4.19 = 5.33. A third sample gives the same ratio ([05:56](https://www.youtube.com/watch?v=59QDwgguggM&t=356s)).\n\n## 4. Elements that form more than one compound · [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s)\n\n**Concepts**\n- Two elements can form more than one compound.\n- For a fixed mass of one element, the masses of the other in the different compounds are in small whole-number ratios.\n- The summary calls this **multiple proportions**.\n\n**Examples**\n- Copper and chlorine form a green solid and a brown solid. Per 1 g of copper, they contain 1.116 g and 0.58 g of chlorine, about a factor of two ([07:48](https://www.youtube.com/watch?v=59QDwgguggM&t=468s)).\n- Carbon and oxygen ([08:20](https://www.youtube.com/watch?v=59QDwgguggM&t=500s)):\n\n| Compound | Carbon | Oxygen | g O per g C | Identified as |\n|---|---|---|---|---|\n| A | 4.27 g | 5.69 g | 1.33 | carbon monoxide |\n| B | 5.19 g | 13.84 g | 2.67 | carbon dioxide |\n\n- 1.33 / 2.67 = ½, so B has twice as much oxygen per gram of carbon as A ([09:59](https://www.youtube.com/watch?v=59QDwgguggM&t=599s)).\n\n## 5. Measuring the electron · [11:00](https://www.youtube.com/watch?v=59QDwgguggM&t=660s)\n\n**Concepts**\n- Thomson could not measure the electron's charge or mass separately, only their ratio.\n- Millikan measured the charge.\n- Combining the two results gives the mass: charge ÷ (charge-to-mass ratio).\n\n**Examples**\n- **Cathode ray tube (Thomson):** charge-to-mass ratio = 1.759 × 10¹¹ C/kg ([11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s)).\n- **Oil drop experiment (Millikan):** X-rays charged the droplets, and charged plates were adjusted to suspend them. Electron charge = 1.6 × 10⁻¹⁹ C ([11:49](https://www.youtube.com/watch?v=59QDwgguggM&t=709s)).\n- **Electron mass:** 9.107 × 10⁻³¹ kg ([12:26](https://www.youtube.com/watch?v=59QDwgguggM&t=746s)).\n\n## 6. Early atomic models · [13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)\n\n**Definitions**\n- **Plum pudding model:** small negative electrons scattered through a solid, positively charged mass ([13:32](https://www.youtube.com/watch?v=59QDwgguggM&t=812s)).\n- **Saturn-like model:** a positive nucleus with electrons orbiting it. Traces of it remain in today's models ([14:04](https://www.youtube.com/watch?v=59QDwgguggM&t=844s)).\n\n## 7. Rutherford's gold foil experiment · [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s)\n\n**Concepts**\n- Atoms are mostly empty space.\n- The nucleus is tiny, heavy and positively charged.\n- Electrons take up the space around it but have almost no mass.\n\n**Definitions**\n- **Alpha particle:** a helium nucleus.\n\n**Examples**\n- Alpha particles fired at thin gold foil mostly went straight through, some were deflected slightly, and a few bounced almost straight back ([14:57](https://www.youtube.com/watch?v=59QDwgguggM&t=897s)).\n- The bounce happens when a positive alpha particle approaches a positive nucleus nearly head-on and is repelled ([15:46](https://www.youtube.com/watch?v=59QDwgguggM&t=946s)).\n- Scale: if the nucleus were a grape seed at the center of a football field, the electrons would orbit outside the field's edge ([16:31](https://www.youtube.com/watch?v=59QDwgguggM&t=991s)).\n\n## 8. Isotopes and the neutron · [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s)\n\n**Concepts**\n- Isotopes have the same number of protons but different numbers of neutrons.\n- They behave essentially the same chemically but differ in mass.\n- They were first thought to perhaps be new elements. The neutron, discovered in 1932, explained them ([17:51](https://www.youtube.com/watch?v=59QDwgguggM&t=1071s)).\n\n**Examples** ([17:23](https://www.youtube.com/watch?v=59QDwgguggM&t=1043s))\n\n| Isotope | Protons | Neutrons | Note |\n|---|---|---|---|\n| Carbon-12 | 6 | 6 | the standard carbon in our bodies |\n| Carbon-14 | 6 | 8 | radioactive, used to date once-living things such as paper |\n\n---\n\n## Key takeaways\n- Matter is made of atoms, and an element contains only one type.\n- Compounds combine elements in small whole-number ratios.\n- Chemical reactions rearrange atoms and conserve the number of each type.\n- A given compound always has the same proportions. Different compounds of the same elements have simple ratios between them.\n- The electron's mass came from combining its charge-to-mass ratio with its charge.\n- Gold foil scattering showed a tiny, massive, positive nucleus in mostly empty space.\n- Isotopes differ in neutron number, not proton number.\n\n## Things worth checking\n- **Copper vs. carbon:** the speaker says \"carbon\" when the example is copper, around [00:54](https://www.youtube.com/watch?v=59QDwgguggM&t=54s) and [03:42](https://www.youtube.com/watch?v=59QDwgguggM&t=222s). These look like slips.\n- **Chlorine figures:** 1.116 / 0.58 is about 1.92, not exactly 2. A value of 0.558 g would give exactly 2, so check the slide ([07:55](https://www.youtube.com/watch?v=59QDwgguggM&t=475s)).\n- **Atoms in CO and CO₂:** the remark that \"the number of atoms will be the same, but the masses are different\" is unclear, since the point of the example is that B has twice the oxygen ([10:19](https://www.youtube.com/watch?v=59QDwgguggM&t=619s)).\n- **Left for later:** more on atomic models ([13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)) and isotopes ([17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s)).",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-ask-2",
+      "version": "new",
+      "prompt": "/yt-ask https://www.youtube.com/watch?v=59QDwgguggM In what year was the neutron discovered according to the lecture, and what did that discovery explain?",
+      "started_utc": "2026-12-23T19:38:39+00:00",
+      "seconds": 8.5,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "search_transcript": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 10,
+        "input_cache_write": 13149,
+        "input_cache_read": 76989,
+        "output": 832
+      },
+      "cost_usd_api_equivalent": 0.0686349,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_chunks,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "query": "neutron",
+            "context": 3
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "start_s": 1020,
+            "end_s": 1120
+          }
+        }
+      ],
+      "answer": "According to the lecture, **the neutron was discovered in 1932**, and the discovery **explained the existence of isotopes** ([17:51](https://www.youtube.com/watch?v=59QDwgguggM&t=1071s)).\n\n- **The puzzle:** isotopes started turning up in the early 1900s and were thought to perhaps be new elements. They turned out to be \"the same material with just different mass\" ([17:06](https://www.youtube.com/watch?v=59QDwgguggM&t=1026s)).\n- **The explanation:** isotopes of an element have the same number of protons but different numbers of neutrons. Carbon-12 has six protons and six neutrons, while carbon-14 has six protons and eight neutrons ([18:01](https://www.youtube.com/watch?v=59QDwgguggM&t=1081s)).\n- **The effect:** carbon-14 has a higher mass but behaves essentially the same chemically ([18:17](https://www.youtube.com/watch?v=59QDwgguggM&t=1097s)).",
+      "model_requests": 4
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "old-summary-3",
+      "version": "old",
+      "prompt": "/yt-ozet https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:38:47+00:00",
+      "seconds": 23.0,
+      "success": true,
+      "tool_calls": 13,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_chunks": 1,
+        "search_transcript": 10
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 10,
+        "input_cache_write": 21665,
+        "input_cache_read": 81839,
+        "output": 3506
+      },
+      "cost_usd_api_equivalent": 0.1299239,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.1.2",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_chunks,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_chunks",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "matter is made up of atoms",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "created or destroyed",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "definite proportions",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "green",
+            "mode": "keyword",
+            "limit": 40
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "carbon monoxide",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "cathode ray",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "oil drop",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "plum pudding",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "Rutherford",
+            "mode": "keyword"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "query": "isotopes",
+            "mode": "keyword"
+          }
+        }
+      ],
+      "answer": "This lecture from Introduction to Physical Science (presented by Robert Wagner) introduces atomic theory. It covers Dalton's theory and the laws governing how atoms combine, then the experiments and models that revealed the electron, the nucleus and isotopes.\n\n## Key points\n\n- [0:27](https://www.youtube.com/watch?v=59QDwgguggM&t=27s): Dalton's theory says matter is made of atoms. An atom is the smallest unit of an element that takes part in a chemical change.\n- [2:33](https://www.youtube.com/watch?v=59QDwgguggM&t=153s): Chemical reactions don't create or destroy atoms, only rearrange them. Nuclear chemistry is set aside for the final unit.\n- [3:57](https://www.youtube.com/watch?v=59QDwgguggM&t=237s): A green-and-blue atom diagram shows that the number of atoms of each type must match before and after a reaction.\n- [5:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s): The law of definite proportions says a given compound always has the same element ratio. Three isooctane samples each give 5.33 g of carbon per gram of hydrogen.\n- [10:19](https://www.youtube.com/watch?v=59QDwgguggM&t=619s): Carbon monoxide and carbon dioxide hold 1.33 and 2.67 g of oxygen per gram of carbon, a simple 1:2 relationship.\n- [11:16](https://www.youtube.com/watch?v=59QDwgguggM&t=676s): Thomson used a cathode ray tube to measure the electron's charge-to-mass ratio, 1.759 × 10¹¹ C/kg.\n- [11:49](https://www.youtube.com/watch?v=59QDwgguggM&t=709s): Millikan's oil drop experiment found the electron's charge (1.6 × 10⁻¹⁹ C). Combined with Thomson's ratio, this gives a mass of 9.107 × 10⁻³¹ kg.\n- [13:32](https://www.youtube.com/watch?v=59QDwgguggM&t=812s): Early models included the plum pudding atom (electrons embedded in positive material) and a Saturn-like atom with orbiting electrons.\n- [14:31](https://www.youtube.com/watch?v=59QDwgguggM&t=871s): Rutherford's gold foil experiment showed that atoms are mostly empty space, with a tiny, heavy, positive nucleus.\n- [17:06](https://www.youtube.com/watch?v=59QDwgguggM&t=1026s): Isotopes have the same number of protons but different numbers of neutrons, as in carbon-12 and carbon-14.\n\n## Section summaries\n\nThe sections below are two transcript chunks, not the video's own chapters. Chapters couldn't be checked because no YouTube API key is set.\n\n### [Dalton's theory and the laws of combination (0:05)](https://www.youtube.com/watch?v=59QDwgguggM&t=5s)\nThe lecture defines atoms and compounds and explains that atoms are conserved in reactions. It then works through mass ratios to show how to tell whether samples are the same compound, using isooctane, copper chlorides and the two carbon oxides.\n\n### [Electrons, atomic models and isotopes (10:40)](https://www.youtube.com/watch?v=59QDwgguggM&t=640s)\nThe lecture traces how the electron's mass was determined and how Rutherford's experiment changed the picture of the atom. It likens the nucleus to a grape seed at the center of a football field, then introduces neutrons and isotopes and recaps the main ideas.",
+      "model_requests": 4
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-summary-3",
+      "version": "new",
+      "prompt": "/yt-summary https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:39:10+00:00",
+      "seconds": 20.4,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 16779,
+        "input_cache_read": 54184,
+        "output": 2966
+      },
+      "cost_usd_api_equivalent": 0.1022104,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "This lecture from an Introduction to Physical Science course, presented by Robert Wagner, introduces atomic theory and how our model of the atom developed. It covers Dalton's theory, the laws of definite and multiple proportions, the measurement of the electron's mass, early atomic models, Rutherford's gold foil experiment and isotopes.\n\n## Key points\n\n- [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s) Dalton's atomic theory says matter is made of atoms, the smallest units that keep an element's properties and take part in chemical change.\n- [02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s) Compounds combine two or more elements in small whole-number ratios.\n- [02:27](https://www.youtube.com/watch?v=59QDwgguggM&t=147s) In chemical reactions, atoms are rearranged, not created or destroyed. Nuclear chemistry is left for the last unit.\n- [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) The law of definite proportions says a given compound always has its elements in the same ratio.\n- [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s) When two elements form more than one compound, the masses of one that combine with a fixed mass of the other are in small whole-number ratios.\n- [11:07](https://www.youtube.com/watch?v=59QDwgguggM&t=667s) Thomson's charge-to-mass ratio and Millikan's measurement of the charge together give the electron's mass, 9.107 × 10⁻³¹ kg.\n- [13:28](https://www.youtube.com/watch?v=59QDwgguggM&t=808s) Early models included the plum pudding model and a Saturn-like model with orbiting electrons.\n- [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s) Rutherford's experiment showed that atoms are mostly empty space with a tiny, heavy, positive nucleus.\n- [17:06](https://www.youtube.com/watch?v=59QDwgguggM&t=1026s) Isotopes have the same number of protons but different masses, because their neutron numbers differ.\n\n## Section summaries\n\nThe video info came back without chapters, so these sections follow the topics in the transcript.\n\n### Dalton's atomic theory: [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s)\nDividing a copper coin illustrates the atom as the smallest piece that keeps an element's properties. Wagner notes that a modern cent isn't a pure example, since coins made after 1982 are mostly zinc.\n\n### Compounds and chemical change: [02:02](https://www.youtube.com/watch?v=59QDwgguggM&t=122s)\nCopper and oxygen in the air combine to form copper oxide, a compound with a specific atom ratio.\n\n### Conservation of atoms: [03:48](https://www.youtube.com/watch?v=59QDwgguggM&t=228s)\nColored-atom diagrams show that each side of a reaction must have the same number of each type of atom. One type can't turn into another.\n\n### Law of definite proportions: [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s)\nSamples of isooctane with different masses all give 5.33 g of carbon per gram of hydrogen, so they are the same compound.\n\n### Multiple proportions: [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s)\nA green and a brown copper chlorine compound differ by a factor of about two in chlorine per gram of copper.\n\n### Worked example: [08:17](https://www.youtube.com/watch?v=59QDwgguggM&t=497s)\nCompound A has 1.33 g of oxygen per gram of carbon and compound B has 2.67 g, a 1:2 relationship. Wagner identifies them as carbon monoxide and carbon dioxide.\n\n### Measuring the electron: [10:53](https://www.youtube.com/watch?v=59QDwgguggM&t=653s)\nCathode ray tubes gave a charge-to-mass ratio of 1.759 × 10¹¹ C/kg, and the oil drop experiment gave a charge of 1.6 × 10⁻¹⁹ C. Combining them yields the very small electron mass.\n\n### Early atomic models: [13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)\nThe plum pudding model put electrons inside a positive mass. The Saturn-like model had them orbiting a positive nucleus.\n\n### Rutherford's gold foil experiment: [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s)\nMost alpha particles passed straight through the foil, but a few bounced almost straight back off nuclei. To show the scale, Wagner compares the nucleus to a grape seed at the center of a football field.\n\n### Isotopes: [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s)\nCarbon-12 and carbon-14 both have six protons, with six and eight neutrons respectively. They behave essentially the same chemically, and radioactive carbon-14 is used to date once-living material.\n\n### Recap: [18:30](https://www.youtube.com/watch?v=59QDwgguggM&t=1110s)\nThe lecture reviews Dalton's theory, the laws of definite and multiple proportions, and Rutherford's picture of the atom.\n\n**Notes:**\n- In a few places the captions have \"carbon\" where the context calls for \"copper\", for example in the copper oxide explanation around [03:36](https://www.youtube.com/watch?v=59QDwgguggM&t=216s).\n- No YouTube Data API key is configured, so chapters, duration and description weren't available. Setting `YOUTUBE_API_KEY` would enable them.",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-notes-3",
+      "version": "new",
+      "prompt": "/yt-notes https://www.youtube.com/watch?v=59QDwgguggM English",
+      "started_utc": "2026-12-23T19:39:31+00:00",
+      "seconds": 29.5,
+      "success": true,
+      "tool_calls": 3,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "get_video_info": 1,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 8,
+        "input_cache_write": 16780,
+        "input_cache_read": 54174,
+        "output": 4689
+      },
+      "cost_usd_api_equivalent": 0.11944339999999999,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_video_info,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript"
+          }
+        },
+        {
+          "tool": "get_video_info",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM"
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "format": "text"
+          }
+        }
+      ],
+      "answer": "# Lesson 9, Lecture 1: Atomic Theory (OpenStax)\n\n**Channel:** Introduction to Physical Science · **Speaker:** Robert Wagner\n\n**Overview:** This lecture introduces Dalton's atomic theory and the laws of how elements combine, then traces how experiments shaped the model of the atom, ending with isotopes.\n\nThe video info returned no chapters, so the sections below are divided by topic.\n\n## Dalton's atomic theory · [00:23](https://www.youtube.com/watch?v=59QDwgguggM&t=23s)\n\n**Concepts**\n- Matter is made up of atoms.\n- An element consists of exactly one type of atom, and atoms of different elements have different properties.\n- A compound contains two or more elements combined in small whole-number ratios.\n- In chemical changes, atoms are rearranged into new substances, not created or destroyed. The speaker sets nuclear chemistry aside for a later unit.\n\n**Definitions**\n- **Atom:** \"the smallest individual piece that retains that property\"; also \"the smallest unit that participates in a chemical change.\"\n- **Compound:** \"two or more elements, combined in a small whole number ratio.\"\n\n**Examples**\n- [Dividing a copper coin](https://www.youtube.com/watch?v=59QDwgguggM&t=39s) until you reach single atoms.\n- [A copper cent isn't pure copper](https://www.youtube.com/watch?v=59QDwgguggM&t=81s): it was mainly copper before 1982, and newer ones contain far more zinc, which is cheaper.\n- [Copper oxide](https://www.youtube.com/watch?v=59QDwgguggM&t=166s): metallic copper and oxygen from the air combine into a new compound.\n\n## Conservation of atoms · [03:48](https://www.youtube.com/watch?v=59QDwgguggM&t=228s)\n\n**Concepts**\n- The number of atoms *of each type* is conserved, not just the total.\n- One element's atom can't turn into another's in a chemical reaction.\n\n**Examples**\n- [A diagram that breaks the rule](https://www.youtube.com/watch?v=59QDwgguggM&t=228s): two green and two blue atoms yield only one of each.\n- [A balanced version](https://www.youtube.com/watch?v=59QDwgguggM&t=262s): four green and two blue atoms make two units, each with two green and one blue.\n- [Water (H₂O)](https://www.youtube.com/watch?v=59QDwgguggM&t=311s): if green is hydrogen and blue is oxygen, each side has the same number of each.\n\n## Law of definite proportions · [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s)\n\n**Concepts**\n- A given compound always has its elements in the same ratio.\n- To compare samples, divide the mass of one element by the mass of the other.\n- Different ratios suggest different compounds.\n\n**Definitions**\n- **Law of definite proportions:** \"the number of atoms of the elements in a given compound always exist in the same ratio.\"\n\n**Examples**\n- [Isooctane samples](https://www.youtube.com/watch?v=59QDwgguggM&t=356s) (carbon and hydrogen):\n  - 14.82 g C ÷ 2.78 g H = 5.33\n  - 22.33 g C ÷ 4.19 g H = 5.33\n  - A third sample gives the same ratio, so all three are the same compound.\n\n## Multiple compounds from the same elements · [07:05](https://www.youtube.com/watch?v=59QDwgguggM&t=425s)\n\n**Concepts**\n- Two elements can form more than one compound.\n- With a fixed mass of one element, the masses of the other in the different compounds are in small whole-number ratios. The speaker's closing summary refers to this as [multiple proportions](https://www.youtube.com/watch?v=59QDwgguggM&t=1110s).\n\n**Examples**\n- [Copper and chlorine](https://www.youtube.com/watch?v=59QDwgguggM&t=425s) form a green solid and a brown solid. Per gram of copper, the chlorine masses differ [by a factor of two](https://www.youtube.com/watch?v=59QDwgguggM&t=468s) (stated as 1.116 g and 0.58 g).\n- [Two carbon–oxygen compounds](https://www.youtube.com/watch?v=59QDwgguggM&t=497s):\n\n| Compound | Carbon | Oxygen | g O per g C | Identified as |\n|---|---|---|---|---|\n| A | 4.27 g | 5.69 g | 1.33 | carbon monoxide |\n| B | 5.19 g | 13.84 g | 2.67 | carbon dioxide |\n\n- [Dividing the two ratios](https://www.youtube.com/watch?v=59QDwgguggM&t=589s), 1.33 ÷ 2.67, gives one half.\n\n## Measuring the electron · [11:00](https://www.youtube.com/watch?v=59QDwgguggM&t=660s)\n\n**Concepts**\n- The electron's mass was found in two steps: first the charge-to-mass ratio, then the charge.\n\n**Examples**\n- [Thomson's cathode ray tube](https://www.youtube.com/watch?v=59QDwgguggM&t=671s): charge-to-mass ratio of 1.759 × 10¹¹ C/kg.\n- [Millikan's oil drop experiment](https://www.youtube.com/watch?v=59QDwgguggM&t=703s): X-rays charged the droplets, and adjustable plates kept them suspended. The charge came out as 1.6 × 10⁻¹⁹ C.\n- [Combining the two](https://www.youtube.com/watch?v=59QDwgguggM&t=735s): charge × (mass-to-charge ratio) = 9.107 × 10⁻³¹ kg.\n\n## Early models of the atom · [13:22](https://www.youtube.com/watch?v=59QDwgguggM&t=802s)\n\n**Definitions**\n- **Plum pudding model:** \"electrons were embedded in a positively charged mass.\"\n- **Saturn-like model:** a positively charged nucleus with electrons orbiting around it. The speaker says remnants of it remain in today's models.\n\n## Rutherford's gold foil experiment · [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s)\n\n**Concepts**\n- Atoms are mostly empty space.\n- At the center is a tiny, heavy, positively charged nucleus.\n- The electrons take up the surrounding space but have almost no mass.\n\n**Definitions**\n- **Alpha particles:** \"actually a helium nucleus.\"\n\n**Examples**\n- [Results](https://www.youtube.com/watch?v=59QDwgguggM&t=897s): most particles went straight through the foil, some were deflected a little, and occasionally one bounced almost straight back.\n- [Explanation](https://www.youtube.com/watch?v=59QDwgguggM&t=936s): a nearly head-on approach to a nucleus repels the positive alpha particle at a high angle.\n- [Scale analogy](https://www.youtube.com/watch?v=59QDwgguggM&t=987s): the nucleus is a grape seed at the center of a football field, with electrons orbiting outside its edge.\n\n## Isotopes · [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s)\n\n**Concepts**\n- Isotopes have the same number of protons but different numbers of neutrons, so their masses differ.\n- They behave essentially the same chemically.\n- The neutron's discovery in 1932 explained them.\n\n**Definitions**\n- **Isotopes:** \"really the same material with just different mass.\" They were at first thought to be new elements.\n\n**Examples**\n- [Carbon-12 and carbon-14](https://www.youtube.com/watch?v=59QDwgguggM&t=1043s): carbon-14 is radioactive and is used to date formerly living things, such as paper made from a tree.\n- [Particle counts](https://www.youtube.com/watch?v=59QDwgguggM&t=1067s): both have 6 protons; carbon-12 has 6 neutrons and carbon-14 has 8.\n\n## Key takeaways\n- Atoms are the smallest units that take part in chemical change.\n- Chemical reactions rearrange atoms and conserve the number of each type.\n- A given compound always has the same elemental ratio.\n- Different compounds of the same elements differ by small whole-number ratios.\n- The charge-to-mass ratio and the charge together give the electron's mass.\n- Rutherford's results showed a compact, massive nucleus in mostly empty space.\n- Isotopes differ in neutron number, not proton number.\n\n## Things worth checking\nThe speaker left no explicit open questions. These points in the transcript look like slips or caption errors:\n- **[Carbon instead of copper](https://www.youtube.com/watch?v=59QDwgguggM&t=39s):** the speaker mentions \"carbon\" while dividing the copper coin, and again for [copper oxide](https://www.youtube.com/watch?v=59QDwgguggM&t=216s). Copper is evidently meant.\n- **[Chlorine masses](https://www.youtube.com/watch?v=59QDwgguggM&t=468s):** 1.116 ÷ 0.58 is about 1.92, not exactly 2. Check the second figure against the slide.\n- **[Electron mass](https://www.youtube.com/watch?v=59QDwgguggM&t=735s):** the rounded charge of 1.6 × 10⁻¹⁹ C gives about 9.096 × 10⁻³¹ kg. The stated 9.107 × 10⁻³¹ kg implies a less rounded charge.",
+      "model_requests": 3
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "id": "new-ask-3",
+      "version": "new",
+      "prompt": "/yt-ask https://www.youtube.com/watch?v=59QDwgguggM In the example with compound A and compound B, how many grams of oxygen per gram of carbon does each one have, and which compounds are they?",
+      "started_utc": "2026-12-23T19:40:00+00:00",
+      "seconds": 11.3,
+      "success": true,
+      "tool_calls": 4,
+      "tool_calls_by_name": {
+        "ToolSearch": 1,
+        "search_transcript": 2,
+        "get_transcript": 1
+      },
+      "tool_errors": 0,
+      "tokens": {
+        "input_uncached": 10,
+        "input_cache_write": 19882,
+        "input_cache_read": 83464,
+        "output": 1348
+      },
+      "cost_usd_api_equivalent": 0.1013744,
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "hook_events": 0,
+      "isolation": {
+        "mcp_servers": [
+          "plugin:youtube-super-mcp:youtube-super-mcp"
+        ],
+        "plugins": [
+          "youtube-super-mcp"
+        ],
+        "builtin_plugins": [
+          "cc-plugin-agents-md",
+          "cc-plugin-telemetry",
+          "cc-plugin-privacy",
+          "cc-plugin-plugin-authoring",
+          "cc-plugin-flag-gate",
+          "cc-plugin-flag",
+          "cc-plugin-verbs"
+        ],
+        "plugin_version": "0.2.0",
+        "claude_code_version": "2.1.357"
+      },
+      "calls": [
+        {
+          "tool": "ToolSearch",
+          "input": {
+            "query": "select:mcp__plugin_youtube-super-mcp_youtube-super-mcp__search_transcript,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_chunks,mcp__plugin_youtube-super-mcp_youtube-super-mcp__get_transcript"
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "query": "compound A",
+            "context": 5
+          }
+        },
+        {
+          "tool": "search_transcript",
+          "input": {
+            "video": "https://www.youtube.com/watch?v=59QDwgguggM",
+            "query": "grams of oxygen per gram of carbon",
+            "context": 5
+          }
+        },
+        {
+          "tool": "get_transcript",
+          "input": {
+            "video": "59QDwgguggM",
+            "start_s": 490,
+            "end_s": 680
+          }
+        }
+      ],
+      "answer": "**Compound A has 1.33 g of oxygen per gram of carbon and is carbon monoxide. Compound B has 2.67 g of oxygen per gram of carbon and is carbon dioxide.**\n\n| Compound | Carbon | Oxygen | g O per g C | Identity |\n|---|---|---|---|---|\n| A | 4.27 g | 5.69 g | 1.33 | Carbon monoxide |\n| B | 5.19 g | 13.84 g | 2.67 | Carbon dioxide |\n\n- **Masses:** they are given for [compound A](https://www.youtube.com/watch?v=59QDwgguggM&t=500s) and [compound B](https://www.youtube.com/watch?v=59QDwgguggM&t=512s).\n- **Ratios:** the video divides oxygen by carbon to get [1.33 and 2.67](https://www.youtube.com/watch?v=59QDwgguggM&t=558s), and notes that because [the ratios differ, these are different compounds](https://www.youtube.com/watch?v=59QDwgguggM&t=572s).\n- **Identities:** A is named as [carbon monoxide](https://www.youtube.com/watch?v=59QDwgguggM&t=613s) and B as [carbon dioxide](https://www.youtube.com/watch?v=59QDwgguggM&t=633s).\n- **Comparison:** dividing 1.33 by 2.67 gives [one half](https://www.youtube.com/watch?v=59QDwgguggM&t=599s), a simple whole-number ratio. In other words, B has [twice as much oxygen](https://www.youtube.com/watch?v=59QDwgguggM&t=648s) as A for the same amount of carbon.",
+      "model_requests": 4
+    }
+  ]
+}

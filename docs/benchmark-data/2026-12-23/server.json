@@ -1,0 +1,157 @@
+{
+  "video": "59QDwgguggM",
+  "transport": "stdio",
+  "cold_transcript": {
+    "n": 1,
+    "ms": 1774.92
+  },
+  "cold_video_info": {
+    "n": 1,
+    "ms": 309.84
+  },
+  "cached_transcript": {
+    "n": 10,
+    "median_ms": 2.2,
+    "min_ms": 1.81,
+    "max_ms": 3.52,
+    "all_ms": [
+      3.52,
+      2.27,
+      2.82,
+      2.41,
+      2.34,
+      2.12,
+      2.09,
+      1.9,
+      1.84,
+      1.81
+    ]
+  },
+  "cached_search": {
+    "phrase": "gold foil",
+    "n": 10,
+    "median_ms": 4.0,
+    "min_ms": 3.11,
+    "max_ms": 9.11,
+    "all_ms": [
+      9.11,
+      4.7,
+      4.45,
+      4.16,
+      4.09,
+      3.92,
+      3.53,
+      3.7,
+      3.22,
+      3.11
+    ]
+  },
+  "transcript": {
+    "segments": 248,
+    "first_page_chars": 16921,
+    "more_pages": false,
+    "meta": {
+      "video_id": "59QDwgguggM",
+      "language": "en",
+      "language_name": "English",
+      "kind": "manual",
+      "is_translation": false,
+      "translated_from": null,
+      "source": "youtube-timedtext",
+      "fetched_at": 1798054519
+    }
+  },
+  "video_info": {
+    "video_id": "59QDwgguggM",
+    "url": "https://www.youtube.com/watch?v=59QDwgguggM",
+    "title": "Lesson 9 - Lecture 1 - Atomic Theory - OpenStax",
+    "description": null,
+    "channel": {
+      "id": null,
+      "title": "Introduction to Physical Science",
+      "url": "https://www.youtube.com/@introductiontophysicalscience"
+    },
+    "published_at": null,
+    "duration_s": null,
+    "views": null,
+    "likes": null,
+    "comments": null,
+    "tags": [],
+    "category_id": null,
+    "default_language": null,
+    "default_audio_language": null,
+    "thumbnails": "https://i.ytimg.com/vi/59QDwgguggM/hqdefault.jpg",
+    "chapters": [],
+    "is_short": null,
+    "source": "oembed",
+    "warnings": [
+      {
+        "code": "API_KEY_MISSING",
+        "message": "No YouTube Data API key is configured, so only title, channel and thumbnail are available (via oEmbed). Views, likes, comments, duration, description, tags, language and chapters are missing.",
+        "hint": "Create a free key in Google Cloud Console, enable 'YouTube Data API v3' and set the YOUTUBE_API_KEY environment variable. A lookup costs 1 quota unit of 10,000 per day."
+      }
+    ],
+    "cached": false,
+    "fetched_at": 1798054519
+  },
+  "first_search_result": {
+    "video_id": "59QDwgguggM",
+    "meta": {
+      "video_id": "59QDwgguggM",
+      "language": "en",
+      "language_name": "English",
+      "kind": "manual",
+      "is_translation": false,
+      "translated_from": null,
+      "source": "youtube-timedtext",
+      "fetched_at": 1798054519
+    },
+    "query": "gold foil",
+    "mode": "fuzzy",
+    "total_hits": 3,
+    "hits": [
+      {
+        "start": 892.56,
+        "text": "into this thin piece of gold\nfoil. And what was found was",
+        "context": "actually the nucleus of Helium,\nwhich were then beamed through that most of them traveled\nstraight through and hit right",
+        "link": "https://www.youtube.com/watch?v=59QDwgguggM&t=892s",
+        "score": 1.0
+      },
+      {
+        "start": 919.83,
+        "text": "within that gold foil was very,\nvery spread out. And that really",
+        "context": "that you use, that means that\nreally the actual mass material anything that we have is almost\nall empty space. And in fact,",
+        "link": "https://www.youtube.com/watch?v=59QDwgguggM&t=919s",
+        "score": 1.0
+      },
+      {
+        "start": 967.38,
+        "text": "back at you by this flimsy\nlittle piece of gold foil gives",
+        "context": "you send these things in there,\nto have them reflected almost us some idea of how concentrated\nthat material is. So this is",
+        "link": "https://www.youtube.com/watch?v=59QDwgguggM&t=967s",
+        "score": 1.0
+      }
+    ],
+    "cached": true
+  },
+  "cached_search_no_hit": {
+    "phrase": "Democritus",
+    "n": 10,
+    "median_ms": 3.58,
+    "min_ms": 2.95,
+    "max_ms": 9.19,
+    "all_ms": [
+      9.19,
+      4.35,
+      4.06,
+      3.84,
+      3.66,
+      3.49,
+      3.33,
+      3.25,
+      3.09,
+      2.95
+    ]
+  },
+  "note": "cached_search was measured in a second server start, from the cache, because the phrase of the first start (\"Democritus\") has no hit in this video. That first result is kept as cached_search_no_hit."
+}

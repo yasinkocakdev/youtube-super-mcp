@@ -52,6 +52,18 @@ Sayılar [docs/benchmark.md](docs/benchmark.md) dosyasından gelir.
 > [!NOTE]
 > Örneklem küçüktür; kesin sıralama değil, büyüklük mertebesi olarak okuyun.
 
+**0.1.2'ye karşı 0.2.0:** 19 dakikalık bir videonun tek özeti, 3 koşunun ortancası.
+
+| | 0.1.2 | 0.2.0 |
+|---|---|---|
+| Süre | 23,0 sn | 17,6 sn |
+| Araç çağrısı | 13 | 3 |
+| Önbellekten gelmeyen girdi token'ı | 21.675 | 16.787 |
+| Çıktı token'ı | 3.506 | 2.584 |
+| API karşılığı maliyet (Claude planında ek fatura değildir) | 0,130 $ | 0,102 $ |
+
+Aralıklar, doğruluk, sınırlar ve ham veri: [performans raporu](docs/performance-report.md) (İngilizce).
+
 ## Hızlı başlangıç (Claude Code eklentisi)
 
 [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python'u sizin için indirir) ve `git` gerekir.
@@ -70,7 +82,7 @@ claude plugin marketplace add yasinkocakdev/youtube-super-mcp
 claude plugin install youtube-super-mcp@youtube-super-mcp
 ```
 
-Eklenti varsayılan olarak kullanıcınız için (tüm projeler) kurulur. Sunucuyu `uv run --no-dev --frozen --directory ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp` ile başlatır.
+Eklenti varsayılan olarak kullanıcınız için (tüm projeler) kurulur. Sunucuyu `uv run --no-dev --frozen --project ${CLAUDE_PLUGIN_ROOT} youtube-super-mcp` ile başlatır.
 
 > [!NOTE]
 > İlk açılışta bağımlılıklar indirilir ve yaklaşık 30 saniyeye kadar sürebilir. Sunucu durumunu görmek için Claude Code içinde `/mcp` yazın. İlk açılışta başarısız görünürse Claude Code'u yeniden başlatın.
@@ -438,6 +450,7 @@ Canlı testleri seyrek çalıştırın (yukarıdaki hız sınırı notlarına ba
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/benchmark.md](docs/benchmark.md)
+- [docs/performance-report.md](docs/performance-report.md)
 
 ## Lisans
 

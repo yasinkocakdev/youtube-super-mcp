@@ -46,6 +46,15 @@ Nothing yet.
   moments.
 - README (EN/TR): a copy-paste guide by audience ("What can you do with it?") and a list of my
   mistakes and their fixes ("What I got wrong and how I fixed it"). The demo GIF is in English.
+- A performance report, 0.2.0 against 0.1.2, with raw data and the scripts to repeat it:
+  `docs/performance-report.md`.
+
+### Fixed
+
+- Plugin install: a relative file path, such as the `<video_id>.<language>.srt` that
+  `/yt-translate` asks for, was resolved inside the plugin's own folder. It now resolves in the
+  folder where you started Claude Code. The plugin starts the server with `uv run --project`
+  instead of `uv run --directory`.
 
 ## [0.1.2] - 2026-12-21
 
