@@ -210,6 +210,14 @@ def _mapped(video_id: str) -> Iterator[None]:
         raise
     except (YouTubeTranscriptApiException, requests.exceptions.RequestException) as exc:
         raise map_exception(video_id, exc) from exc
+    except Exception as exc:
+        # The library crashes on empty, HTML or reshaped answers (ParseError, KeyError, ...).
+        raise YTSMError(
+            ErrorCode.UPSTREAM_ERROR,
+            f"YouTube sent unreadable caption data for video {video_id} ({type(exc).__name__}).",
+            "Try again later. If it keeps failing, YouTube may have changed its caption format.",
+            retryable=True,
+        ) from exc
 
 
 class TimedTextClient:
@@ -283,11 +291,11 @@ class TimedTextClient:
                 if translate_to:
                     raise _translation_refused(video_id, translate_to) from exc
                 raise
-            return FetchedTrack(
-                language_code=transcript.language_code,
-                language_name=transcript.language,
-                segments=[
-                    Segment(id=i, start=s.start, end=s.start + s.duration, text=s.text)
-                    for i, s in enumerate(fetched)
-                ],
-            )
+        return FetchedTrack(
+            language_code=transcript.language_code,
+            language_name=transcript.language,
+            segments=[
+                Segment(id=i, start=s.start, end=s.start + s.duration, text=s.text)
+                for i, s in enumerate(fetched)
+            ],
+        )

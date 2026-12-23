@@ -7,7 +7,7 @@ from typing import Any
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.refs import ChannelLookup
-from youtube_super_mcp.sources.data_api import get_json
+from youtube_super_mcp.sources.data_api import get_json, items_of
 
 CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
 PLAYLIST_ITEMS_URL = "https://www.googleapis.com/youtube/v3/playlistItems"
@@ -27,7 +27,7 @@ async def fetch_channel_item(deps: Deps, lookup: ChannelLookup) -> dict[str, Any
     body = await get_json(
         deps, "channels.list", CHANNELS_URL, params, subject=f"channel {lookup.value}"
     )
-    items = body.get("items") or []
+    items = items_of(body, f"channel {lookup.value}")
     if not items:
         raise YTSMError(
             ErrorCode.NOT_FOUND,
@@ -35,8 +35,7 @@ async def fetch_channel_item(deps: Deps, lookup: ChannelLookup) -> dict[str, Any
             "Check the spelling, or pass the channel ID (UC...) from the channel page "
             "(About > Share channel > Copy channel ID).",
         )
-    item: dict[str, Any] = items[0]
-    return item
+    return items[0]
 
 
 async def fetch_playlist_page(
@@ -50,7 +49,7 @@ async def fetch_playlist_page(
     }
     if page_token:
         params["pageToken"] = page_token
-    return await get_json(
+    body = await get_json(
         deps,
         "playlistItems.list",
         PLAYLIST_ITEMS_URL,
@@ -64,6 +63,8 @@ async def fetch_playlist_page(
             )
         },
     )
+    items_of(body, f"playlist {playlist_id}")
+    return body
 
 
 async def search_videos_page(
@@ -93,7 +94,9 @@ async def search_videos_page(
         "pageToken": page_token,
     }
     params.update({k: v for k, v in optional.items() if v})
-    return await get_json(deps, "search.list", SEARCH_URL, params, subject="a search")
+    body = await get_json(deps, "search.list", SEARCH_URL, params, subject="a search")
+    items_of(body, "a search")
+    return body
 
 
 async def fetch_video_details(deps: Deps, video_ids: list[str]) -> dict[str, dict[str, Any]]:
@@ -105,6 +108,6 @@ async def fetch_video_details(deps: Deps, video_ids: list[str]) -> dict[str, dic
         body = await get_json(
             deps, "videos.list", VIDEOS_URL, params, subject=f"{len(batch)} videos"
         )
-        for item in body.get("items") or []:
+        for item in items_of(body, f"{len(batch)} videos"):
             found[str(item["id"])] = item
     return found

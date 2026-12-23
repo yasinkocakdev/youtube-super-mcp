@@ -11,7 +11,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
-from youtube_super_mcp.core.chapters import parse_iso8601_duration
+from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.refs import ChannelLookup, parse_channel_ref, parse_playlist_id, video_link
@@ -67,10 +67,6 @@ class VideoListing(BaseModel):
     quota: dict[str, int]
 
 
-def _int(raw: Any) -> int | None:
-    return int(raw) if raw is not None else None
-
-
 def _thumbnail(thumbnails: dict[str, Any]) -> str | None:
     for name in _THUMBNAIL_ORDER:
         url = thumbnails.get(name, {}).get("url")
@@ -91,9 +87,9 @@ def _channel_from_item(item: dict[str, Any]) -> ChannelInfo:
         handle=snippet.get("customUrl"),
         published_at=snippet.get("publishedAt"),
         country=snippet.get("country"),
-        subscribers=None if hidden else _int(stats.get("subscriberCount")),
-        video_count=_int(stats.get("videoCount")),
-        view_count=_int(stats.get("viewCount")),
+        subscribers=None if hidden else int_or_none(stats.get("subscriberCount")),
+        video_count=int_or_none(stats.get("videoCount")),
+        view_count=int_or_none(stats.get("viewCount")),
         uploads_playlist_id=item.get("contentDetails", {})
         .get("relatedPlaylists", {})
         .get("uploads"),
@@ -305,12 +301,10 @@ async def list_videos(
             item = found.get(entry.video_id)
             if item is None:
                 continue
-            raw_duration = item.get("contentDetails", {}).get("duration")
-            if raw_duration:
-                entry.duration_s = parse_iso8601_duration(raw_duration)
-                if entry.duration_s > SHORT_MAX_S:
-                    entry.is_short = False
-            entry.views = _int(item.get("statistics", {}).get("viewCount"))
+            entry.duration_s = duration_or_none(item.get("contentDetails", {}).get("duration"))
+            if entry.duration_s is not None and entry.duration_s > SHORT_MAX_S:
+                entry.is_short = False
+            entry.views = int_or_none(item.get("statistics", {}).get("viewCount"))
 
     after = _used(deps)
     quota = {b: after[b] - before[b] for b in after if after[b] != before[b]}

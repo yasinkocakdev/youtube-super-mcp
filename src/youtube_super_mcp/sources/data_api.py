@@ -73,6 +73,30 @@ def _map_error(
     )
 
 
+def _unreadable(subject: str) -> YTSMError:
+    return YTSMError(
+        ErrorCode.UPSTREAM_ERROR,
+        f"The YouTube Data API sent an answer that cannot be read for {subject}.",
+        "Try again in a moment; a proxy or network filter can also replace the answer.",
+        retryable=True,
+    )
+
+
+def items_of(body: dict[str, Any], subject: str) -> list[dict[str, Any]]:
+    """The `items` of a list answer, with the shape callers rely on, or UPSTREAM_ERROR."""
+    items = body.get("items") or []
+    if not isinstance(items, list) or not all(
+        isinstance(item, dict)
+        and all(
+            isinstance(item.get(part, {}), dict)
+            for part in ("snippet", "statistics", "contentDetails")
+        )
+        for item in items
+    ):
+        raise _unreadable(subject)
+    return items
+
+
 async def get_json(
     deps: Deps,
     method: str,
@@ -130,7 +154,12 @@ async def get_json(
 
     if response.status_code >= 400:
         raise _map_error(response, subject, deps, reasons)
-    body: dict[str, Any] = response.json()
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise _unreadable(subject)
     return body
 
 
@@ -138,7 +167,7 @@ async def fetch_video_item(deps: Deps, video_id: str) -> dict[str, Any]:
     """Return the raw `videos.list` item (snippet, contentDetails, statistics) for `video_id`."""
     params = {"part": "snippet,contentDetails,statistics", "id": video_id}
     body = await get_json(deps, METHOD, VIDEOS_URL, params, subject=f"video {video_id}")
-    items = body.get("items") or []
+    items = items_of(body, f"video {video_id}")
     if not items:
         raise YTSMError(
             ErrorCode.VIDEO_UNAVAILABLE,
@@ -146,5 +175,4 @@ async def fetch_video_item(deps: Deps, video_id: str) -> dict[str, Any]:
             "The video may be private or deleted, or the ID may be wrong. Check the link in "
             "a browser.",
         )
-    item: dict[str, Any] = items[0]
-    return item
+    return items[0]

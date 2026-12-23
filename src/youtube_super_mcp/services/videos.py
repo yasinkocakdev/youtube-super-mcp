@@ -8,7 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
-from youtube_super_mcp.core.chapters import parse_chapters, parse_iso8601_duration
+from youtube_super_mcp.core.chapters import duration_or_none, int_or_none, parse_chapters
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Chapter
@@ -69,8 +69,7 @@ _THUMBNAIL_ORDER = ("maxres", "standard", "high", "medium", "default")
 
 
 def _count(statistics: dict[str, Any], name: str) -> int | None:
-    raw = statistics.get(name)
-    return int(raw) if raw is not None else None
+    return int_or_none(statistics.get(name))
 
 
 def _best_thumbnail(thumbnails: dict[str, Any]) -> str | None:
@@ -92,8 +91,7 @@ def _is_short(duration_s: int | None, hint: bool | None) -> bool | None:
 def _from_api_item(item: dict[str, Any], video_id: str, now: int) -> VideoInfo:
     snippet = item.get("snippet", {})
     statistics = item.get("statistics", {})
-    raw_duration = item.get("contentDetails", {}).get("duration")
-    duration_s = parse_iso8601_duration(raw_duration) if raw_duration else None
+    duration_s = duration_or_none(item.get("contentDetails", {}).get("duration"))
     description = snippet.get("description", "")
     channel_id = snippet.get("channelId")
     return VideoInfo(
