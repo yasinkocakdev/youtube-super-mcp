@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import stat
 import time
 from pathlib import Path
@@ -64,6 +65,36 @@ class LocalTranscriptPage(BaseModel):
     elapsed_s: float = Field(description="Wall time of this call (near zero on a cache hit).")
 
 
+_MAX_LANGUAGE_CHARS = 40
+
+
+def _check_language(language: str) -> None:
+    # A lone surrogate cannot be sent to the engine or stored.
+    if len(language) > _MAX_LANGUAGE_CHARS or any("\ud800" <= c <= "\udfff" for c in language):
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "`language` is not a language code.",
+            "Pass an ISO code such as 'en' or 'tr', or leave it out to auto-detect.",
+        )
+
+
+def _cached_transcript(
+    deps: Deps, key: tuple[str, str, str]
+) -> tuple[list[Segment], str, str] | None:
+    """Segments, language and engine of a cached run; a row of another shape is a miss."""
+    try:
+        row = get_cached(deps.db, "local_transcripts", key, ttl_s=_FOREVER_S, now=time.time())
+        if row is None:
+            return None
+        segments = [Segment.model_validate(s) for s in row["segments"]]
+        language, engine = row["language"], row["engine"]
+    except (KeyError, TypeError, ValueError):  # bad JSON and pydantic errors are ValueError
+        return None
+    if not isinstance(language, str) or not isinstance(engine, str):
+        return None
+    return segments, language, engine
+
+
 def _validate_path(raw: str, extensions: tuple[str, ...] = MEDIA_EXTENSIONS) -> Path:
     if "://" in raw:
         raise YTSMError(
@@ -81,13 +112,13 @@ def _validate_path(raw: str, extensions: tuple[str, ...] = MEDIA_EXTENSIONS) -> 
     if not is_file:
         raise YTSMError(
             ErrorCode.FILE_NOT_FOUND,
-            f"No file at {str(path)!r}.",
+            f"No file at {files.shown(path)!r}.",
             "Pass the path of an existing local file (`~` is allowed); URLs are not supported.",
         )
     if path.suffix.lower() not in extensions:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"Unsupported file type {path.suffix!r}.",
+            f"Unsupported file type {files.shown(path.suffix)!r}.",
             "Supported extensions: " + ", ".join(extensions) + ".",
         )
     return path
@@ -189,7 +220,8 @@ _DOWNLOAD_DESCRIPTION = (
     "and DRM-protected videos and never uses cookies or logins. Needs the optional `download` "
     "extra (yt-dlp; DEPENDENCY_MISSING says how to install it). `kind` is audio (best audio, "
     "native container) or video (up to 1080p). Files are saved as `<video_id>.audio.<ext>` "
-    "(audio) or `<video_id>.<ext>` (video) in `output_dir` (default `<cache dir>/media`); a "
+    "(audio) or `<video_id>.<ext>` (video; `<video_id>.video.<ext>` if an older audio file "
+    "has that name) in `output_dir` (default `<cache dir>/media`); a "
     "complete earlier download of the same kind is returned without downloading again "
     "(cached=true). `max_duration_s` (default 14400, max 21600) rejects "
     "longer videos; files over 4 GB are not downloaded. Long videos can take minutes."
@@ -250,10 +282,12 @@ def register(server: MCPServer, deps: Deps) -> None:
     ) -> LocalTranscriptPage:
         started = time.monotonic()
         file = _validate_path(path)
+        if language:
+            _check_language(language)
         key = (whisper.file_key(file), model, language or "")
-        payload = get_cached(deps.db, "local_transcripts", key, ttl_s=_FOREVER_S, now=time.time())
-        cached = payload is not None
-        if payload is None:
+        hit = _cached_transcript(deps, key)
+        cached = hit is not None
+        if hit is None:
             result = await whisper.transcribe_file(
                 file, model=model, language=language, engine=engine
             )
@@ -263,9 +297,10 @@ def register(server: MCPServer, deps: Deps) -> None:
                 "engine": result.engine,
             }
             put_cached(deps.db, "local_transcripts", key, payload, now=time.time())
-        segments = [Segment(**s) for s in payload["segments"]]
+            hit = result.segments, result.language, result.engine
+        segments, found_language, found_engine = hit
         page = formats.render_page(segments, format, timestamps=timestamps, cursor=cursor)
-        detected = payload["language"] or (language or "")
+        detected = found_language or (language or "")
         meta = TranscriptMeta(
             video_id=f"local:{key[0][:11]}",
             language=detected,
@@ -282,7 +317,7 @@ def register(server: MCPServer, deps: Deps) -> None:
             next_cursor=page.next_cursor,
             cached=cached,
             total_segments=page.total_segments,
-            engine=payload["engine"],
+            engine=found_engine,
             model=model,
             duration_s=segments[-1].end if segments else 0.0,
             elapsed_s=round(time.monotonic() - started, 3),
@@ -356,6 +391,12 @@ def register(server: MCPServer, deps: Deps) -> None:
         ] = 0,
     ) -> Annotated[CallToolResult, FramesResult]:
         started = time.monotonic()
+        if not math.isfinite(interval_s):
+            raise YTSMError(
+                ErrorCode.INVALID_ARGUMENT,
+                "`interval_s` must be a finite number of seconds.",
+                "Pass at least 1, for example 30.",
+            )
         file = _validate_path(path, frames.VIDEO_EXTENSIONS)
         frames.require_tools()
         if ocr:
