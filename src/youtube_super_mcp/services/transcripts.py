@@ -22,6 +22,7 @@ from youtube_super_mcp.sources.timedtext import (
     TrackInfo,
     TranslationTarget,
     describe_tracks,
+    is_unreadable,
     select_track,
 )
 
@@ -128,7 +129,7 @@ async def _track_list(
     except YTSMError as exc:
         # Blocked or offline: an expired list still leads to the cached transcripts.
         unreachable = exc.code is ErrorCode.IP_BLOCKED or (
-            exc.code is ErrorCode.UPSTREAM_ERROR and exc.retryable
+            exc.code is ErrorCode.UPSTREAM_ERROR and (exc.retryable or is_unreadable(exc))
         )
         stale = None if refresh or not unreachable else _stale_tracks(deps, key)
         if stale is None:

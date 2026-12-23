@@ -19,6 +19,7 @@ import httpx
 import requests
 from youtube_transcript_api import (
     AgeRestricted,
+    FailedToCreateConsentCookie,
     InvalidVideoId,
     NotTranslatable,
     RequestBlocked,
@@ -26,6 +27,7 @@ from youtube_transcript_api import (
     TranslationLanguageNotAvailable,
     VideoUnavailable,
     VideoUnplayable,
+    YouTubeDataUnparsable,
     YouTubeRequestFailed,
     YouTubeTranscriptApi,
     YouTubeTranscriptApiException,
@@ -84,6 +86,14 @@ def _make_api(proxy_url: str | None) -> YouTubeTranscriptApi:
     """Build the library client. Uses a proxy only when `proxy_url` is set."""
     proxy = GenericProxyConfig(http_url=proxy_url, https_url=proxy_url) if proxy_url else None
     return YouTubeTranscriptApi(proxy_config=proxy, http_client=_TimeoutSession())
+
+
+def is_unreadable(error: YTSMError) -> bool:
+    """The answer was not a YouTube page or JSON at all, as behind a captive portal."""
+    return isinstance(
+        error.__cause__,
+        YouTubeDataUnparsable | FailedToCreateConsentCookie | requests.exceptions.InvalidJSONError,
+    )
 
 
 def describe_tracks(tracks: Sequence[TrackInfo]) -> str:

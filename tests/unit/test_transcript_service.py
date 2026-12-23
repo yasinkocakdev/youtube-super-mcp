@@ -1,6 +1,11 @@
 import pytest
 import requests
-from youtube_transcript_api import IpBlocked, TranscriptsDisabled, VideoUnavailable
+from youtube_transcript_api import (
+    IpBlocked,
+    TranscriptsDisabled,
+    VideoUnavailable,
+    YouTubeDataUnparsable,
+)
 
 from tests.fixtures.fake_ytt import FakeApi
 from youtube_super_mcp.cache.db import put_cached
@@ -386,3 +391,16 @@ async def test_no_transcript_hint_points_to_local_transcription(deps, api, empty
         await transcripts.load_transcript(deps, VID)
     assert exc.value.code is ErrorCode.NO_TRANSCRIPT
     assert "transcribe_local" in exc.value.hint and "later" not in exc.value.hint
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [YouTubeDataUnparsable(VID), requests.exceptions.JSONDecodeError("Expecting value", "", 0)],
+    ids=["html_page", "not_json"],
+)
+async def test_unreadable_page_does_not_hide_a_cached_transcript(deps, api, clock, failure):
+    api.add("en", generated=False)
+    await transcripts.load_transcript(deps, VID)
+    clock.t += 25 * 3600
+    api.list_errors = [failure] * 20
+    assert (await transcripts.load_transcript(deps, VID)).cached is True
