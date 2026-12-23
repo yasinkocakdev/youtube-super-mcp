@@ -78,8 +78,8 @@ The first check was a sample graded by the session that ran the benchmark. So a 
 | **All** | **174 of 180** (97%) | **325 of 330** (98%) |
 
 - **The result is a little worse than the sample** (88 of 89, 99%). The first check had one of the doubtful links in its sample and called it right.
-- **Links:** 1 wrong, the same 11:25 label. 5 doubtful: they open where a topic starts, but the exact claim comes 14 to 52 seconds later. All three summaries do this for isotopes at 17:04 or 17:06.
-- **Statements:** none contradicts the lecture or comes from outside it. 5 are too strong or too weak, for example "mostly zinc" for "far more zinc".
+- **Links:** 1 wrong, the same 11:25 label. 5 doubtful: they open where a topic starts, but the exact claim comes 14 to 57 seconds later. All three summaries do this for isotopes at 17:04 or 17:06.
+- **Statements:** none contradicts the lecture or comes from outside it. 5 are too strong or too weak, for example "mostly zinc" for "far more zinc". 12 more were the answers' own remarks, such as the 1.92 calculation. They are not claims about the lecture, so they are not counted.
 - What counts as one statement, and which links are doubtful, is partly a matter of judgment. All verdicts are in [`regrade.json`](benchmark-data/2026-12-23/regrade.json).
 
 ## What surprised us

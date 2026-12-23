@@ -152,6 +152,7 @@ youtube-super-mcp/
 ├─ src/youtube_super_mcp/
 │  ├─ server.py               MCP wiring: registers tools + prompts
 │  ├─ config.py               env vars, flags, paths
+│  ├─ deps.py                 shared dependencies of the tools
 │  ├─ errors.py               error codes + hints
 │  ├─ refs.py                 VideoRef / channel / playlist parsing
 │  ├─ models.py               Segment, TranscriptMeta, Chunk, Hit
@@ -159,8 +160,8 @@ youtube-super-mcp/
 │  ├─ guards/                 quota.py, ratelimit.py, retry.py, permissions.py
 │  ├─ sources/                data_api.py, channels_api.py, comments_api.py, trending_api.py, timedtext.py, oembed.py, analytics_api.py, oauth.py
 │  ├─ services/               caching and quota-aware logic behind the tools
-│  ├─ core/                   formats.py, chapters.py, chunking.py, search.py, comments.py, moments.py
-│  ├─ media/                  download.py, whisper.py, frames.py, ocr.py, clips.py   (optional extras)
+│  ├─ core/                   formats.py, chapters.py, chunking.py, search.py, fts_query.py, subtitles.py, comments.py, moments.py
+│  ├─ media/                  download.py, whisper.py, frames.py, ocr.py, clips.py, files.py   (optional extras)
 │  ├─ tools/                  video.py, transcript.py, search.py, subtitles.py, library.py, comments.py, media.py, analytics.py, status.py
 │  └─ prompts/                *.md prompt templates
 ├─ tests/

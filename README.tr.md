@@ -7,10 +7,10 @@
 [![License: MIT](https://img.shields.io/github/license/yasinkocakdev/youtube-super-mcp?style=flat-square&labelColor=0b0b0c&color=c8ff00)](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/LICENSE)
 [![CI](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yasinkocakdev/youtube-super-mcp/actions/workflows/ci.yml)
 
-### Bir YouTube bağlantısı yapıştır. Sor. Söylendiği saniyeye tıkla.
+### Bir YouTube bağlantısı yapıştırın. Sorun. Söylendiği saniyeye tıklayın.
 
 Claude'un altyazılı YouTube videolarını okumasını sağlayan ücretsiz, açık kaynak bir eklenti.\
-Yanıtlar, alındıkları ana bağlantı verir. Transkript için API anahtarı gerekmez.
+Yanıtlar, bilginin geçtiği saniyeye bağlantı verir. Transkript için API anahtarı gerekmez.
 
 <a href="#kurulum"><img alt="Kurulum" src="https://img.shields.io/badge/Kurulum-c8ff00?style=for-the-badge" height="40"></a> <a href="#is-basinda"><img alt="Nasıl çalışıyor" src="https://img.shields.io/badge/Nas%C4%B1l%20%C3%A7al%C4%B1%C5%9F%C4%B1yor-1b1b1e?style=for-the-badge" height="40"></a> <a href="https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md"><img alt="Ham sayılar" src="https://img.shields.io/badge/Ham%20say%C4%B1lar-1b1b1e?style=for-the-badge" height="40"></a>
 
@@ -69,7 +69,7 @@ Claude Code'un kendisi için bir Claude planı ya da API hesabı gerekir.
 
 Derste 1,116 g ile 0,58 g arasında "iki kat" fark olduğu söyleniyor. Notlar 3 koşunun 3'ünde de bunu işaretledi. Yanlış olan sayı da olabilir, altyazı da; bu yüzden slayta bakmanızı söylüyorlar.
 
-### 19 dakikayı 9 ana indirir
+### 19 dakikayı 9 kilit noktaya indirir
 
 <a href="https://www.youtube.com/watch?v=59QDwgguggM&t=867s"><img src="https://raw.githubusercontent.com/yasinkocakdev/youtube-super-mcp/main/docs/showcase-summary.webp" alt="/yt-summary: 19 dakikalık bir ders, her biri saniyesiyle videonun zaman çizelgesine yerleştirilmiş 9 ana noktaya dönüşüyor. 17,6 saniye, 3 koşunun ortancası." width="100%"></a>
 
@@ -115,7 +115,7 @@ Yanıtlar hangi dilde yazıyorsanız o dilde gelir. Başka bir dil için sona ek
 
 **Bir zaman bağlantısını açmak için** macOS'ta Cmd+tık, Windows ve Linux'ta Ctrl+tık kullanın. Bazı terminallerde Option/Alt+tık gerekir. Ya da Claude'a yazmanız yeter: `20:40'ı aç`.
 
-## Neden bu
+## Neden bu eklenti
 
 - **Kendi bilgisayarınızda çalışır.** Hesap yok, barındırılan bir servis yok. Sunucu hiçbir zaman bir dil modeli çağırmaz; düşünme işini sizin Claude'unuz yapar.
 - **Metnin nereden geldiğini gösterir.** Elle yazılmış altyazı, otomatik altyazı ya da çeviri: her transkript etiketlidir.
