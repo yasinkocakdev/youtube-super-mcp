@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import logging
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -9,6 +11,8 @@ from typing import TypedDict
 from zoneinfo import ZoneInfo
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+
+_log = logging.getLogger(__name__)
 
 PT = ZoneInfo("America/Los_Angeles")
 
@@ -59,6 +63,8 @@ class QuotaLedger:
         self._conn = conn
         self._budget = budget_percent
         self._now = now
+        # Units the database refused to take, kept so the budget still holds in this process.
+        self._unsaved: dict[tuple[str, str], int] = {}
 
     @staticmethod
     def _pt(dt: datetime) -> datetime:
@@ -84,7 +90,8 @@ class QuotaLedger:
             "SELECT units FROM quota_ledger WHERE day_pt = ? AND bucket = ?",
             (self.day_pt(), bucket),
         ).fetchone()
-        return int(row[0]) if row else 0
+        stored = int(row[0]) if row else 0
+        return stored + self._unsaved.get((self.day_pt(), bucket), 0)
 
     @staticmethod
     def _cost(method: str) -> tuple[str, int]:
@@ -109,15 +116,22 @@ class QuotaLedger:
             )
 
     def record(self, method: str) -> None:
-        """Add the cost of `method` to today's usage."""
+        """Add the cost of `method` to today's usage (in memory if it cannot be written)."""
         bucket, units = self._cost(method)
-        self._conn.execute(
-            "INSERT INTO quota_ledger(day_pt, bucket, units, calls) VALUES (?, ?, ?, 1) "
-            "ON CONFLICT(day_pt, bucket) DO UPDATE SET "
-            "units = units + excluded.units, calls = calls + 1",
-            (self.day_pt(), bucket, units),
-        )
-        self._conn.commit()
+        day = self.day_pt()
+        try:
+            self._conn.execute(
+                "INSERT INTO quota_ledger(day_pt, bucket, units, calls) VALUES (?, ?, ?, 1) "
+                "ON CONFLICT(day_pt, bucket) DO UPDATE SET "
+                "units = units + excluded.units, calls = calls + 1",
+                (day, bucket, units),
+            )
+            self._conn.commit()
+        except sqlite3.OperationalError as exc:
+            with contextlib.suppress(sqlite3.Error):
+                self._conn.rollback()
+            self._unsaved[day, bucket] = self._unsaved.get((day, bucket), 0) + units
+            _log.warning("could not write the quota count, keeping it in memory: %s", exc)
 
     def usage(self) -> dict[str, BucketUsage]:
         """Per-bucket used / limit (after budget) / remaining for the current PT day."""
