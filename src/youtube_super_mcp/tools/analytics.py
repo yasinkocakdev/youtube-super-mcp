@@ -32,7 +32,7 @@ REPLY_DESCRIPTION = (
     "confirmation_id valid for 10 minutes); comments outside your channel are refused. Show it to"
     " the user. Step 2: only after the user explicitly agrees, call again with the same "
     "comment_id, the identical text and the confirmation_id; the reply is then posted publicly "
-    "under the user's channel (50 quota units, single use; the preview uses 3). One reply per "
+    "under the user's channel (50 quota units, single use; the preview uses 2). One reply per "
     "call; no bulk or automatic replies. Needs ALLOW_YOUTUBE_WRITE=true and an OAuth login with "
     "write access (`youtube-super-mcp auth login --write`). Text: 1 to 10000 characters."
 )

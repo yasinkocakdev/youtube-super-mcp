@@ -16,7 +16,6 @@ from youtube_super_mcp.sources import oauth
 
 COMMENTS_URL = "https://www.googleapis.com/youtube/v3/comments"
 CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
-VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 MINE = "UCmyOwnChannel"
 OTHER = "UCsomeoneElse"
 ACCESS = "ya29.ACCESS_TOKEN_SECRET"
@@ -59,7 +58,7 @@ def deps(tmp_path, clock):
 
 def parent_response(**snippet):
     base = {"authorDisplayName": "Alice", "textDisplay": "Great video, how long did it take?"}
-    base.update(snippet, videoId=V)
+    base.update({"videoId": V, "channelId": MINE}, **snippet)
     return httpx.Response(200, json={"items": [{"id": CID, "snippet": base}]})
 
 
@@ -73,12 +72,8 @@ def items(*entries):
     return httpx.Response(200, json={"items": list(entries)})
 
 
-def mock_ownership(video_owner=MINE):
-    channels = respx.get(CHANNELS_URL).mock(return_value=items({"id": MINE}))
-    videos = respx.get(VIDEOS_URL).mock(
-        return_value=items({"id": V, "snippet": {"channelId": video_owner}})
-    )
-    return channels, videos
+def mock_ownership():
+    return respx.get(CHANNELS_URL).mock(return_value=items({"id": MINE}))
 
 
 def mock_google():
@@ -110,7 +105,7 @@ async def test_preview_makes_no_insert(deps):
     assert "publicly" in out.warning and "explicitly agree" in out.warning
     assert post.call_count == 0
     assert get.calls[0].request.url.params["id"] == CID
-    assert deps.ledger.usage()["general"]["used"] == 3
+    assert deps.ledger.usage()["general"]["used"] == 2
 
 
 @respx.mock
@@ -126,7 +121,7 @@ async def test_confirm_posts_once_and_records_quota(deps):
     assert req.url.params["part"] == "snippet"
     assert json.loads(req.content) == {"snippet": {"parentId": CID, "textOriginal": "Thanks!"}}
     assert req.headers["Authorization"] == f"Bearer {ACCESS}"
-    assert deps.ledger.usage()["general"]["used"] == 53
+    assert deps.ledger.usage()["general"]["used"] == 52
     assert deps.pending_actions == {}
 
 
@@ -278,26 +273,18 @@ def comment(**snippet):
 
 
 @respx.mock
-async def test_foreign_video_is_refused(deps):
+async def test_comment_on_another_channel_is_refused(deps):
     _, post = mock_google()
-    channels, videos = mock_ownership(video_owner=OTHER)
+    channels = mock_ownership()
+    respx.get(COMMENTS_URL).mock(return_value=comment(channelId=OTHER))
     error = await assert_refused(deps, post)
     assert "your own channel" in error.message
     assert channels.calls[0].request.url.params["mine"] == "true"
-    assert videos.calls[0].request.url.params["id"] == V
-    assert videos.calls[0].request.url.params["part"] == "snippet"
 
 
 @respx.mock
-async def test_video_owner_wins_over_comment_channel_id(deps):
-    _, post = mock_google()
-    mock_ownership(video_owner=OTHER)
-    respx.get(COMMENTS_URL).mock(return_value=comment(videoId=V, channelId=MINE))
-    await assert_refused(deps, post)
-
-
-@respx.mock
-async def test_channel_comment_on_own_channel_is_allowed(deps):
+async def test_comments_list_without_video_id_is_enough(deps):
+    # Google returns `videoId` only inside comment threads, never from comments.list.
     _, post = mock_google()
     respx.get(COMMENTS_URL).mock(return_value=comment(channelId=MINE))
     out = await replies.post_comment_reply(deps, CID, "Thanks!")
@@ -305,38 +292,24 @@ async def test_channel_comment_on_own_channel_is_allowed(deps):
     assert post.call_count == 0
 
 
-@pytest.mark.parametrize("snippet", [{"channelId": OTHER}, {}])
+@pytest.mark.parametrize("mine", [(), ({},), ({"id": None},)])
+@pytest.mark.parametrize("snippet", [{"videoId": V}, {"channelId": None}, {"channelId": MINE}])
 @respx.mock
-async def test_comment_without_video_and_not_ours_is_refused(deps, snippet):
+async def test_unknown_ownership_is_refused(deps, mine, snippet):
     _, post = mock_google()
+    respx.get(CHANNELS_URL).mock(return_value=items(*mine))
     respx.get(COMMENTS_URL).mock(return_value=comment(**snippet))
     await assert_refused(deps, post)
 
 
-@pytest.mark.parametrize(
-    ("url", "response"),
-    [
-        (CHANNELS_URL, items()),
-        (VIDEOS_URL, items()),
-        (VIDEOS_URL, items({"id": V, "snippet": {}})),
-    ],
-)
 @respx.mock
-async def test_unknown_ownership_is_refused(deps, url, response):
-    _, post = mock_google()
-    respx.get(url).mock(return_value=response)
-    await assert_refused(deps, post)
-
-
-@pytest.mark.parametrize("url", [CHANNELS_URL, VIDEOS_URL])
-@respx.mock
-async def test_ownership_api_error_is_refused(deps, url, monkeypatch):
+async def test_ownership_api_error_is_refused(deps, monkeypatch):
     async def no_sleep(_):
         pass
 
     monkeypatch.setattr(oauth, "RETRY_SLEEP", no_sleep)
     _, post = mock_google()
-    respx.get(url).mock(return_value=httpx.Response(503))
+    respx.get(CHANNELS_URL).mock(return_value=httpx.Response(503))
     await assert_refused(deps, post, ErrorCode.UPSTREAM_ERROR)
 
 

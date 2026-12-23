@@ -23,7 +23,6 @@ from youtube_super_mcp.sources.oauth import SCOPE_WRITE, authorized_json, get_ac
 
 COMMENTS_URL = "https://www.googleapis.com/youtube/v3/comments"
 CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
-VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 QUOTA_COST = 50
 MAX_TEXT = 10_000
 MAX_SHOWN = 1_000
@@ -104,32 +103,21 @@ def _validate(comment_id: str, text: str) -> str:
 
 
 async def _require_own_channel(deps: Deps, snippet: dict[str, Any]) -> None:
-    """Refuse unless the comment sits on the signed-in channel; unknown counts as not ours."""
+    """Refuse unless the comment sits on the signed-in channel; unknown counts as not ours.
 
-    async def channel_ids(url: str, method: str, params: dict[str, str]) -> list[str]:
-        body = await authorized_json(
-            deps,
-            "GET",
-            url,
-            subject="the channel ownership check",
-            params=params,
-            quota_method=method,
-            required_scope=SCOPE_WRITE,
-        )
-        found = body.get("items") or []
-        if method == "channels.list":
-            return [str(i["id"]) for i in found if i.get("id")]
-        return [str(c) for i in found if (c := i.get("snippet", {}).get("channelId"))]
-
-    mine = await channel_ids(CHANNELS_URL, "channels.list", {"part": "id", "mine": "true"})
-    video_id = snippet.get("videoId")
-    if video_id:
-        owners = await channel_ids(
-            VIDEOS_URL, "videos.list", {"part": "snippet", "id": str(video_id)}
-        )
-    else:  # a comment on the channel itself, not on a video
-        owners = [str(snippet["channelId"])] if snippet.get("channelId") else []
-    if not owners or owners[0] not in mine:
+    `snippet.channelId` is the owner of the commented video or post, not the comment's author.
+    """
+    body = await authorized_json(
+        deps,
+        "GET",
+        CHANNELS_URL,
+        subject="the channel ownership check",
+        params={"part": "id", "mine": "true"},
+        quota_method="channels.list",
+        required_scope=SCOPE_WRITE,
+    )
+    mine = {item["id"] for item in body.get("items") or [] if item.get("id")}
+    if snippet.get("channelId") not in mine:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
             "That comment is not on your own channel, or this could not be verified.",
