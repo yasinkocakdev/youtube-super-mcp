@@ -106,6 +106,13 @@ def _tracks_from_json(payload: Any) -> TrackListResult | None:
         return None
 
 
+def _stale_tracks(deps: Deps, key: tuple[str]) -> TrackListResult | None:
+    # A track list can be up to one list TTL older than a transcript fetched through it.
+    ttl = TRANSCRIPT_TTL_S + TRACKS_TTL_S
+    payload = get_cached(deps.db, "caption_tracks", key, ttl_s=ttl, now=_now())
+    return _tracks_from_json(payload) if payload is not None else None
+
+
 async def _track_list(
     deps: Deps, client: TimedTextClient, video_id: str, refresh: bool
 ) -> TrackListResult:
@@ -115,7 +122,17 @@ async def _track_list(
         hit = _tracks_from_json(payload) if payload is not None else None
         if hit is not None:
             return hit
-    tracks = await _network(deps, lambda: client.list_tracks(video_id))
+    try:
+        tracks = await _network(deps, lambda: client.list_tracks(video_id))
+    except YTSMError as exc:
+        # Blocked or offline: an expired list still leads to the cached transcripts.
+        unreachable = exc.code is ErrorCode.IP_BLOCKED or (
+            exc.code is ErrorCode.UPSTREAM_ERROR and exc.retryable
+        )
+        stale = None if refresh or not unreachable else _stale_tracks(deps, key)
+        if stale is None:
+            raise
+        return stale
     now = int(_now())
     put_cached(deps.db, "caption_tracks", key, _tracks_to_json(tracks, now), now=now)
     return TrackListResult(tracks, cached=False, fetched_at=now)

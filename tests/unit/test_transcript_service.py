@@ -352,3 +352,27 @@ async def test_refused_translation_does_not_trip_breaker_retry_or_cache(deps, ap
     with pytest.raises(YTSMError):
         await transcripts.load_transcript(deps, VID, translate_to="en")
     assert len([c for c in api.calls if c[0] == "fetch" and c[2]]) == 2
+
+
+@pytest.mark.parametrize(
+    "failure", [IpBlocked(VID), requests.exceptions.ConnectionError("offline")]
+)
+async def test_expired_track_list_does_not_hide_a_cached_transcript(deps, api, clock, failure):
+    api.add("en", generated=False)
+    await transcripts.load_transcript(deps, VID)
+    clock.t += 25 * 3600
+    api.list_errors = [failure] * 20
+    res = await transcripts.load_transcript(deps, VID)
+    assert res.cached is True and res.segments
+    with pytest.raises(YTSMError):
+        await transcripts.load_transcript(deps, VID, refresh=True)
+
+
+@pytest.mark.parametrize("failure", [TranscriptsDisabled(VID), VideoUnavailable(VID)])
+async def test_expired_track_list_is_not_used_when_youtube_says_no(deps, api, clock, failure):
+    api.add("en", generated=False)
+    await transcripts.load_transcript(deps, VID)
+    clock.t += 25 * 3600
+    api.list_errors = [failure] * 20
+    with pytest.raises(YTSMError):
+        await transcripts.load_transcript(deps, VID)
