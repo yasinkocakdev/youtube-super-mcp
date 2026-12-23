@@ -144,3 +144,16 @@ def test_interval_sample_past_the_last_frame_is_skipped(tmp_path):
     found = extract(source, tmp_path / "cache")
     assert [f.time_s for f in found.frames] == [0.0]
     assert extract(source, tmp_path / "cache").cached
+
+
+def test_truncated_video_is_an_error(tmp_path):
+    source = tmp_path / "v.mp4"
+    cmd = [
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=d=6:r=10:s=160x120",
+        "-g", "10", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(source),
+    ]  # fmt: skip
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, timeout=60)
+    data = source.read_bytes()
+    source.write_bytes(data[: len(data) * 6 // 10])
+    with pytest.raises(YTSMError):
+        extract(source, tmp_path / "cache")

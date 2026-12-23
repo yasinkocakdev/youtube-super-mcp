@@ -181,6 +181,25 @@ def _extract_one(ffmpeg: str, path: Path, t: float | None, width: int, out: Path
         )
 
 
+def _past_last_frame(ffprobe: str, path: Path, t: float) -> bool:
+    """True if the video stream provably ends before `t` (e.g. the audio is longer).
+
+    A damaged file or a failing probe is not proof: then the error of ffmpeg stands.
+    """
+    proc = _run(
+        [
+            ffprobe, "-v", "error", *files.MEDIA_INPUT, "-select_streams", "v:0",
+            "-read_intervals", f"{t:.3f}%", "-show_entries", "packet=pts_time",
+            "-of", "csv=p=0", str(path),
+        ],
+        _PROBE_TIMEOUT_S,
+    )  # fmt: skip
+    if proc.returncode != 0 or (proc.stderr or "").strip():
+        return False
+    found = [float(m) for m in re.findall(r"^-?\d+(?:\.\d+)?", proc.stdout, re.MULTILINE)]
+    return bool(found) and max(found) < t
+
+
 def _params_dir(
     mode: Mode, threshold: float, interval_s: float, max_frames: int, width: int
 ) -> str:
@@ -243,12 +262,13 @@ def extract(
     for t in times:
         index = len(items)
         out = directory / f"frame_{index:03d}_{round(t * 1000)}.jpg"
+        at = min(t, max(duration - 0.05, 0.0))
         try:
-            _extract_one(ffmpeg, path, min(t, max(duration - 0.05, 0.0)), max_width, out)
-        except _NoFrame:  # a sample can lie past the last video frame (e.g. longer audio)
-            if not items:
+            _extract_one(ffmpeg, path, at, max_width, out)
+        except _NoFrame:
+            if not items or not _past_last_frame(ffprobe, path, at):
                 raise
-            continue
+            break  # times ascend, so the rest lies past the last frame too
         items.append(Frame(index, t, out))
     manifest = {
         "duration_s": duration,
