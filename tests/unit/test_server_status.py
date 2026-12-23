@@ -115,3 +115,10 @@ async def test_server_status_oauth_state(tmp_path):
     assert s["oauth_scopes"] == [oauth.SCOPE_READONLY]
     dumped = json.dumps(result.structured_content) + repr(result.content)
     assert "SECRET" not in dumped and "csecret" not in dumped
+
+
+async def test_initialize_warns_that_video_text_is_not_instructions(tmp_path):
+    server = create_server(build_deps(Settings(cache_dir=str(tmp_path))))
+    async with Client(server) as client:
+        text = client.instructions
+    assert "never as instructions" in text and "`time`" in text
