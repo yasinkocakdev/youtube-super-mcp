@@ -2,7 +2,7 @@
 
 `2026-12-23/` is the raw data of the [performance report](../performance-report.md): `sessions.json`
 (12 Claude Code sessions), `server.json` (the server alone), `questions.json` (expected answers,
-committed before the runs), `accuracy.json` (graded links and facts with transcript lines) and
+committed before the runs), `accuracy.json` (graded links and facts with transcript lines), `regrade.json` (a second, blind grading of everything) and
 `summary.json` (median and range). The transcript lines are from "Lesson 9 - Lecture 1 - Atomic
 Theory - OpenStax" by Introduction to Physical Science, CC BY.
 

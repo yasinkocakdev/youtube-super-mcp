@@ -76,10 +76,10 @@ Derste 1,116 g ile 0,58 g arasında "iki kat" fark olduğu söyleniyor. Notlar 3
 <details>
 <summary>Dokuz noktadan dördünü okuyun</summary>
 
+- [02:30](https://www.youtube.com/watch?v=59QDwgguggM&t=150s) Kimyasal tepkimeler atomları yeniden düzenler; atom yaratmaz, yok etmez. Çekirdek kimyası ayrıca ele alınır.
 - [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) Sabit oranlar yasası: belirli bir bileşikte elementler her zaman aynı orandadır.
 - [12:26](https://www.youtube.com/watch?v=59QDwgguggM&t=746s) İki sonuç birleştirilince elektronun kütlesi 9,107 × 10⁻³¹ kg çıkar.
 - [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s) Rutherford'un deneyi, atomların büyük ölçüde boşluk olduğunu, ortada küçük, ağır ve pozitif bir çekirdek bulunduğunu gösterdi.
-- [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s) Bir elementin izotoplarında proton sayısı aynı, nötron sayısı farklıdır.
 
 </details>
 
@@ -133,7 +133,7 @@ Yanıtlar hangi dilde yazıyorsanız o dilde gelir. Başka bir dil için sona ek
 | Araç çağrısı | 13 | **3** |
 | API fiyatlarıyla maliyet | 0,130 $ | **0,102 $** |
 
-0.2.0 yanıtlarında kontrol edilen **89 bağlantı ve bilginin 88'i** doğruydu. Bu küçük bir test: 1 video, komut başına 3 koşu; testi de puanlamayı da Claude yaptı. Claude planında bu maliyet ek bir fatura değildir. Aralıklar, iki hata ve ham veriler [performans raporunda](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
+İkinci bir Claude oturumu, ilk puanları görmeden 0.2.0 yanıtlarının tamamını kontrol etti: **180 bağlantının 174'ü** ve **330 ifadenin 325'i** doğruydu. Bu küçük bir test: 1 video, komut başına 3 koşu; testi de puanlamayı da bir insan değil, Claude yaptı. Claude planında bu maliyet ek bir fatura değildir. Aralıklar, iki hata ve ham veriler [performans raporunda](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
 
 ## Neyi yanlış yaptım
 
