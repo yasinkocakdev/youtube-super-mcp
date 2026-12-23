@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import shutil
 import sqlite3
+import sys
 import time
 from collections.abc import Iterator
 from importlib import resources
@@ -81,13 +84,7 @@ def _migrate(conn: sqlite3.Connection, version: int, sql: str) -> None:
         raise
 
 
-def open_db(cache_dir: str | Path) -> sqlite3.Connection:
-    """Open (creating if needed) the cache database and apply pending migrations."""
-    directory = Path(cache_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(
-        directory / DB_FILENAME, timeout=BUSY_TIMEOUT_S, check_same_thread=False
-    )
+def _prepare(conn: sqlite3.Connection) -> None:
     _enable_wal(conn)
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute(
@@ -99,7 +96,78 @@ def open_db(cache_dir: str | Path) -> sqlite3.Connection:
     for version, sql in _migrations():
         if version not in applied:
             _migrate(conn, version, sql)
-    return conn
+
+
+def _is_damaged(exc: sqlite3.DatabaseError) -> bool:
+    """Not a database or malformed; never "locked", "readonly" or a full disk."""
+    code = getattr(exc, "sqlite_errorcode", 0) & 0xFF
+    return code in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
+
+
+def _inode(path: Path) -> int | None:
+    try:
+        return path.stat().st_ino
+    except FileNotFoundError:
+        return None
+
+
+def _free_name(path: Path) -> Path:
+    stem = f"{path.name}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}"
+    target = path.with_name(stem)
+    number = 1
+    while target.exists():
+        number += 1
+        target = path.with_name(f"{stem}-{number}")
+    return target
+
+
+def _sibling(path: Path, suffix: str) -> Path:
+    return path.with_name(path.name + suffix)
+
+
+def _set_aside(path: Path, conn: sqlite3.Connection) -> None:
+    """Rename a damaged cache (never delete it: it holds the library and stats history)."""
+    target = _free_name(path)
+    # Copied while the connection is open: closing it can delete the -wal and -shm files.
+    for suffix in ("-wal", "-shm"):
+        with contextlib.suppress(FileNotFoundError):
+            shutil.copyfile(_sibling(path, suffix), _sibling(target, suffix))
+    conn.close()
+    path.replace(target)
+    for suffix in ("-wal", "-shm"):
+        _sibling(path, suffix).unlink(missing_ok=True)
+    print(
+        f"youtube-super-mcp: the cache database was damaged; it is kept as {target} "
+        "and a new one was created.",
+        file=sys.stderr,
+    )
+
+
+def _open(path: Path) -> sqlite3.Connection:
+    before = _inode(path)
+    conn = sqlite3.connect(path, timeout=BUSY_TIMEOUT_S, check_same_thread=False)
+    try:
+        _prepare(conn)
+        return conn
+    except sqlite3.DatabaseError as exc:
+        if not _is_damaged(exc) or before is None:
+            conn.close()
+            raise
+        # Another server may have replaced the file meanwhile: then just open the new one.
+        if _inode(path) == before:
+            _set_aside(path, conn)
+    except BaseException:
+        conn.close()
+        raise
+    conn.close()
+    return _open(path)
+
+
+def open_db(cache_dir: str | Path) -> sqlite3.Connection:
+    """Open (creating if needed) the cache database and apply pending migrations."""
+    directory = Path(cache_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    return _open(directory / DB_FILENAME)
 
 
 def _key_columns(table: str, key: tuple[str, ...]) -> tuple[str, ...]:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import sqlite3
 import sys
 from collections.abc import Sequence
 
@@ -28,7 +29,6 @@ from youtube_super_mcp.tools import (
 
 SERVER_NAME = "youtube-super-mcp"
 
-# T1-T3: import your tools module above and append it here.
 TOOL_MODULES = (status, video, transcript, search, subtitles, library, comments, media, analytics)
 
 
@@ -101,7 +101,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     if args.command == "auth":
         return _run_auth(args)
-    deps = build_deps(load_settings())
+    try:
+        settings = load_settings()
+        deps = build_deps(settings)
+    except ValueError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 2
+    except (OSError, sqlite3.Error) as exc:
+        print(
+            f"Configuration error: cannot use the cache folder {settings.cache_dir!r} ({exc}). "
+            "Set YTSM_CACHE_DIR to a writable folder.",
+            file=sys.stderr,
+        )
+        return 2
     create_server(deps).run("stdio")
     return 0
 

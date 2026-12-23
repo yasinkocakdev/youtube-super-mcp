@@ -125,3 +125,43 @@ def test_database_left_half_migrated_by_older_versions_opens(tmp_path):
     raw.close()
     conn = open_db(tmp_path)
     assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == len(_migrations())
+
+
+@pytest.mark.parametrize("damage", ["not_a_database", "malformed"])
+def test_damaged_cache_is_set_aside_and_replaced(tmp_path, capsys, damage):
+    path = tmp_path / "cache.sqlite3"
+    if damage == "not_a_database":
+        path.write_bytes(b"garbage " * 500)
+    else:
+        open_db(tmp_path).close()
+        data = bytearray(path.read_bytes())
+        data[100:4096] = b"\xff" * 3996  # header intact, schema page destroyed
+        path.write_bytes(bytes(data))
+    original = path.read_bytes()
+    (tmp_path / "cache.sqlite3-wal").write_bytes(b"old wal")
+    (tmp_path / "cache.sqlite3-shm").write_bytes(b"old shm")
+
+    conn = open_db(tmp_path)
+
+    put_cached(conn, "videos", ("v",), 1, now=1)
+    (kept,) = [
+        p for p in tmp_path.glob("cache.sqlite3.corrupt-*") if not p.name.endswith(("-wal", "-shm"))
+    ]
+    assert kept.read_bytes() == original
+    assert kept.with_name(kept.name + "-wal").read_bytes() == b"old wal"
+    assert kept.with_name(kept.name + "-shm").exists()
+    err = capsys.readouterr().err
+    assert kept.name in err and err.count("\n") == 1
+
+
+@pytest.mark.parametrize("message", ["database is locked", "attempt to write a readonly database"])
+def test_locked_or_readonly_cache_is_not_set_aside(tmp_path, monkeypatch, message):
+    open_db(tmp_path).close()
+
+    def fail(conn):
+        raise sqlite3.OperationalError(message)
+
+    monkeypatch.setattr(db, "_enable_wal", fail)
+    with pytest.raises(sqlite3.OperationalError):
+        open_db(tmp_path)
+    assert list(tmp_path.glob("*.corrupt-*")) == []
