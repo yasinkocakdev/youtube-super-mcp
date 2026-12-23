@@ -93,7 +93,7 @@ async def test_end_to_end_shape_and_ranking(server, fake):
     top = s["top"]
     assert [t["start"] for t in top][:2] == [90.0, 210.0]  # hook-heavy windows first
     assert top[0]["score"] >= top[1]["score"] >= top[2]["score"]
-    assert set(top[0]) == {"start", "end", "score", "signals", "text", "link"}
+    assert set(top[0]) == {"start", "end", "score", "signals", "text", "link", "time"}
     assert set(top[0]["signals"]) == {
         "words_per_min",
         "z_density",

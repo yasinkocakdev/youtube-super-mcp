@@ -12,10 +12,11 @@ from mcp.types import ToolAnnotations
 from pydantic import AfterValidator, BaseModel, Field
 
 from youtube_super_mcp.core.chunking import build_chunks
+from youtube_super_mcp.core.formats import clock
 from youtube_super_mcp.core.moments import WEIGHTS, cap_text, compute_windows, pick_top
 from youtube_super_mcp.core.search import search_segments
 from youtube_super_mcp.deps import Deps
-from youtube_super_mcp.models import OUTPUT_CHAR_CAP, Chunk, TranscriptMeta
+from youtube_super_mcp.models import OUTPUT_CHAR_CAP, Chunk, TimeLabel, TranscriptMeta
 from youtube_super_mcp.refs import parse_video_id, video_link
 from youtube_super_mcp.services import transcripts, videos
 
@@ -34,6 +35,7 @@ class SearchHitOut(BaseModel):
     text: str
     context: str
     link: str
+    time: TimeLabel
     score: float
 
 
@@ -78,12 +80,14 @@ class MomentWindowOut(BaseModel):
     signals: MomentSignalsOut
     text: str
     link: str
+    time: TimeLabel
 
 
 class ChapterStartOut(BaseModel):
     start: float
     title: str
     link: str
+    time: TimeLabel
 
 
 class GetMomentSignalsResult(BaseModel):
@@ -223,6 +227,7 @@ def register(server: MCPServer, deps: Deps) -> None:
                     text=h.text,
                     context=h.context,
                     link=video_link(video_id, h.start),
+                    time=clock(h.start),
                     score=round(h.score, 3),
                 )
                 for h in found[:limit]
@@ -433,11 +438,17 @@ def register(server: MCPServer, deps: Deps) -> None:
                     ),
                     text=cap_text(w.text),
                     link=video_link(video_id, w.start),
+                    time=clock(w.start),
                 )
                 for w in picked
             ],
             chapters=[
-                ChapterStartOut(start=c.start, title=c.title, link=video_link(video_id, c.start))
+                ChapterStartOut(
+                    start=c.start,
+                    title=c.title,
+                    link=video_link(video_id, c.start),
+                    time=clock(c.start),
+                )
                 for c in chapters
             ],
             weights=WEIGHTS,

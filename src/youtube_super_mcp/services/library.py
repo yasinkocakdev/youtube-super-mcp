@@ -6,9 +6,11 @@ import time
 
 from pydantic import BaseModel
 
+from youtube_super_mcp.core.formats import clock
 from youtube_super_mcp.core.fts_query import build_match, fold_for_index
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.models import TimeLabel
 from youtube_super_mcp.refs import parse_video_id, video_link
 from youtube_super_mcp.services.channels import list_videos
 from youtube_super_mcp.services.transcripts import Prefer, load_transcript
@@ -76,6 +78,7 @@ class LibraryHit(BaseModel):
     text: str
     snippet: str
     link: str
+    time: TimeLabel
 
 
 class VideoMatchCount(BaseModel):
@@ -360,6 +363,7 @@ def search_library(
             text=r[3],
             snippet=r[4],
             link=video_link(r[0], r[2]),
+            time=clock(r[2]),
         )
         for r in rows
     ]

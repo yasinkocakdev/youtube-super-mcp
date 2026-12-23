@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+# The label that belongs to a `link`, so callers never compute one from seconds.
+TimeLabel = Annotated[
+    str, Field(description="Start as m:ss or h:mm:ss; use it as the label of `link`.")
+]
 
 
 class Segment(BaseModel):
@@ -32,6 +37,7 @@ class Chunk(BaseModel):
     title: str | None = None
     text: str
     link: str
+    time: TimeLabel
 
 
 class Hit(BaseModel):

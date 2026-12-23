@@ -5,6 +5,7 @@ from __future__ import annotations
 import bisect
 import math
 
+from youtube_super_mcp.core.formats import clock
 from youtube_super_mcp.models import Chapter, Chunk, Segment
 from youtube_super_mcp.refs import video_link
 
@@ -71,6 +72,7 @@ def _make_chunks(
                 title=chunk_title,
                 text=" ".join(s.text for s in part),
                 link=video_link(video_id, part[0].start),
+                time=clock(part[0].start),
             )
         )
     return chunks

@@ -30,9 +30,16 @@ def test_transcript_meta():
 
 
 def test_chunk_hit_chapter():
-    c = Chunk(index=0, start=0, end=10, text="t", link="https://www.youtube.com/watch?v=x&t=0s")
+    c = Chunk(
+        index=0,
+        start=0,
+        end=10,
+        text="t",
+        link="https://www.youtube.com/watch?v=x&t=0s",
+        time="00:00",
+    )
     assert c.title is None
-    assert set(c.model_dump()) == {"index", "start", "end", "title", "text", "link"}
+    assert set(c.model_dump()) == {"index", "start", "end", "title", "text", "link", "time"}
     h = Hit(start=1, text="a", context="b", link="l")
     assert set(h.model_dump()) == {"start", "text", "context", "link"}
     ch = Chapter(start=0, end=60, title="Intro")
