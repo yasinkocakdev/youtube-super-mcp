@@ -3,8 +3,11 @@ import hashlib
 import json
 import logging
 import os
+import socket
 import stat
 import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -76,9 +79,18 @@ def drive_redirect(announce_log, *, state_override=None, code="AUTHCODE"):
         target = (
             params["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code, "state": state})
         )
-        threading.Thread(target=lambda: urllib.request.urlopen(target, timeout=5).read()).start()
+        threading.Thread(target=lambda: browse(target)).start()
 
     return announce
+
+
+def browse(url):
+    """GET like a browser: return (status, page), also for error pages."""
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            return response.status, response.read().decode()
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read().decode()
 
 
 @respx.mock
@@ -131,6 +143,7 @@ async def test_login_rejects_state_mismatch(settings):
             write=False,
             open_browser=False,
             announce=drive_redirect([], state_override="forged"),
+            timeout=0.5,
         )
     assert exc.value.code == ErrorCode.OAUTH_REQUIRED
     assert "state" in exc.value.message
@@ -147,6 +160,7 @@ async def test_login_rejects_non_ascii_state_without_crashing(settings):
             write=False,
             open_browser=False,
             announce=drive_redirect([], state_override="sahte-ş"),
+            timeout=0.5,
         )
     assert exc.value.code == ErrorCode.OAUTH_REQUIRED
     assert route.call_count == 0
@@ -158,6 +172,95 @@ async def test_login_times_out(settings):
             settings, write=False, open_browser=False, announce=lambda m: None, timeout=0.2
         )
     assert exc.value.code == ErrorCode.OAUTH_REQUIRED
+
+
+@pytest.fixture
+def idle_client():
+    """Open a connection that never sends a request (closed after 3 s so nothing hangs)."""
+    opened = []
+
+    def connect(port):
+        sock = socket.create_connection(("127.0.0.1", port), timeout=5)
+        timer = threading.Timer(3, sock.close)
+        timer.start()
+        opened.append((sock, timer))
+
+    yield connect
+    for sock, timer in opened:
+        timer.cancel()
+        sock.close()
+
+
+def redirect_of(message):
+    """(redirect_uri, state) from the announced sign-in URL, or None for other messages."""
+    if not message.startswith(oauth.AUTH_URL):
+        return None
+    params = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(message).query))
+    return params["redirect_uri"], params["state"]
+
+
+async def test_login_timeout_holds_with_idle_connection(settings, idle_client):
+    def announce(message):
+        if found := redirect_of(message):
+            idle_client(urllib.parse.urlsplit(found[0]).port)
+
+    started = time.monotonic()
+    with pytest.raises(YTSMError) as exc:
+        await oauth.login(settings, write=False, open_browser=False, announce=announce, timeout=0.3)
+    assert "timed out" in exc.value.message
+    assert time.monotonic() - started < 2
+
+
+@respx.mock
+async def test_login_idle_connection_does_not_block_the_redirect(settings, idle_client):
+    respx.post(oauth.TOKEN_URL).mock(return_value=token_response())
+    play = drive_redirect([])
+
+    def announce(message):
+        if found := redirect_of(message):
+            idle_client(urllib.parse.urlsplit(found[0]).port)
+            play(message)
+
+    started = time.monotonic()
+    await oauth.login(settings, write=False, open_browser=False, announce=announce, timeout=10)
+    assert time.monotonic() - started < 2
+
+
+@respx.mock
+async def test_login_ignores_callbacks_without_the_right_state(settings):
+    route = respx.post(oauth.TOKEN_URL).mock(return_value=token_response())
+    seen = []
+
+    def play(redirect_uri, state):
+        for query in (
+            "error=access_denied",
+            "error=access_denied&state=forged",
+            "code=EVIL",
+            "code=EVIL&state=forged",
+        ):
+            seen.append(browse(f"{redirect_uri}/?{query}"))
+        seen.append(browse(f"{redirect_uri}/?code=GOOD&state={state}"))
+
+    def announce(message):
+        if found := redirect_of(message):
+            threading.Thread(target=play, args=found).start()
+
+    await oauth.login(settings, write=False, open_browser=False, announce=announce, timeout=10)
+    assert [status for status, _ in seen] == [400, 400, 400, 400, 200]
+    assert all("Login failed" in page for _, page in seen[:4])
+    form = dict(urllib.parse.parse_qsl(route.calls[0].request.content.decode()))
+    assert form["code"] == "GOOD" and route.call_count == 1
+
+
+async def test_login_google_error_with_right_state_ends_the_wait(settings):
+    def announce(message):
+        if found := redirect_of(message):
+            target = f"{found[0]}/?error=access_denied&state={found[1]}"
+            threading.Thread(target=browse, args=(target,)).start()
+
+    with pytest.raises(YTSMError) as exc:
+        await oauth.login(settings, write=False, open_browser=False, announce=announce, timeout=10)
+    assert "access_denied" in exc.value.message
 
 
 async def test_login_needs_client_credentials(tmp_path):
@@ -280,7 +383,7 @@ async def test_required_scope_missing(deps, settings):
 async def test_logout_revokes_and_deletes(settings):
     write_token(settings, expires_at=1.0)
     route = respx.post(oauth.REVOKE_URL).mock(return_value=httpx.Response(200))
-    assert await oauth.logout(settings) is True
+    assert await oauth.logout(settings) == (True, True)
     assert not os.path.exists(settings.token_path)
     assert route.call_count == 1
     body = dict(urllib.parse.parse_qsl(route.calls[0].request.content.decode()))
@@ -292,9 +395,17 @@ async def test_logout_revokes_and_deletes(settings):
 async def test_logout_deletes_even_if_revoke_fails(settings):
     write_token(settings, expires_at=1.0)
     respx.post(oauth.REVOKE_URL).mock(return_value=httpx.Response(400))
-    await oauth.logout(settings)
+    assert await oauth.logout(settings) == (True, False)
     assert not os.path.exists(settings.token_path)
 
 
 async def test_logout_without_token(settings):
-    assert await oauth.logout(settings) is False
+    assert await oauth.logout(settings) == (False, False)
+
+
+@respx.mock
+async def test_logout_network_error_is_not_reported_as_revoked(settings):
+    write_token(settings, expires_at=1.0)
+    respx.post(oauth.REVOKE_URL).mock(side_effect=httpx.ConnectError("boom"))
+    assert await oauth.logout(settings) == (True, False)
+    assert not os.path.exists(settings.token_path)

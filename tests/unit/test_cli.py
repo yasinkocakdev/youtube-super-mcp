@@ -96,11 +96,27 @@ def test_status_logged_out(capsys):
 
 def test_logout(monkeypatch, capsys):
     async def fake_logout(settings):
-        return True
+        return oauth.LogoutResult(removed=True, revoked=True)
 
     monkeypatch.setattr(oauth, "logout", fake_logout)
     assert server.main(["auth", "logout"]) == 0
-    assert "logged out" in capsys.readouterr().out.lower()
+    out = capsys.readouterr().out
+    assert "logged out" in out.lower() and "myaccount" not in out
+
+
+def test_logout_unconfirmed_revocation_is_said(monkeypatch, capsys):
+    async def fake_logout(settings):
+        return oauth.LogoutResult(removed=True, revoked=False)
+
+    monkeypatch.setattr(oauth, "logout", fake_logout)
+    assert server.main(["auth", "logout"]) == 0
+    out = capsys.readouterr().out
+    assert "did not confirm" in out and "https://myaccount.google.com/permissions" in out
+
+
+def test_logout_without_login(capsys):
+    assert server.main(["auth", "logout"]) == 0
+    assert "not logged in" in capsys.readouterr().out.lower()
 
 
 def test_unknown_command_exits_nonzero():
