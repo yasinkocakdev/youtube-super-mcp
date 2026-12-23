@@ -376,3 +376,13 @@ async def test_expired_track_list_is_not_used_when_youtube_says_no(deps, api, cl
     api.list_errors = [failure] * 20
     with pytest.raises(YTSMError):
         await transcripts.load_transcript(deps, VID)
+
+
+@pytest.mark.parametrize("empty_list", [False, True])
+async def test_no_transcript_hint_points_to_local_transcription(deps, api, empty_list):
+    if not empty_list:
+        api.list_errors = [TranscriptsDisabled(VID)]
+    with pytest.raises(YTSMError) as exc:
+        await transcripts.load_transcript(deps, VID)
+    assert exc.value.code is ErrorCode.NO_TRANSCRIPT
+    assert "transcribe_local" in exc.value.hint and "later" not in exc.value.hint

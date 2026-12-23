@@ -38,6 +38,10 @@ Kind = Literal["manual", "auto"]
 Prefer = Literal["manual", "auto", "any"]
 
 REQUEST_TIMEOUT_S = 15.0
+_NO_CAPTIONS_HINT = (
+    "If you have the audio or video file (content you have the rights to), transcribe it "
+    "with transcribe_local; otherwise try another video."
+)
 
 
 @dataclass(frozen=True)
@@ -161,7 +165,7 @@ def map_exception(video_id: str, exc: Exception) -> Exception:
         return YTSMError(
             ErrorCode.NO_TRANSCRIPT,
             f"Video {video_id} has no captions (the uploader disabled them or none exist).",
-            "Try another video. Transcribing the audio locally is a later feature.",
+            _NO_CAPTIONS_HINT,
         )
     if isinstance(exc, NotTranslatable | TranslationLanguageNotAvailable):
         return YTSMError(
@@ -243,7 +247,7 @@ class TimedTextClient:
             raise YTSMError(
                 ErrorCode.NO_TRANSCRIPT,
                 f"Video {video_id} has no caption tracks.",
-                "Try another video. Transcribing the audio locally is a later feature.",
+                _NO_CAPTIONS_HINT,
             )
         self._listing = (video_id, raw)  # lets fetch_track skip a second listing request
         return [

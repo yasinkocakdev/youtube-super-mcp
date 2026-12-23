@@ -354,7 +354,7 @@ def register(server: MCPServer, deps: Deps) -> None:
             "never judges content: read the `top` windows (best first, no two closer than "
             "min_gap_s) and their neighbours via get_transcript start_s/end_s, then decide. "
             "Shorts are at most 60 s, so pick a 15-60 s span inside or around a window. "
-            "Cutting a clip needs a local video file (a later tool). Each window has a link "
+            "Cutting a clip needs a local video file (cut_clips). Each window has a link "
             "that jumps to it (&t=)."
         ),
         annotations=ToolAnnotations(

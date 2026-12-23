@@ -186,3 +186,11 @@ async def test_no_transcript_error_reaches_client(server, monkeypatch):
     monkeypatch.setattr(transcripts, "load_transcript", boom)
     r = await call(server, {"video": VID})
     assert r.is_error is True and "NO_TRANSCRIPT" in repr(r.content)
+
+
+async def test_description_names_cut_clips(tmp_path):
+    server = create_server(build_deps(Settings(cache_dir=str(tmp_path))))
+    async with Client(server) as client:
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+    description = tools["get_moment_signals"].description
+    assert "cut_clips" in description and "later" not in description
