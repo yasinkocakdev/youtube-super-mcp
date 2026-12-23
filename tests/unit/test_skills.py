@@ -195,3 +195,36 @@ def test_plugin_manifest_and_mcp_json():
     entry = market["plugins"][0]
     assert entry["name"] == plugin["name"] and entry["source"] == "./"
     assert entry["version"] == version
+
+
+# Both copies of every text: the skill body and its MCP prompt template.
+def body_of(name: str, kind: str) -> str:
+    if kind == "skill":
+        return parse_skill(SKILLS / name / "SKILL.md")[1]
+    prompts = ROOT / "src" / "youtube_super_mcp" / "prompts"
+    return (prompts / f"{PROMPT_OF[name]}.md").read_text(encoding="utf-8")
+
+
+def both(names):
+    return pytest.mark.parametrize(
+        ("name", "kind"), [(n, k) for n in names for k in ("skill", "prompt")]
+    )
+
+
+@pytest.mark.parametrize("name", SKILL_NAMES)
+def test_skill_and_prompt_bodies_are_identical(name):
+    def shared(kind):
+        paragraphs = body_of(name, kind).strip().split("\n\n")
+        kept = [
+            p
+            for p in paragraphs
+            if p != "{language_rule}" and not p.startswith("Write your answer in the user's")
+        ]
+        # Only the header differs: the skill has a title and $ARGUMENTS, the ask prompt
+        # spells out the video and the question.
+        skip = 2 if kind == "skill" else 1
+        if kind == "prompt" and name == "yt-ask":
+            skip = 2
+        return kept[skip:]
+
+    assert shared("skill") == shared("prompt")
