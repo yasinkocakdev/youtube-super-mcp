@@ -44,7 +44,7 @@ A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) o
 - Without an API key, the `get_video_info` result (title, channel, thumbnail) is cached for 1 hour. It is ignored once a key is set.
 - If YouTube cannot be reached or blocks you, an expired caption list is still used, so cached transcripts keep working.
 - `cut_clips` and `export_subtitles` do not write through symbolic links. `cut_clips` never replaces the source video or the subtitles file.
-- `download_media` saves audio as `<id>.audio.<ext>` and video as `<id>.<ext>`.
+- `download_media` saves audio as `<id>.audio.<ext>` and video as `<id>.<ext>` (`<id>.video.<ext>` if an audio file from an older version has that name).
 - The local media tools refuse playlist files (HLS, DASH, concat lists and the like).
 
 ## Skills and slash commands

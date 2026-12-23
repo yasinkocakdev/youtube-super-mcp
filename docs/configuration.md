@@ -14,7 +14,7 @@ Set these as environment variables or in your MCP client's `env` block. See [.en
 | `ALLOW_YOUTUBE_WRITE` | `false` | Allow writing to YouTube (comment replies). Each write requires a second, confirmed call. |
 | `YTSM_CACHE_DIR` | platform cache dir (macOS: `~/Library/Caches/youtube-super-mcp`) | Where the cache lives. |
 | `YTSM_QUOTA_BUDGET` | `100` | Percent (1-100) of the daily API quota this server may use. |
-| `YTSM_PROXY_URL` | empty | Optional HTTP(S) proxy for all of the server's YouTube and Google API requests, not only transcripts. `download_media` does not use it. Used only if set. |
+| `YTSM_PROXY_URL` | empty | Optional HTTP(S) proxy for all of the server's YouTube and Google API requests, not only transcripts, and for `download_media`. Used only if set. |
 | `YTSM_TIMEDTEXT_RPS` | `1.0` | Max transcript requests per second. |
 | `YOUTUBE_OAUTH_CLIENT_ID` | empty | OAuth client ID for your own channel (Desktop app type). |
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | empty | OAuth client secret. |
