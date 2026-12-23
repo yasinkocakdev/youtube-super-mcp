@@ -268,3 +268,13 @@ def test_translate_never_overwrites_without_asking(name, kind):
     assert "ask the user whether to overwrite" in text
     assert "`append=true`" in text
     assert "`overwrite=true` for the first batch" not in text
+
+
+@both(["yt-comments"])
+def test_comment_sample_is_sized_and_counted_honestly(name, kind):
+    text = body_of(name, kind)
+    assert 'mode "top" and limit 100' in text
+    assert "limit 300" not in text
+    assert "distinct comments you actually received" in text
+    assert "`scanned` only says how far the question filter looked" in text
+    assert "questions scanned" not in text
