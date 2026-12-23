@@ -370,15 +370,26 @@ def search_library(
     counts: dict[str, VideoMatchCount] = {}
     for r in rows:
         counts.setdefault(r[0], VideoMatchCount(video_id=r[0], title=r[1], total_matches=r[5]))
+    matched = int(
+        deps.db.execute(
+            "SELECT count(DISTINCT video_id) FROM transcript_fts "  # noqa: S608
+            f"WHERE transcript_fts MATCH ?{video_filter}",
+            params[:-2],
+        ).fetchone()[0]
+    )
+    if matched > len(counts):
+        summary = f"{len(hits)} hit(s) shown from {len(counts)} of {matched} matching video(s)."
+    else:
+        summary = f"{len(hits)} hit(s) in {matched} video(s)."
     return SearchResult(
         query=query,
         hits=hits,
         videos=list(counts.values()),
-        videos_matched=len(counts),
+        videos_matched=matched,
         library=[],
         library_size=size,
         message=(
-            f"{len(hits)} hit(s) in {len(counts)} video(s)."
+            summary
             if hits
             else "No matches. Try fewer words, a prefix like word*, or check the library "
             "with an empty query."

@@ -302,3 +302,11 @@ async def test_migration_gap_applies(tmp_path):
     assert 4 in versions
     assert isinstance(conn, sqlite3.Connection)
     conn.execute("SELECT count(*) FROM library_videos")
+
+
+async def test_videos_matched_counts_beyond_the_returned_hits(deps, fakes):
+    await library.index_videos(deps, video_refs=[A, B])
+    res = library.search_library(deps, "transformer", limit=1)
+    assert len(res.hits) == 1 and res.videos_matched == 2
+    assert res.message == "1 hit(s) shown from 1 of 2 matching video(s)."
+    assert library.search_library(deps, "transformer", video_ids=[A]).videos_matched == 1
