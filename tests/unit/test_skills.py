@@ -259,3 +259,12 @@ def test_shorts_reads_only_the_chosen_windows(name, kind):
     assert "Do not read the whole transcript" in text
     assert "`start` and `end` of segments" in text
     assert "same timeline" in text
+
+
+@both(["yt-translate"])
+def test_translate_never_overwrites_without_asking(name, kind):
+    text = body_of(name, kind)
+    assert "first batch without `overwrite`" in text
+    assert "ask the user whether to overwrite" in text
+    assert "`append=true`" in text
+    assert "`overwrite=true` for the first batch" not in text
