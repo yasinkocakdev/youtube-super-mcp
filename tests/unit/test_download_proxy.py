@@ -81,3 +81,14 @@ def test_errors_never_show_the_proxy_password(ydl, tmp_path, error):
     with pytest.raises(YTSMError) as e:
         download.fetch(VID, "audio", tmp_path, 60, PROXY)
     assert "s3cr" not in str(e.value)
+
+
+@pytest.mark.parametrize(
+    ("password", "shown"),
+    [("s3cr%2fx", "s3cr%2Fx"), ("s3cr x", "s3cr%20x"), ("s3cr%2Fx", "s3cr/x")],
+)
+def test_re_encoded_passwords_are_hidden_too(ydl, tmp_path, password, shown):
+    ydl["error"] = f"proxy said no to {shown}"
+    with pytest.raises(YTSMError) as e:
+        download.fetch(VID, "audio", tmp_path, 60, f"http://alice:{password}@proxy.example:8080")
+    assert "s3cr" not in str(e.value)

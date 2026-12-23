@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.media import files
@@ -194,9 +195,10 @@ def _hide_proxy(text: str, proxy_url: str | None) -> str:
         return text
     userinfo = proxy_url.split("://", 1)[-1].rpartition("@")[0]
     password = userinfo.partition(":")[2]
-    for secret in (proxy_url, userinfo, password, unquote(password)):
-        if secret:
-            text = text.replace(secret, "***")
+    plain = unquote(password)
+    for secret in (proxy_url, userinfo, password, plain, quote(plain, safe=""), quote(plain)):
+        if secret:  # case is ignored because "%2f" and "%2F" are the same
+            text = re.sub(re.escape(secret), "***", text, flags=re.IGNORECASE)
     return text
 
 
