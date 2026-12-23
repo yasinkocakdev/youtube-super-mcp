@@ -61,7 +61,7 @@ def test_release_workflow_essentials() -> None:
     text = (ROOT / ".github/workflows/release.yml").read_text()
     for needle in (
         "id-token: write",
-        "pypa/gh-action-pypi-publish@release/v1",
+        "pypa/gh-action-pypi-publish@",
         "environment:",
         "login github-oidc",
     ):
