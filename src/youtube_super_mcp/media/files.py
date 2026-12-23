@@ -12,9 +12,21 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 
 # Local files only, and only real media containers: a playlist (concat, HLS, DASH, SDP) named
 # like a video would otherwise make ffmpeg read other files.
-_MEDIA_FORMATS = "mov,mp4,matroska,webm,avi,mp3,wav,w64,flac,ogg,aac,mpegts,mpeg,flv,asf"
+_MEDIA_FORMATS = (
+    "mov,mp4,matroska,webm,avi,mp3,wav,w64,flac,ogg,aac,mpegts,mpeg,flv,asf,"
+    "aiff,caf,ac3,eac3,wv,tta,au,amr"
+)
 MEDIA_INPUT = ("-protocol_whitelist", "file", "-format_whitelist", _MEDIA_FORMATS)
 IMAGE_INPUT = ("-protocol_whitelist", "file", "-format_whitelist", "image2,jpeg_pipe")
+_SHOWN_CHARS = 1000
+
+
+def shown(value: object) -> str:
+    """`value` as text for a message, with the middle of a huge one cut out."""
+    text = str(value)
+    if len(text) <= _SHOWN_CHARS:
+        return text
+    return f"{text[: _SHOWN_CHARS // 2]}...{text[-_SHOWN_CHARS // 2 :]}"
 
 
 def user_path(raw: str) -> Path:
@@ -37,7 +49,9 @@ def fs_error(exc: Exception, path: Path | str, action: str) -> YTSMError:
     if isinstance(exc, UnicodeDecodeError):
         reason = "the file is not valid UTF-8"
         hint = "Save it as UTF-8 or choose another file."
-    return YTSMError(ErrorCode.INVALID_ARGUMENT, f"Cannot {action} {str(path)!r}: {reason}.", hint)
+    return YTSMError(
+        ErrorCode.INVALID_ARGUMENT, f"Cannot {action} {shown(path)!r}: {shown(reason)}.", hint
+    )
 
 
 def input_refused(stderr: str) -> YTSMError | None:
@@ -46,7 +60,7 @@ def input_refused(stderr: str) -> YTSMError | None:
         return None
     return YTSMError(
         ErrorCode.INVALID_ARGUMENT,
-        "This file is not a supported media file (playlists and similar formats are refused).",
+        "This file is not a supported media format (playlists are refused).",
         "Pass a real video or audio file, not a playlist or a renamed text file.",
     )
 

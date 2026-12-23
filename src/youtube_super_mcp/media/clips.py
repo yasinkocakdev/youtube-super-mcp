@@ -10,6 +10,7 @@ import math
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
@@ -176,7 +177,7 @@ def validate_clips(clips: Sequence[ClipSpec], duration_s: float | None = None) -
                 f"Clip {i}: need 0 <= start < end, got start={c.start}, end={c.end}.",
                 "Use seconds from the start of the video.",
             )
-        length = c.end - c.start
+        length = round(c.end - c.start, 3)  # 1.001 - 0.001 is 0.9999999999999999
         if not MIN_CLIP_S <= length <= MAX_CLIP_S:
             raise _bad(
                 f"Clip {i}: length {length:.1f} s is outside {MIN_CLIP_S:g} to {MAX_CLIP_S:g} s.",
@@ -274,23 +275,23 @@ def _check_targets(targets: Sequence[Path], inputs: Sequence[Path], overwrite: b
     for target in targets:
         if target.exists() and any(target.samefile(path) for path in inputs):
             raise _bad(
-                f"{str(target)!r} is the source or subtitles file itself.",
+                f"{files.shown(target)!r} is the source or subtitles file itself.",
                 "Choose another `output_dir` or label.",
             )
         if target.is_symlink():
             raise _bad(
-                f"{str(target)!r} is a symbolic link; clips are not written through links.",
+                f"{files.shown(target)!r} is a symbolic link; clips are not written through links.",
                 "Remove the link or choose another `output_dir`.",
             )
         if target.exists():
             if not overwrite:
                 raise _bad(
-                    f"{str(target)!r} already exists.",
+                    f"{files.shown(target)!r} already exists.",
                     "Pass overwrite=true or choose another `output_dir`.",
                 )
             if not target.is_file() or not os.access(target, os.W_OK):
                 raise _bad(
-                    f"{str(target)!r} is not a writable file.",
+                    f"{files.shown(target)!r} is not a writable file.",
                     "Choose another `output_dir` or label.",
                 )
 
@@ -312,11 +313,13 @@ def _cut_one(cmd_for: Callable[[Path], list[str]], target: Path, overwrite: bool
                 f"ffmpeg produced no file for clip {n}.",
                 "Check the clip times.",
             )
+        if overwrite and target.is_file():
+            temp.chmod(stat.S_IMODE(target.stat().st_mode))
         files.commit(temp, target, overwrite=overwrite)
         return size
     except FileExistsError:
         raise _bad(
-            f"{str(target)!r} already exists.",
+            f"{files.shown(target)!r} already exists.",
             "Pass overwrite=true or choose another `output_dir`.",
         ) from None
     except OSError as exc:

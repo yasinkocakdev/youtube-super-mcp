@@ -64,7 +64,7 @@ def _write(
     if path.suffix.lower() != f".{fmt}":
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"output_path {output_path!r} must end with .{fmt} for format={fmt}.",
+            f"output_path {files.shown(output_path)!r} must end with .{fmt} for format={fmt}.",
             f"Use a .{fmt} file name, or change `format`.",
         )
     if append and overwrite:
@@ -77,13 +77,13 @@ def _write(
         if not path.parent.is_dir():
             raise YTSMError(
                 ErrorCode.FILE_NOT_FOUND,
-                f"The folder {str(path.parent)!r} does not exist.",
+                f"The folder {files.shown(path.parent)!r} does not exist.",
                 "Create the folder or choose an existing one.",
             )
         if path.is_symlink():
             raise YTSMError(
                 ErrorCode.INVALID_ARGUMENT,
-                f"{str(path)!r} is a symbolic link; subtitles are not written through links.",
+                f"{files.shown(path)!r} is a link; subtitles are not written through links.",
                 "Pass the path of a regular file.",
             )
         if append:
@@ -99,7 +99,7 @@ def _append(path: Path, fmt: str, cues: list[subtitles.Cue]) -> None:
     if not path.is_file():
         raise YTSMError(
             ErrorCode.FILE_NOT_FOUND,
-            f"Cannot append: {str(path)!r} does not exist.",
+            f"Cannot append: {files.shown(path)!r} does not exist.",
             "Write the first batch with append=false, then append the rest.",
         )
     last = subtitles.last_cue_number(path.read_text(encoding="utf-8"))
@@ -125,13 +125,13 @@ def _create(path: Path, fmt: str, cues: list[subtitles.Cue], *, overwrite: bool)
     exists = path.exists()
     exists_error = YTSMError(
         ErrorCode.INVALID_ARGUMENT,
-        f"{str(path)!r} already exists.",
+        f"{files.shown(path)!r} already exists.",
         "Pass append=true to continue it or overwrite=true to replace it.",
     )
     if exists and not path.is_file():
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"{str(path)!r} is not a regular file.",
+            f"{files.shown(path)!r} is not a regular file.",
             "Pass the path of a file, not of a folder or device.",
         )
     if exists and not overwrite:

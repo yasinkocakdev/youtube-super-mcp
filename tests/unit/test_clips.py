@@ -468,3 +468,24 @@ def test_inputs_are_restricted_to_local_media(fake, source):
         before = cmd[: cmd.index("-i")] if "-i" in cmd else cmd
         assert before[before.index("-protocol_whitelist") + 1] == "file"
         assert "-format_whitelist" in before
+
+
+def test_overwrite_keeps_the_clip_mode(fake, source, tmp_path):
+    old = tmp_path / "01_a.mp4"
+    old.write_bytes(b"old")
+    old.chmod(0o600)
+    mode = old.stat().st_mode  # Windows only keeps the read-only bit
+    run_cut(source, [spec(0, 5)], output_dir=tmp_path, overwrite=True)
+    assert old.read_bytes() == b"mp4data"
+    assert old.stat().st_mode == mode
+
+
+@pytest.mark.parametrize(("start", "end"), [(0.001, 1.001), (76.1, 256.1)])
+def test_validate_length_edges_with_float_starts(start, end):
+    clips.validate_clips([spec(start, end)])
+
+
+def test_messages_do_not_echo_huge_paths(fake, source, tmp_path):
+    with pytest.raises(YTSMError) as e:
+        run_cut(source, [spec(0, 5)], output_dir=tmp_path / ("x" * 100_000))
+    assert len(e.value.message) < 1500

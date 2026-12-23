@@ -53,7 +53,7 @@ def extract(source: Path, cache: Path):
         source,
         mode="interval",
         threshold=0.3,
-        interval_s=1.5,
+        interval_s=1.0,
         max_frames=2,
         max_width=160,
         cache_dir=cache,
@@ -102,3 +102,45 @@ def test_playlist_posing_as_media_is_refused(tmp_path, read):
     assert e.value.code == ErrorCode.INVALID_ARGUMENT
     assert not list(tmp_path.glob("out/*"))
     assert not list(tmp_path.glob("cache/**/*.jpg"))
+
+
+@pytest.mark.parametrize("fmt", ["aiff", "caf", "au", "ac3", "eac3", "wv", "tta"])
+def test_self_contained_audio_under_another_name_is_accepted(tmp_path, fmt):
+    path = tmp_path / "a.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=1",
+         "-ac", "2", "-f", fmt, str(path)],
+        check=True,
+    )  # fmt: skip
+    whisper.check_input(path)
+
+
+def test_amr_is_accepted(tmp_path):
+    path = tmp_path / "a.wav"
+    path.write_bytes(b"#!AMR\n" + (b"\x3c" + bytes(31)) * 50)
+    whisper.check_input(path)
+
+
+async def test_transcription_refuses_a_playlist_before_the_engine(tmp_path, monkeypatch):
+    ran: list[Path] = []
+
+    def engine(path, model, language):
+        ran.append(path)
+        return whisper.RawResult(segments=[], language="en")
+
+    monkeypatch.setattr(whisper, "resolve_engine", lambda name: "mlx")
+    monkeypatch.setitem(whisper.RUNNERS, "mlx", engine)
+    with pytest.raises(YTSMError) as e:
+        await whisper.transcribe_file(
+            playlist(tmp_path), model="tiny", language=None, engine="auto"
+        )
+    assert e.value.code == ErrorCode.INVALID_ARGUMENT
+    assert "playlists are refused" in e.value.message
+    assert ran == []
+
+
+def test_interval_sample_past_the_last_frame_is_skipped(tmp_path):
+    source = make(tmp_path / "v.webm", video=True)  # 2.008 s long, last frame at 1.9 s
+    found = extract(source, tmp_path / "cache")
+    assert [f.time_s for f in found.frames] == [0.0]
+    assert extract(source, tmp_path / "cache").cached

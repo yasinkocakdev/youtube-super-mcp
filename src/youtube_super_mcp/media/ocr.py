@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 
 EngineName = Literal["ocrmac", "rapidocr"]
 
@@ -66,7 +67,7 @@ def _run_ocrmac(path: Path, languages: list[str] | None) -> OcrOutcome:
     except ValueError as exc:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"Apple Vision rejected ocr_languages {languages!r}: {exc}",
+            f"Apple Vision rejected ocr_languages {files.shown(languages)}: {files.shown(exc)}",
             "Use BCP-47 codes such as 'tr-TR' or 'en-US'.",
         ) from None
     # Vision boxes are [x, y, w, h] normalised with y measured from the bottom edge.
