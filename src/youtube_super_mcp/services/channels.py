@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
 import json
 import time
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
 from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
@@ -106,7 +107,8 @@ async def get_channel(deps: Deps, ref: str, *, refresh: bool = False) -> Channel
     if not refresh:
         payload = get_cached(deps.db, "channels", (lookup.key,), ttl_s=CHANNEL_TTL_S, now=now)
         if payload is not None:
-            return ChannelInfo.model_validate(payload).model_copy(update={"cached": True})
+            with contextlib.suppress(ValidationError):  # an unreadable row is a miss
+                return ChannelInfo.model_validate(payload).model_copy(update={"cached": True})
     info = _channel_from_item(await fetch_channel_item(deps, lookup))
     dump = info.model_dump()
     for key in {lookup.key, ChannelLookup("id", info.id).key}:

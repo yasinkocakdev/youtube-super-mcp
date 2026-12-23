@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import time
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
 from youtube_super_mcp.core.chapters import int_or_none
@@ -92,9 +93,10 @@ async def load_comments(
     if not refresh:
         payload = get_cached(deps.db, "comments", key, ttl_s=COMMENTS_TTL_S, now=now)
         if payload is not None:
-            return CommentsResult.model_validate(payload).model_copy(
-                update={"cached": True, "quota_units": 0}
-            )
+            with contextlib.suppress(ValidationError):  # an unreadable row is a miss
+                return CommentsResult.model_validate(payload).model_copy(
+                    update={"cached": True, "quota_units": 0}
+                )
 
     order: Literal["relevance", "time"] = "time" if mode == "recent" else "relevance"
     scan_cap = min(limit * SCAN_FACTOR, MAX_LIMIT)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
 from youtube_super_mcp.core.chapters import duration_or_none, int_or_none, parse_chapters
@@ -133,7 +133,10 @@ def _cached_info(deps: Deps, video_id: str, now: int) -> VideoInfo | None:
     payload = get_cached(deps.db, "videos", (video_id,), ttl_s=VIDEO_TTL_S, now=now)
     if payload is None:
         return None
-    info = VideoInfo.model_validate(payload)
+    try:
+        info = VideoInfo.model_validate(payload)
+    except ValidationError:
+        return None
     if info.source == "oembed" and (
         deps.settings.youtube_api_key is not None or now - info.fetched_at > OEMBED_TTL_S
     ):

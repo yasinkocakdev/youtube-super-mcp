@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import shutil
 import sqlite3
 import sys
@@ -12,6 +13,8 @@ from collections.abc import Iterator
 from importlib import resources
 from pathlib import Path
 from typing import Any
+
+_log = logging.getLogger(__name__)
 
 DB_FILENAME = "cache.sqlite3"
 BUSY_TIMEOUT_S = 10.0
@@ -182,24 +185,34 @@ def _key_columns(table: str, key: tuple[str, ...]) -> tuple[str, ...]:
 def get_cached(
     conn: sqlite3.Connection, table: str, key: tuple[str, ...], *, ttl_s: float, now: float
 ) -> Any | None:
-    """Return the decoded payload if present and younger than `ttl_s`, else None."""
+    """Return the decoded payload if present, readable and younger than `ttl_s`, else None."""
     columns = _key_columns(table, key)
     where = " AND ".join(f"{c} = ?" for c in columns)
     row = conn.execute(f"SELECT payload, fetched_at FROM {table} WHERE {where}", key).fetchone()  # noqa: S608
     if row is None or now - row[1] > ttl_s:
         return None
-    return json.loads(row[0])
+    try:
+        return json.loads(row[0])
+    except (ValueError, TypeError):
+        return None
 
 
 def put_cached(
     conn: sqlite3.Connection, table: str, key: tuple[str, ...], payload: Any, *, now: float
 ) -> None:
-    """Insert or replace the payload (JSON-encoded) for `key`, stamped with `now`."""
+    """Insert or replace the payload (JSON-encoded) for `key`, stamped with `now`.
+
+    A database that cannot be written (full, locked, read-only) is only logged: the caller
+    already has the result.
+    """
     columns = _key_columns(table, key)
     cols = ", ".join((*columns, "payload", "fetched_at"))
     marks = ", ".join("?" for _ in range(len(columns) + 2))
-    conn.execute(
-        f"INSERT OR REPLACE INTO {table} ({cols}) VALUES ({marks})",  # noqa: S608
-        (*key, json.dumps(payload, ensure_ascii=False), int(now)),
-    )
-    conn.commit()
+    values = (*key, json.dumps(payload, ensure_ascii=False), int(now))
+    try:
+        conn.execute(f"INSERT OR REPLACE INTO {table} ({cols}) VALUES ({marks})", values)  # noqa: S608
+        conn.commit()
+    except sqlite3.OperationalError as exc:
+        with contextlib.suppress(sqlite3.Error):
+            conn.rollback()
+        _log.warning("could not write to the cache (%s table): %s", table, exc)
