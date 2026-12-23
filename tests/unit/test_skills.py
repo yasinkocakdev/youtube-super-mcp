@@ -228,3 +228,13 @@ def test_skill_and_prompt_bodies_are_identical(name):
         return kept[skip:]
 
     assert shared("skill") == shared("prompt")
+
+
+@both([n for n in SKILL_NAMES if n not in ("yt-comments", "yt-translate")])
+def test_label_and_link_are_the_same_moment(name, kind):
+    text = body_of(name, kind)
+    assert "Label and link must be the same moment." in text
+    assert "set &t= to that time in seconds ([11:25] is 11*60+25 = 685)" in text
+    assert "with a `time` field, use its `time` as the label of its `link`" in text
+    assert "`link` values" not in text
+    assert "comes from the transcript line" not in text

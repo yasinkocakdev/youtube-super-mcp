@@ -136,7 +136,7 @@ async def test_ask_searches_first_and_cites(server):
     text = await render(server, "ask", {"video": VIDEO, "question": "What is the main claim?"})
     assert VIDEO in text
     assert "What is the main claim?" in text
-    assert text.index("search_transcript") < text.index("get_chunks")
+    assert text.index("search_transcript") < text.index("get_transcript")
     assert "start_s" in text
     assert "&t=" in text
 

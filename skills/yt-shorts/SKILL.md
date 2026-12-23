@@ -18,7 +18,7 @@ Steps:
 4. Pick 3 to 5 clips of 15 to 60 seconds. Each clip starts on a strong first sentence (the hook) and ends on a complete thought, never mid-sentence. Move the start and end to the nearest sentence boundary from the transcript.
 
 Output (Markdown), one entry per clip:
-- Start and end as timestamp links, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` to `[13:10](https://www.youtube.com/watch?v=VIDEO_ID&t=790s)` (use `link` values with the `&t=` parameter).
+- Start and end as timestamp links, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` to `[13:10](https://www.youtube.com/watch?v=VIDEO_ID&t=790s)`: &t= is the segment's `start` or `end` in whole seconds, the label that same second. Label and link must be the same moment. For a transcript line [mm:ss], set &t= to that time in seconds ([11:25] is 11*60+25 = 685). For a tool result with a `time` field, use its `time` as the label of its `link`.
 - A working title.
 - The hook line, quoted exactly from the transcript.
 - The on-screen caption text (a short line of 8 words or fewer).
