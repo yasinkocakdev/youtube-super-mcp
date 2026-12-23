@@ -23,7 +23,7 @@ DESCRIPTION = (
     "thread; `reply_count` is the true number. Each item has a `link` that opens the comment "
     "on YouTube. Comments turned off by the owner give the error COMMENTS_DISABLED. For an "
     "analysis (themes, sentiment, FAQ, reply drafts) use the `comment_insights` prompt or "
-    "/yt-yorumlar. This server never posts to YouTube. Set refresh=true to bypass the cache."
+    "/yt-comments. This server never posts to YouTube. Set refresh=true to bypass the cache."
 )
 
 _MODES = ("top", "recent", "questions")

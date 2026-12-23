@@ -43,10 +43,10 @@ _GET_DESCRIPTION = (
     "`start_s`/`end_s` restrict the call to a time window in seconds. This server never calls "
     "an LLM: summaries, translation beyond YouTube's own, answers and analysis are done by you "
     "(Claude) from the returned text. Each response says whether it came from the local cache; "
-    "pass refresh=true to re-download. Pick this when you need the raw timestamped text, a "
-    "specific time window (start_s/end_s), or srt/vtt output; for summaries, notes or Q&A over a "
-    "whole long video prefer get_chunks (chapter-aware pieces), and to find a phrase use "
-    "search_transcript."
+    "pass refresh=true to re-download. Pick this when you need the timestamped text (for "
+    "example a summary or notes that link many moments: read every page once and take the times "
+    "from the lines), a specific time window (start_s/end_s), or srt/vtt output; pick get_chunks "
+    "for chapter-aware pieces with one link per piece, and search_transcript to find a phrase."
 )
 
 

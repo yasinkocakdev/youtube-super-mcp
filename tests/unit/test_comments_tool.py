@@ -249,5 +249,5 @@ def test_description_mentions_essentials(tmp_path):
             return {t.name: t for t in (await client.list_tools()).tools}
 
     tool = asyncio.run(go())["get_comments"]
-    for word in ("YOUTUBE_API_KEY", "comment_insights", "/yt-yorumlar", "never posts", "5"):
+    for word in ("YOUTUBE_API_KEY", "comment_insights", "/yt-comments", "never posts", "5"):
         assert word in tool.description

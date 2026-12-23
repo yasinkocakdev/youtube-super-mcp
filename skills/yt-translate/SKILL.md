@@ -1,11 +1,11 @@
 ---
-name: yt-cevir
-description: Translate a YouTube video transcript into another language and output SRT with the original timestamps. Use for /yt-cevir <lang> <video> or when the user wants subtitles or a translation of a YouTube video. Takes a target language and a YouTube URL or ID.
+name: yt-translate
+description: Translate a YouTube video transcript into another language and output SRT with the original timestamps. Use for /yt-translate <lang> <video> or when the user wants subtitles or a translation of a YouTube video. Takes a target language and a YouTube URL or ID.
 ---
 
-# /yt-cevir
+# /yt-translate
 
-Translate a YouTube video's transcript. The arguments (`$ARGUMENTS`) are the target language followed by a YouTube URL or video ID, for example `/yt-cevir <lang> <video>`.
+Translate a YouTube video's transcript. The arguments (`$ARGUMENTS`) are the target language followed by a YouTube URL or video ID, for example `/yt-translate <lang> <video>`.
 
 You do the translating yourself. Never ask YouTube for a machine translation (do not use any translation option of the tools): YouTube almost always refuses it, so always fetch the original language and translate it here.
 

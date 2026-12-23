@@ -20,15 +20,28 @@ NEW_PROMPTS = (
     "shorts_plan",
 )
 EXPECTED_TOOLS = {
-    "recipe_card": ("get_video_info", "get_chunks", "get_transcript"),
-    "tutorial_steps": ("get_video_info", "get_chunks", "get_transcript"),
-    "code_extraction": ("get_video_info", "get_chunks", "get_transcript"),
-    "product_list": ("get_video_info", "get_chunks", "get_transcript"),
-    "sponsor_segments": ("get_video_info", "search_transcript", "get_transcript"),
-    "seo_pack": ("get_video_info", "get_chunks", "list_videos"),
-    "thumbnail_brief": ("get_video_info", "get_chunks"),
+    "recipe_card": ("get_video_info", "get_transcript", "search_transcript"),
+    "tutorial_steps": ("get_video_info", "get_transcript", "search_transcript"),
+    "code_extraction": ("get_video_info", "get_transcript", "search_transcript"),
+    "product_list": ("get_video_info", "get_transcript", "search_transcript"),
+    "sponsor_segments": ("get_video_info", "get_transcript", "search_transcript"),
+    "seo_pack": ("get_video_info", "get_transcript", "search_transcript", "list_videos"),
+    "thumbnail_brief": ("get_video_info", "get_transcript", "search_transcript"),
     "shorts_plan": ("get_video_info", "get_moment_signals", "get_transcript", "cut_clips"),
 }
+
+# Prompts that cite many moments: they read the timestamped transcript once, page by page.
+READS_WHOLE_TRANSCRIPT = (
+    "summary",
+    "notes",
+    "recipe_card",
+    "tutorial_steps",
+    "code_extraction",
+    "product_list",
+    "sponsor_segments",
+    "seo_pack",
+    "thumbnail_brief",
+)
 
 
 @pytest.fixture
@@ -81,10 +94,26 @@ async def test_exactly_thirteen_prompts_with_expected_arguments(server):
 async def test_summary_renders_workflow(server):
     text = await render(server, "summary", {"video": VIDEO})
     assert VIDEO in text
-    for tool in ("get_video_info", "get_chunks", "next_cursor"):
+    for tool in ("get_video_info", "get_transcript", "next_cursor"):
         assert tool in text
     assert "&t=" in text
     assert "user's language" in text
+
+
+@pytest.mark.parametrize("name", READS_WHOLE_TRANSCRIPT)
+async def test_timestamps_come_from_the_transcript_lines(server, name):
+    text = await render(server, name, {"video": VIDEO})
+    # One paged read of the timestamped text replaces a lookup call per cited moment.
+    assert '`get_transcript` and `format="text"`' in text
+    assert "cursor=<next_cursor>" in text
+    assert "Read every page" in text
+    assert "`get_chunks`" not in text
+    assert "&t=" in text
+    assert "Never invent a timestamp" in text
+    # search_transcript is only the fallback for a moment whose line is unclear.
+    assert text.index("`get_transcript`") < text.index("`search_transcript`")
+    assert text.count("`search_transcript`") == 1
+    assert "Only when you cannot tell which line" in text
 
 
 async def test_summary_language_is_used(server):
@@ -116,7 +145,7 @@ async def test_notes_renders_structure(server):
     text = await render(server, "notes", {"video": VIDEO, "language": "French"})
     assert VIDEO in text
     assert "French" in text
-    assert "get_chunks" in text
+    assert "get_transcript" in text
     assert "&t=" in text
 
 
@@ -187,7 +216,9 @@ async def test_sponsor_segments_has_english_and_turkish_cues(server):
         assert cue in text
     for cue in ("iş birliği", "indirim kodu", "açıklamadaki link", "reklam"):
         assert cue in text
-    assert text.index("search_transcript") < text.index("get_transcript")
+    # The cues are looked for while reading the transcript, not with one search per cue.
+    assert text.index("get_transcript") < text.index("sponsored by")
+    assert "once per cue" not in text
     for kind in ("sponsor", "affiliate", "self-promo"):
         assert kind in text
 

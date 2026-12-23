@@ -237,7 +237,7 @@ def test_blocked_translation_fetch_is_translation_unavailable(api):
     assert err.code is ErrorCode.TRANSLATION_UNAVAILABLE
     assert err.retryable is False
     assert "'en'" in err.message and "vid" in err.message
-    assert "translate_to" in err.hint and "yt-cevir" in err.hint
+    assert "translate_to" in err.hint and "yt-translate" in err.hint
 
 
 def test_blocked_plain_fetch_stays_ip_blocked(api):

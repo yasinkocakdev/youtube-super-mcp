@@ -1,11 +1,11 @@
 ---
-name: yt-sor
-description: Answer a question about a YouTube video using only its transcript, citing timestamp links. Use for /yt-sor <video> <question> or when the user asks what a given YouTube video says about something. Takes a YouTube URL or ID plus the question.
+name: yt-ask
+description: Answer a question about a YouTube video using only its transcript, citing timestamp links. Use for /yt-ask <video> <question> or when the user asks what a given YouTube video says about something. Takes a YouTube URL or ID plus the question.
 ---
 
-# /yt-sor
+# /yt-ask
 
-Answer a question about a YouTube video. The arguments (`$ARGUMENTS`) are a YouTube URL or video ID followed by the question, for example `/yt-sor <video> <question>`.
+Answer a question about a YouTube video. The arguments (`$ARGUMENTS`) are a YouTube URL or video ID followed by the question, for example `/yt-ask <video> <question>`.
 
 Answer only from the video's transcript, not from your own knowledge.
 
