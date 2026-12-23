@@ -16,6 +16,7 @@ from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.guards.retry import with_retry
 from youtube_super_mcp.models import Segment, TranscriptMeta, TranscriptResult
+from youtube_super_mcp.refs import shown
 from youtube_super_mcp.sources.timedtext import (
     TimedTextClient,
     TrackInfo,
@@ -160,7 +161,7 @@ def _read_cached_transcript(deps: Deps, key: tuple[str, str, str, str]) -> Trans
 def _language_not_available(
     video_id: str, languages: list[str] | None, tracks: list[TrackInfo]
 ) -> YTSMError:
-    wanted = ", ".join(languages) if languages else "(none given)"
+    wanted = shown(", ".join(languages)) if languages else "(none given)"
     return YTSMError(
         ErrorCode.LANGUAGE_NOT_AVAILABLE,
         f"Video {video_id} has no caption track in the requested language(s): {wanted}.",
@@ -183,7 +184,7 @@ def _check_translation(video_id: str, track: TrackInfo, target: str) -> None:
     if target not in codes:
         raise YTSMError(
             ErrorCode.LANGUAGE_NOT_AVAILABLE,
-            f"YouTube does not offer a translation to {target!r} for this track.",
+            f"YouTube does not offer a translation to {shown(target)!r} for this track.",
             f"Offered translation targets: {', '.join(codes)}. Pick one, or omit translate_to "
             "and translate the text yourself.",
         )

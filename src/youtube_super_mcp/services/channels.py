@@ -16,7 +16,13 @@ from youtube_super_mcp.cache.db import get_cached, put_cached
 from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
-from youtube_super_mcp.refs import ChannelLookup, parse_channel_ref, parse_playlist_id, video_link
+from youtube_super_mcp.refs import (
+    ChannelLookup,
+    parse_channel_ref,
+    parse_playlist_id,
+    shown,
+    video_link,
+)
 from youtube_super_mcp.services.videos import SHORT_MAX_S
 from youtube_super_mcp.sources.channels_api import (
     PAGE_SIZE,
@@ -161,7 +167,7 @@ def _rfc3339(name: str, value: str | None) -> str | None:
         return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     except (ValueError, OverflowError):
         raise _bad_arg(
-            f"{name} {value!r} is not an ISO 8601 date or time.",
+            f"{name} {shown(value)!r} is not an ISO 8601 date or time.",
             "Use e.g. 2026-01-31 or 2026-01-31T12:00:00Z.",
         ) from None
 
@@ -232,7 +238,7 @@ async def list_videos(
     """
     if source not in ("playlist", "channel", "search"):
         raise _bad_arg(
-            f"Unknown source {source!r}.", "Use source='playlist', 'channel' or 'search'."
+            f"Unknown source {shown(source)!r}.", "Use source='playlist', 'channel' or 'search'."
         )
     if not 1 <= limit <= MAX_LIMIT:
         raise _bad_arg(f"limit {limit} is out of range.", f"Use a limit from 1 to {MAX_LIMIT}.")
@@ -251,7 +257,9 @@ async def list_videos(
                 "Remove these options, or use source='search'.",
             )
     if order is not None and order not in SEARCH_ORDERS:
-        raise _bad_arg(f"Unknown order {order!r}.", f"Use one of {', '.join(SEARCH_ORDERS)}.")
+        raise _bad_arg(
+            f"Unknown order {shown(order)!r}.", f"Use one of {', '.join(SEARCH_ORDERS)}."
+        )
 
     published_after = _rfc3339("published_after", published_after)
     published_before = _rfc3339("published_before", published_before)

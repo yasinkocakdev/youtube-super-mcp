@@ -27,11 +27,16 @@ _HINT = (
 )
 
 
+def shown(value: str) -> str:
+    """A caller's value as an error message may repeat it: short and printable."""
+    short = value if len(value) <= 80 else value[:77] + "..."
+    return short.encode("utf-8", "backslashreplace").decode()
+
+
 def _invalid(ref: str) -> YTSMError:
-    shown = ref if len(ref) <= 80 else ref[:77] + "..."
     return YTSMError(
         ErrorCode.INVALID_VIDEO_REF,
-        f"Could not find a YouTube video ID in {shown!r}.",
+        f"Could not find a YouTube video ID in {shown(ref)!r}.",
         _HINT,
     )
 
@@ -114,14 +119,10 @@ class ChannelLookup:
         return f"{self.kind}:{self.value}"
 
 
-def _shown(ref: str) -> str:
-    return ref if len(ref) <= 80 else ref[:77] + "..."
-
-
 def _bad_channel(ref: str) -> YTSMError:
     return YTSMError(
         ErrorCode.INVALID_ARGUMENT,
-        f"Could not recognize a YouTube channel in {_shown(ref)!r}.",
+        f"Could not recognize a YouTube channel in {shown(ref)!r}.",
         _CHANNEL_HINT,
     )
 
@@ -153,7 +154,7 @@ def parse_channel_ref(ref: str) -> ChannelLookup:
     if first in ("c", "channel", "user") or len(segments) == 1:
         raise YTSMError(
             ErrorCode.NOT_FOUND,
-            f"The channel URL {_shown(ref)!r} uses a custom name the API cannot resolve.",
+            f"The channel URL {shown(ref)!r} uses a custom name the API cannot resolve.",
             "The API cannot resolve /c/ custom URLs; pass the @handle or the channel ID "
             "(UC...) from the channel page.",
         )
@@ -173,6 +174,6 @@ def parse_playlist_id(ref: str) -> str:
                     return value
     raise YTSMError(
         ErrorCode.INVALID_ARGUMENT,
-        f"Could not find a YouTube playlist ID in {_shown(ref)!r}.",
+        f"Could not find a YouTube playlist ID in {shown(ref)!r}.",
         _PLAYLIST_HINT,
     )

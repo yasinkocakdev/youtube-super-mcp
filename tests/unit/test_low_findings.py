@@ -9,6 +9,7 @@ import respx
 from mcp import Client
 from youtube_transcript_api import VideoUnplayable
 
+from tests.fixtures.fake_ytt import FakeApi
 from youtube_super_mcp.config import Settings, load_settings
 from youtube_super_mcp.core import formats
 from youtube_super_mcp.core.search import search_segments
@@ -17,7 +18,7 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Segment, TranscriptMeta, TranscriptResult
 from youtube_super_mcp.refs import parse_channel_ref, parse_playlist_id, parse_video_id
 from youtube_super_mcp.server import create_server
-from youtube_super_mcp.services import channels, library, transcripts, videos
+from youtube_super_mcp.services import channels, library, stats, transcripts, videos
 from youtube_super_mcp.sources import timedtext
 from youtube_super_mcp.sources.data_api import VIDEOS_URL
 
@@ -231,3 +232,36 @@ def test_lone_surrogate_in_library_query(tmp_path):
     with pytest.raises(YTSMError) as exc:
         library.search_library(make(tmp_path), "a\udcff")
     assert_code(exc, ErrorCode.INVALID_ARGUMENT)
+
+
+# --- echoed values -----------------------------------------------------------------------
+
+HUGE = "x" * 100_000
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda d: channels.list_videos(d, HUGE, "q"),
+        lambda d: channels.list_videos(d, "search", "q", order=HUGE),
+        lambda d: channels.list_videos(d, "search", "q", published_after=HUGE),
+        lambda d: stats.get_trending(d, HUGE),
+        lambda d: stats.get_trending(d, "US", HUGE),
+        lambda d: transcripts.load_transcript(d, VID, languages=[HUGE]),
+        lambda d: transcripts.load_transcript(d, VID, translate_to=HUGE),
+    ],
+    ids=["source", "order", "date", "region", "category", "languages", "translate_to"],
+)
+async def test_errors_do_not_echo_huge_values(tmp_path, monkeypatch, call):
+    api = FakeApi()
+    api.add("en", generated=False)
+    monkeypatch.setattr(timedtext, "_make_api", lambda proxy_url: api)
+    with pytest.raises(YTSMError) as exc:
+        await call(make(tmp_path))
+    assert len(str(exc.value)) < 1000
+
+
+def test_since_is_not_echoed_in_full(tmp_path):
+    with pytest.raises(YTSMError) as exc:
+        stats.history(make(tmp_path), [VID], HUGE)
+    assert len(str(exc.value)) < 1000

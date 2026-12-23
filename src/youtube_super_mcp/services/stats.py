@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
-from youtube_super_mcp.refs import parse_video_id, video_link
+from youtube_super_mcp.refs import parse_video_id, shown, video_link
 from youtube_super_mcp.services.videos import SHORT_MAX_S
 from youtube_super_mcp.sources.channels_api import fetch_video_details
 from youtube_super_mcp.sources.data_api import items_of
@@ -141,7 +141,7 @@ async def get_trending(
     region = region_code.strip()
     if not _REGION.fullmatch(region):
         raise _bad_arg(
-            f"region_code {region_code!r} is not a two-letter country code.",
+            f"region_code {shown(region_code)!r} is not a two-letter country code.",
             "Use an ISO 3166-1 alpha-2 code such as US, GB, DE or TR.",
         )
     region = region.upper()
@@ -152,7 +152,7 @@ async def get_trending(
     category = category_id.strip() if category_id else None
     if category is not None and not category.isdigit():
         raise _bad_arg(
-            f"category_id {category_id!r} is not a numeric category ID.",
+            f"category_id {shown(category)!r} is not a numeric category ID.",
             "Use a YouTube video category ID such as 10 (Music) or 20 (Gaming).",
         )
 
@@ -237,7 +237,7 @@ def parse_since(since: str) -> int:
         moment = datetime.fromisoformat(since.strip().replace("Z", "+00:00"))
     except ValueError:
         raise _bad_arg(
-            f"since {since!r} is not an ISO date or time.",
+            f"since {shown(since)!r} is not an ISO date or time.",
             "Use e.g. 2026-01-31 or 2026-01-31T12:00:00Z.",
         ) from None
     if moment.tzinfo is None:
