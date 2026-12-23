@@ -17,7 +17,7 @@ import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
-from pathlib import Path
+from pathlib import Path, PurePath
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.media import files
@@ -238,12 +238,12 @@ def _escape_filter_path(path: str) -> str:
     return re.sub(r"([\\',;\[\]])", r"\\\1", level1)  # filtergraph
 
 
-def build_filter(*, vertical: bool, subtitles: Path | None) -> str | None:
+def build_filter(*, vertical: bool, subtitles: PurePath | None) -> str | None:
     parts: list[str] = []
     if vertical:
         parts += ["crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'", "scale=1080:1920", "setsar=1"]
     if subtitles is not None:
-        parts.append(f"subtitles=filename={_escape_filter_path(str(subtitles))}")
+        parts.append(f"subtitles=filename={_escape_filter_path(subtitles.as_posix())}")
     return ",".join(parts) or None
 
 

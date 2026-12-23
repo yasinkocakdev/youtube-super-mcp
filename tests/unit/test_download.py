@@ -304,4 +304,4 @@ def test_output_dir_errors_are_clean(fake, tmp_path, name):
     with pytest.raises(YTSMError) as e:
         download.fetch(VID, "audio", tmp_path / name, 3600)
     assert e.value.code == ErrorCode.INVALID_ARGUMENT
-    assert str(tmp_path) in e.value.message
+    assert repr(str(tmp_path))[1:-1] in e.value.message  # paths are quoted with repr

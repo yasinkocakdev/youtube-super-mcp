@@ -1,5 +1,6 @@
 """The ffmpeg input restrictions against the real binaries (generated clips, no network)."""
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -73,7 +74,12 @@ def test_audio_types_are_accepted(tmp_path, ext):
     whisper.check_input(make(tmp_path / f"a.{ext}", video=False))
 
 
-@pytest.mark.parametrize("name", ["-dash.mp4", "Lesson: part 1.mp4", "concat:x.mp4"])
+_NAMES = ["-dash.mp4"]
+if os.name != "nt":  # no ":" in Windows file names
+    _NAMES += ["Lesson: part 1.mp4", "concat:x.mp4"]
+
+
+@pytest.mark.parametrize("name", _NAMES)
 def test_awkward_relative_names(tmp_path, monkeypatch, name):
     monkeypatch.chdir(tmp_path)
     make(tmp_path / name, video=True)

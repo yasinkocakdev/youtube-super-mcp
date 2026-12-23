@@ -210,7 +210,7 @@ async def test_failed_overwrite_keeps_the_file(server, state, tmp_path, full_dis
     with p.open("w") as f:
         f.write("original")
     text = error_text(await call(server, {"output_path": str(p), "overwrite": True}))
-    assert "INVALID_ARGUMENT" in text and "No space left" in text and str(p) in text
+    assert "INVALID_ARGUMENT" in text and "No space left" in text and p.name in text
     assert p.read_text() == "original"
     assert [x.name for x in tmp_path.glob("*.srt")] == ["a.srt"]
 
@@ -229,9 +229,10 @@ async def test_overwrite_keeps_the_file_mode(server, state, tmp_path):
     p = tmp_path / "a.srt"
     p.write_text("old")
     p.chmod(0o640)
+    mode = p.stat().st_mode  # Windows only keeps the read-only bit
     r = await call(server, {"output_path": str(p), "overwrite": True})
     assert r.is_error is False
-    assert p.stat().st_mode & 0o777 == 0o640
+    assert p.stat().st_mode == mode
     assert p.read_text() != "old"
 
 
@@ -265,6 +266,8 @@ async def test_file_system_errors_are_clean(server, state, tmp_path, case):
     elif case == "nul":
         path = str(tmp_path / "a\x00.srt")
     elif case == "no_user":
+        if os.name == "nt":
+            pytest.skip("Windows does not reject unknown ~user names")
         path = "~nosuchuser_ytsm/a.srt"
     elif case == "not_utf8":
         (tmp_path / "a.srt").write_bytes(b"1\n\xff\xfe")

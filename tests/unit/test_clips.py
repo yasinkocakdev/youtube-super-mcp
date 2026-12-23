@@ -1,6 +1,6 @@
 import os
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -151,6 +151,17 @@ def test_filter_subtitles_after_scale_and_escaped():
     assert vf.index("scale=1080:1920") < vf.index("subtitles=")
     # two-level escaping: option value first (\ ' :), then the filtergraph (\ ' , ; [ ])
     assert vf.endswith("subtitles=filename=/tmp/a b/it\\\\\\'s\\\\:x\\,y.srt")
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (PureWindowsPath(r"C:\Users\a b\clip01.srt"), "C\\\\:/Users/a b/clip01.srt"),
+        (PurePosixPath("/tmp/a b/clip01.srt"), "/tmp/a b/clip01.srt"),
+    ],
+)
+def test_filter_gets_forward_slashes(path, expected):
+    assert clips.build_filter(vertical=False, subtitles=path) == f"subtitles=filename={expected}"
 
 
 def test_escape_plain_path_unchanged_except_slashes():
@@ -436,15 +447,16 @@ def test_output_folder_errors_name_the_path(fake, source, tmp_path, case):
     with pytest.raises(YTSMError) as e:
         run_cut(source, [spec(0, 5)], output_dir=out)
     assert code_of(e) == ErrorCode.INVALID_ARGUMENT
-    assert str(out) in e.value.message
+    assert repr(str(out))[1:-1] in e.value.message  # paths are quoted with repr
 
 
 def test_relative_paths_reach_ffmpeg_absolute(fake, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    Path("-concat:a.mp4").write_bytes(b"x")
-    run_cut(Path("-concat:a.mp4"), [spec(0, 5)], output_dir=Path("-od"))
+    name = "-dash.mp4" if os.name == "nt" else "-concat:a.mp4"  # no ":" in Windows names
+    Path(name).write_bytes(b"x")
+    run_cut(Path(name), [spec(0, 5)], output_dir=Path("-od"))
     cmd = fake.cuts[0]
-    assert cmd[cmd.index("-i") + 1] == str(tmp_path / "-concat:a.mp4")
+    assert cmd[cmd.index("-i") + 1] == str(tmp_path / name)
     assert cmd[-1].startswith(str(tmp_path / "-od"))
 
 
