@@ -153,23 +153,30 @@ Söylenen kelimelerin %87'si bulundu. Bu tek, temiz, sentetik bir cümledir; ger
 Sunucu yerelde stdio üzerinden çalışır ve hiçbir zaman LLM çağırmaz: dil işini kendi Claude'unuz yapar. YouTube'un herkese açık altyazı parçasından, isteğe bağlı anahtarlarla resmi API'lerden okur ve her şeyi SQLite'ta önbelleğe alır. Ayrıntılar için [docs/architecture.md](docs/architecture.md) dosyasına bakın.
 
 ```mermaid
-flowchart LR
-  A["Claude (Claude Code, Desktop veya başka bir MCP istemcisi)"]
-  subgraph S["youtube-super-mcp (yerel, stdio)"]
-    T["Araçlar: girdi doğrulama"]
-    C["Çekirdek: parçalama, arama, bölümler, anlar"]
-    G["Korumalar: kota, hız sınırı, devre kesici, isteğe bağlı bayraklar"]
-    DB[("FTS5 ile SQLite önbelleği")]
-    M["Yerel medya: Whisper, kareler ve OCR, ffmpeg klipleri"]
+flowchart TD
+  A["Claude / MCP istemcisi"]
+  subgraph S["youtube-super-mcp (yerel)"]
+    T["Araçlar"]
+    C["Arama, parçalama"]
+    M["Yerel medya"]
+    DB[("SQLite önbelleği")]
+    G["Kota, hız sınırı"]
   end
-  A <-->|"stdio üzerinden MCP"| T
-  T --> C --> G
-  C <--> DB
+  subgraph Y["YouTube"]
+    TT["Altyazılar"]
+    DAPI["Data API"]
+    AAPI["Analytics API"]
+    OE["oEmbed"]
+  end
+  A <-->|"stdio"| S
+  T --> C
   T --> M
-  G --> TT["Altyazı parçası (timedtext)"]
-  G --> DAPI["YouTube Data API v3"]
-  G --> AAPI["YouTube Analytics API (OAuth)"]
-  G --> OE["oEmbed"]
+  C <--> DB
+  C --> G
+  G --> TT
+  G --> DAPI
+  G --> AAPI
+  G --> OE
 ```
 
 ## Araçlar (21)
@@ -215,7 +222,7 @@ Video; URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) veya 11 karakterlik 
 
 ## Skill'ler ve slash komutları
 
-Adlar Türkçe kısaltmalardır: yt = YouTube, ozet = özet, cevir = çevir, sor = sor, notlar = notlar, yorumlar = yorumlar, tarif = tarif, adimlar = adımlar, kod = kod, urunler = ürünler, sponsor = sponsor, seo = SEO, kapak = kapak resmi (thumbnail), shorts = Shorts.
+Komutlar bir videoyu özetler, çevirir ve sorularınızı yanıtlar; ders notu, tarif, adım, kod, ürün ve sponsor bilgisini çıkarır; yorumları inceler; kendi videonuz için SEO, kapak ve Shorts fikirleri hazırlar.
 
 Eklenti 13 Claude Code skill'i getirir. Aynı 13 iş akışı, diğer MCP istemcileri için MCP prompt'ları olarak da vardır; prompt adları aşağıdadır. Skill'ler bir YouTube URL'si veya ID'si alır, çoğu isteğe bağlı bir dil de alır.
 
@@ -272,7 +279,7 @@ Bunları ortam değişkeni olarak veya MCP istemcinizin `env` bloğunda verin. B
 `YOUTUBE_API_KEY` (ve diğer değişkenleri) nasıl ayarlayacağınız, sunucuyu nasıl kurduğunuza bağlıdır.
 
 - **Eklenti.** Değişkenleri Claude Code'u başlatan kabukta ayarlayın, örneğin kabuk profilinize `export YOUTUBE_API_KEY=YOUR_KEY` yazın. Eklentinin sunucusu Claude Code'un ortamını devralır.
-- **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (addan önce yazılırsa `-e` adı da yutar):
+- **Claude Code'da düz MCP.** Değişkeni sunucu adından sonra `-e` ile verin (sunucu adından önce yazılırsa `-e` adı da yutar):
 
   ```bash
   claude mcp add youtube-super-mcp -e YOUTUBE_API_KEY=YOUR_KEY -- uvx youtube-super-mcp
