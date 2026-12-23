@@ -1,9 +1,9 @@
 ---
-name: yt-yorumlar
-description: Analyze a YouTube video's comments - themes, sentiment, frequent questions and reply drafts (never posted). Use for /yt-yorumlar <video> [language] or when the user gives a YouTube URL or video ID and asks what viewers say. Takes a YouTube URL or ID.
+name: yt-comments
+description: Analyze a YouTube video's comments - themes, sentiment, frequent questions and reply drafts (never posted). Use for /yt-comments <video> [language] or when the user gives a YouTube URL or video ID and asks what viewers say. Takes a YouTube URL or ID.
 ---
 
-# /yt-yorumlar
+# /yt-comments
 
 Analyze the comments of the YouTube video given in the arguments (`$ARGUMENTS`: a YouTube URL or video ID, optionally followed by an output language).
 

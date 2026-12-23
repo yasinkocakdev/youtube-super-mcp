@@ -1,0 +1,901 @@
+{
+  "method": {
+    "links": "Up to 5 distinct links per answer, evenly spaced from the first to the last. Right = the time in the label equals the time in the link, and the cited passage starts within 10 seconds of it.",
+    "facts": "5 statements per answer: the middle of 5 equal parts of its list of statements, without titles and overviews (a first draw had picked titles, so the rule was tightened before grading). Right = every part of the statement is in the transcript. Paraphrased here; the full answers are in sessions.json.",
+    "doubtful": "Counted as wrong.",
+    "graded_by": "Claude (the AI assistant that ran the benchmark), by reading; not a human and not blind.",
+    "note": "new-ask-2 has only 4 distinct links."
+  },
+  "answers": {
+    "new-ask-1": {
+      "links": [
+        {
+          "label": "11:11",
+          "link_seconds": 671,
+          "right": true,
+          "transcript": [
+            "[11:11] time to be able to do and was done in parts. In fact, Thompson",
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to"
+          ]
+        },
+        {
+          "label": "11:25",
+          "link_seconds": 680,
+          "right": false,
+          "note": "WRONG: the label says 11:25 (685 s), the link goes to 11:20 (680 s). The passage it cites starts at 11:25.",
+          "transcript": [
+            "[11:20] use to measure the mass of the electron. So the charge to mass",
+            "[11:25] ratio, he couldn't measure either one. But he could measure"
+          ]
+        },
+        {
+          "label": "11:36",
+          "link_seconds": 696,
+          "right": true,
+          "transcript": [
+            "[11:36] was it was 1.759, times 10 to the 11th Coulombs per kilogram."
+          ]
+        },
+        {
+          "label": "11:43",
+          "link_seconds": 703,
+          "right": true,
+          "transcript": [
+            "[11:43] So that told us the ratio of charge to mass. Millikin did an",
+            "[11:49] oil drop experiment and the oil drop experiment, something like",
+            "[12:10] to determine the actual charge on the electron of 1.6 times 10",
+            "[12:15] to the -19th Coulombs. Now if we put these two together, we know"
+          ]
+        },
+        {
+          "label": "12:30",
+          "link_seconds": 750,
+          "right": true,
+          "transcript": [
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[12:30] mass of the electron is just the charge multiplied by the charge",
+            "[12:36] to mass ratio, or we shouldn't say the mass to charge ratio",
+            "[12:48] of 9.107 times 10 to the -31st kilograms. So that was a"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "The charge-to-mass ratio is 1.759 x 10^11 C/kg; Thomson measured it with a cathode ray tube.",
+          "right": true,
+          "transcript": [
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to",
+            "[11:36] was it was 1.759, times 10 to the 11th Coulombs per kilogram."
+          ]
+        },
+        {
+          "statement": "Thomson used cathode ray tubes; he could not measure charge or mass alone, but could measure their ratio by sending them through plates.",
+          "right": true,
+          "transcript": [
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to",
+            "[11:25] ratio, he couldn't measure either one. But he could measure",
+            "[11:29] the ratio by sending them through here through these",
+            "[11:32] plates. And being able to measure that and what was found"
+          ]
+        },
+        {
+          "statement": "The lecture then uses this to find the electron's mass.",
+          "right": true,
+          "transcript": [
+            "[12:20] the charge to mass ratio. And now we know the actual charge,",
+            "[12:26] we can combine these to get the mass of the electron. And the"
+          ]
+        },
+        {
+          "statement": "Millikan's oil drop experiment gave the charge, 1.6 x 10^-19 C.",
+          "right": true,
+          "transcript": [
+            "[11:49] oil drop experiment and the oil drop experiment, something like",
+            "[12:10] to determine the actual charge on the electron of 1.6 times 10",
+            "[12:15] to the -19th Coulombs. Now if we put these two together, we know"
+          ]
+        },
+        {
+          "statement": "Combining the two gives a mass of 9.107 x 10^-31 kg.",
+          "right": true,
+          "transcript": [
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[12:48] of 9.107 times 10 to the -31st kilograms. So that was a"
+          ]
+        }
+      ]
+    },
+    "new-ask-2": {
+      "links": [
+        {
+          "label": "17:51",
+          "link_seconds": 1071,
+          "right": true,
+          "transcript": [
+            "[17:51] discovery of the neutron, the neutron was discovered in 1932,",
+            "[17:56] and explains the existence of these isotopes. isotopes will"
+          ]
+        },
+        {
+          "label": "17:06",
+          "link_seconds": 1026,
+          "right": true,
+          "transcript": [
+            "[17:06] we'll be talking about later on, are isotopes. isotopes were",
+            "[17:12] thought maybe to be new elements, and started to be",
+            "[17:15] found in the early 1900s. But found that they are really the",
+            "[17:20] same material with just different mass. For example, we"
+          ]
+        },
+        {
+          "label": "18:01",
+          "link_seconds": 1081,
+          "right": true,
+          "transcript": [
+            "[18:01] have the identical number of protons, in the case of carbon,",
+            "[18:05] it would have six protons and six neutrons for carbon 12",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        },
+        {
+          "label": "18:17",
+          "link_seconds": 1097,
+          "right": true,
+          "transcript": [
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves",
+            "[18:23] chemically it will behave essentially the same. But in"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "The neutron was discovered in 1932 and explained the existence of isotopes.",
+          "right": true,
+          "transcript": [
+            "[17:51] discovery of the neutron, the neutron was discovered in 1932,",
+            "[17:56] and explains the existence of these isotopes. isotopes will"
+          ]
+        },
+        {
+          "statement": "Isotopes were found in the early 1900s, were thought to maybe be new elements, and are the same material with different mass.",
+          "right": true,
+          "transcript": [
+            "[17:12] thought maybe to be new elements, and started to be",
+            "[17:15] found in the early 1900s. But found that they are really the",
+            "[17:20] same material with just different mass. For example, we"
+          ]
+        },
+        {
+          "statement": "Isotopes have the same number of protons but different numbers of neutrons.",
+          "right": true,
+          "transcript": [
+            "[18:01] have the identical number of protons, in the case of carbon,",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        },
+        {
+          "statement": "Carbon-12 has 6 protons and 6 neutrons, carbon-14 has 6 protons and 8 neutrons.",
+          "right": true,
+          "transcript": [
+            "[18:05] it would have six protons and six neutrons for carbon 12",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        },
+        {
+          "statement": "Carbon-14 has a higher mass but behaves essentially the same chemically.",
+          "right": true,
+          "transcript": [
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves",
+            "[18:23] chemically it will behave essentially the same. But in"
+          ]
+        }
+      ]
+    },
+    "new-ask-3": {
+      "links": [
+        {
+          "label": "compound A",
+          "link_seconds": 500,
+          "right": true,
+          "transcript": [
+            "[08:20] example of this. Compound a has 4.27 grams of carbon, and 5.69",
+            "[08:29] grams of oxygen."
+          ]
+        },
+        {
+          "label": "1.33 and 2.67",
+          "link_seconds": 558,
+          "right": true,
+          "transcript": [
+            "[09:18] carbon. So if we divide these we find that compound A is 1.33",
+            "[09:27] grams of oxygen per gram of carbon. Compound B is 2.67 grams"
+          ]
+        },
+        {
+          "label": "carbon monoxide",
+          "link_seconds": 613,
+          "right": true,
+          "transcript": [
+            "[10:13] other, so that this first compound A, so compound A is",
+            "[10:19] carbon monoxide, carbon and oxygen. And note that the number"
+          ]
+        },
+        {
+          "label": "carbon dioxide",
+          "link_seconds": 633,
+          "right": true,
+          "transcript": [
+            "[10:33] a lot more oxygen. So compound B, is carbon dioxide. So they"
+          ]
+        },
+        {
+          "label": "twice as much oxygen",
+          "link_seconds": 648,
+          "right": true,
+          "transcript": [
+            "[10:48] distinct ratio between the two. And we see in this case that it",
+            "[10:53] is that one has twice as much oxygen as the other. Now we want"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "Compound A has 1.33 g of oxygen per gram of carbon and is carbon monoxide.",
+          "right": true,
+          "transcript": [
+            "[09:18] carbon. So if we divide these we find that compound A is 1.33",
+            "[09:27] grams of oxygen per gram of carbon. Compound B is 2.67 grams",
+            "[10:13] other, so that this first compound A, so compound A is",
+            "[10:19] carbon monoxide, carbon and oxygen. And note that the number"
+          ]
+        },
+        {
+          "statement": "Table row A: 4.27 g carbon, 5.69 g oxygen, 1.33, carbon monoxide.",
+          "right": true,
+          "transcript": [
+            "[08:20] example of this. Compound a has 4.27 grams of carbon, and 5.69",
+            "[08:29] grams of oxygen.",
+            "[09:18] carbon. So if we divide these we find that compound A is 1.33",
+            "[10:19] carbon monoxide, carbon and oxygen. And note that the number"
+          ]
+        },
+        {
+          "statement": "The masses are given for compound A and compound B.",
+          "right": true,
+          "transcript": [
+            "[08:20] example of this. Compound a has 4.27 grams of carbon, and 5.69",
+            "[08:32] Compound B has 5.19 grams of carbon, and 13.84 grams of"
+          ]
+        },
+        {
+          "statement": "Oxygen divided by carbon gives 1.33 and 2.67; the ratios differ, so these are different compounds.",
+          "right": true,
+          "transcript": [
+            "[09:27] grams of oxygen per gram of carbon. Compound B is 2.67 grams",
+            "[09:32] of oxygen per grams of carbon. Now the first thing we know the",
+            "[09:36] ratios are not the same. So these are different compounds."
+          ]
+        },
+        {
+          "statement": "1.33 divided by 2.67 is one half; B has twice as much oxygen as A.",
+          "right": true,
+          "transcript": [
+            "[09:53] divide the two ratios, we can divide this ratio 1.33 by this",
+            "[09:59] one that's 2.67, and we get one half are always going to get",
+            "[10:53] is that one has twice as much oxygen as the other. Now we want"
+          ]
+        }
+      ]
+    },
+    "new-notes-1": {
+      "links": [
+        {
+          "label": "00:23",
+          "link_seconds": 23,
+          "right": true,
+          "transcript": [
+            "[00:23] here. First thing we're going to look at is Dalton's atomic",
+            "[00:27] theory. And that states that matter is made up of atoms. So"
+          ]
+        },
+        {
+          "label": "05:34",
+          "link_seconds": 334,
+          "right": true,
+          "transcript": [
+            "[05:34] each side when any reaction occurs. Now, one of the things",
+            "[05:40] we want to look at as well is what we call the law of definite"
+          ]
+        },
+        {
+          "label": "11:16",
+          "link_seconds": 676,
+          "right": true,
+          "transcript": [
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to",
+            "[11:20] use to measure the mass of the electron. So the charge to mass"
+          ]
+        },
+        {
+          "label": "14:27",
+          "link_seconds": 867,
+          "right": true,
+          "transcript": [
+            "[14:27] experiments have been done, and we've been able to find using",
+            "[14:31] Rutherford experiment that was done, and what was found was"
+          ]
+        },
+        {
+          "label": "02:27",
+          "link_seconds": 147,
+          "right": true,
+          "transcript": [
+            "[02:27] come to the last unit here, when we look in a little bit about",
+            "[02:30] nuclear chemistry, that we are going to say that atoms cannot"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "The lecture divides a copper coin down to single atoms.",
+          "right": true,
+          "transcript": [
+            "[00:39] of. So how small can we divide something. So if we take a",
+            "[00:43] copper coin here, and we then divide it up, the smallest",
+            "[00:48] individual piece that retains that property is the atom. So if"
+          ]
+        },
+        {
+          "statement": "The definite-proportions example is isooctane, made of carbon and hydrogen.",
+          "right": true,
+          "transcript": [
+            "[05:56] case, what is called isooctane. And this is composed of carbon,",
+            "[06:02] and hydrogen. So if we want to check if these are the same"
+          ]
+        },
+        {
+          "statement": "Millikan sprayed oil droplets, X-rays charged them, adjustable plates kept them suspended; this gave the electron's charge.",
+          "right": true,
+          "transcript": [
+            "[11:53] this here, where oil droplets were sprayed through, the X rays",
+            "[11:59] produced charges on those droplets, and then you had",
+            "[12:01] plates. And you could adjust the charge of those plates to allow",
+            "[12:06] to keep the oil droplets suspended. And that allowed us",
+            "[12:10] to determine the actual charge on the electron of 1.6 times 10"
+          ]
+        },
+        {
+          "statement": "If the nucleus were a grape seed at the center of a football field, the electrons would orbit outside its edge.",
+          "right": true,
+          "transcript": [
+            "[16:31] scale. An example could be if you take the seed of a grape,",
+            "[16:36] and put it at the center of a football field, that would be",
+            "[16:39] the simulation of the nucleus. And the electrons would then be",
+            "[16:44] orbiting out side the edge of the football field. That's an"
+          ]
+        },
+        {
+          "statement": "Rutherford showed that atoms are mostly empty space around a compact nucleus.",
+          "right": true,
+          "transcript": [
+            "[18:53] Rutherford's experiment explained atoms as mostly empty",
+            "[18:57] space with a massive compact nucleus. So that concludes this"
+          ]
+        }
+      ]
+    },
+    "new-notes-2": {
+      "links": [
+        {
+          "label": "00:19",
+          "link_seconds": 19,
+          "right": true,
+          "transcript": [
+            "[00:19] the models that we use today. So we can go ahead and get started",
+            "[00:23] here. First thing we're going to look at is Dalton's atomic"
+          ]
+        },
+        {
+          "label": "05:17",
+          "link_seconds": 317,
+          "right": true,
+          "transcript": [
+            "[05:17] hydrogen, and this, we're oxygen, and we're making water,",
+            "[05:21] H2O - two hydrogens and an oxygen, you cannot convert an"
+          ]
+        },
+        {
+          "label": "11:16",
+          "link_seconds": 676,
+          "right": true,
+          "transcript": [
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to",
+            "[11:20] use to measure the mass of the electron. So the charge to mass",
+            "[11:36] was it was 1.759, times 10 to the 11th Coulombs per kilogram."
+          ]
+        },
+        {
+          "label": "15:46",
+          "link_seconds": 946,
+          "right": true,
+          "transcript": [
+            "[15:46] came very close, and almost head on towards that nucleus, then",
+            "[15:51] the positively charged alpha particle coming close to the",
+            "[15:55] positively charged nucleus would be repelled and pushed off at a"
+          ]
+        },
+        {
+          "label": "10:19",
+          "link_seconds": 619,
+          "right": true,
+          "transcript": [
+            "[10:19] carbon monoxide, carbon and oxygen. And note that the number",
+            "[10:24] of atoms will be the same, but the masses are different. And"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "The lecture divides a copper coin down to single atoms.",
+          "right": true,
+          "transcript": [
+            "[00:39] of. So how small can we divide something. So if we take a",
+            "[00:43] copper coin here, and we then divide it up, the smallest",
+            "[00:48] individual piece that retains that property is the atom. So if"
+          ]
+        },
+        {
+          "statement": "Different ratios suggest different compounds, even if the elements are the same.",
+          "right": true,
+          "transcript": [
+            "[06:52] compound. If you get different ratios, then that means you may",
+            "[06:56] have a different compound there, you could have different",
+            "[06:59] compounds, which still could be composed of carbon and hydrogen."
+          ]
+        },
+        {
+          "statement": "Millikan measured the charge.",
+          "right": true,
+          "transcript": [
+            "[11:49] oil drop experiment and the oil drop experiment, something like",
+            "[12:10] to determine the actual charge on the electron of 1.6 times 10"
+          ]
+        },
+        {
+          "statement": "The bounce happens when a positive alpha particle approaches a positive nucleus nearly head-on and is repelled.",
+          "right": true,
+          "transcript": [
+            "[15:46] came very close, and almost head on towards that nucleus, then",
+            "[15:51] the positively charged alpha particle coming close to the",
+            "[15:55] positively charged nucleus would be repelled and pushed off at a"
+          ]
+        },
+        {
+          "statement": "Gold foil scattering showed a tiny, massive, positive nucleus in mostly empty space.",
+          "right": true,
+          "transcript": [
+            "[16:17] when we kind of learned that atoms are mostly empty space.",
+            "[16:21] And that there is a small, small, heavy, positively charged",
+            "[16:27] nucleus at the center, but it's very tiny. And in fact, to"
+          ]
+        }
+      ]
+    },
+    "new-notes-3": {
+      "links": [
+        {
+          "label": "00:23",
+          "link_seconds": 23,
+          "right": true,
+          "transcript": [
+            "[00:23] here. First thing we're going to look at is Dalton's atomic",
+            "[00:27] theory. And that states that matter is made up of atoms. So"
+          ]
+        },
+        {
+          "label": "Water (H2O)",
+          "link_seconds": 311,
+          "right": true,
+          "transcript": [
+            "[05:11] number of atoms of each type. So for example, if this green were",
+            "[05:17] hydrogen, and this, we're oxygen, and we're making water,",
+            "[05:21] H2O - two hydrogens and an oxygen, you cannot convert an"
+          ]
+        },
+        {
+          "label": "Dividing the two ratios",
+          "link_seconds": 589,
+          "right": true,
+          "transcript": [
+            "[09:49] them, when we compare those two ratios themselves and actually",
+            "[09:53] divide the two ratios, we can divide this ratio 1.33 by this",
+            "[09:59] one that's 2.67, and we get one half are always going to get"
+          ]
+        },
+        {
+          "label": "Results",
+          "link_seconds": 897,
+          "right": true,
+          "transcript": [
+            "[14:57] that most of them traveled straight through and hit right",
+            "[15:02] behind. However, others were deviated a little bit. But",
+            "[15:06] occasionally, ones were reflected almost straight back."
+          ]
+        },
+        {
+          "label": "copper oxide",
+          "link_seconds": 216,
+          "right": true,
+          "transcript": [
+            "[03:36] copper oxide where the atoms of the oxygen end up combined with",
+            "[03:42] the atoms of the carbon, making a new compound."
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "The lecture divides a copper coin until you reach single atoms.",
+          "right": true,
+          "transcript": [
+            "[00:39] of. So how small can we divide something. So if we take a",
+            "[00:43] copper coin here, and we then divide it up, the smallest",
+            "[00:48] individual piece that retains that property is the atom. So if"
+          ]
+        },
+        {
+          "statement": "Isooctane samples are made of carbon and hydrogen.",
+          "right": true,
+          "transcript": [
+            "[05:56] case, what is called isooctane. And this is composed of carbon,",
+            "[06:02] and hydrogen. So if we want to check if these are the same"
+          ]
+        },
+        {
+          "statement": "Thomson's cathode ray tube: charge-to-mass ratio of 1.759 x 10^11 C/kg.",
+          "right": true,
+          "transcript": [
+            "[11:16] used a cathode ray tubes, such as the one shown here, that to",
+            "[11:36] was it was 1.759, times 10 to the 11th Coulombs per kilogram."
+          ]
+        },
+        {
+          "statement": "Isotopes have the same number of protons but different numbers of neutrons, so their masses differ.",
+          "right": true,
+          "transcript": [
+            "[18:01] have the identical number of protons, in the case of carbon,",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        },
+        {
+          "statement": "Isotopes differ in neutron number, not proton number.",
+          "right": true,
+          "transcript": [
+            "[18:01] have the identical number of protons, in the case of carbon,",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        }
+      ]
+    },
+    "new-summary-1": {
+      "links": [
+        {
+          "label": "00:23",
+          "link_seconds": 23,
+          "right": true,
+          "transcript": [
+            "[00:23] here. First thing we're going to look at is Dalton's atomic",
+            "[00:27] theory. And that states that matter is made up of atoms. So"
+          ]
+        },
+        {
+          "label": "05:40",
+          "link_seconds": 340,
+          "right": true,
+          "transcript": [
+            "[05:40] we want to look at as well is what we call the law of definite",
+            "[05:43] proportions. And this states that the number of atoms atoms"
+          ]
+        },
+        {
+          "label": "12:26",
+          "link_seconds": 746,
+          "right": true,
+          "transcript": [
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[12:48] of 9.107 times 10 to the -31st kilograms. So that was a"
+          ]
+        },
+        {
+          "label": "07:05",
+          "link_seconds": 425,
+          "right": true,
+          "transcript": [
+            "[07:05] Now, we can look at an example of this here where we might get",
+            "[07:08] some things that are different, and when two atoms react to"
+          ]
+        },
+        {
+          "label": "18:30",
+          "link_seconds": 1110,
+          "right": true,
+          "transcript": [
+            "[18:30] element. So let's go ahead and finish up here with our summary.",
+            "[18:36] And what we find is that really, Dalton gave us the beginnings of"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "Chemical reactions rearrange atoms without creating or destroying them; nuclear chemistry is separate.",
+          "right": true,
+          "transcript": [
+            "[02:27] come to the last unit here, when we look in a little bit about",
+            "[02:30] nuclear chemistry, that we are going to say that atoms cannot",
+            "[02:33] be created or destroyed. So you're not going to destroy any",
+            "[02:41] point is rearranging them to yield a new substance. And we"
+          ]
+        },
+        {
+          "statement": "Atoms are mostly empty space with a tiny, heavy, positive nucleus.",
+          "right": true,
+          "transcript": [
+            "[16:17] when we kind of learned that atoms are mostly empty space.",
+            "[16:21] And that there is a small, small, heavy, positively charged",
+            "[16:27] nucleus at the center, but it's very tiny. And in fact, to"
+          ]
+        },
+        {
+          "statement": "Three isooctane samples all have 5.33 g of carbon per gram of hydrogen.",
+          "right": true,
+          "transcript": [
+            "[06:30] we want to make it per gram of hydrogen, we divide here 14.82",
+            "[06:35] by 2.78, and get 5.33. If you divide 22.33 by 4.19, we also",
+            "[06:44] get 5.33. And same for the last one. So we always get the same"
+          ]
+        },
+        {
+          "statement": "The ratio and the charge together give the electron's very small mass.",
+          "right": true,
+          "transcript": [
+            "[12:20] the charge to mass ratio. And now we know the actual charge,",
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[13:00] incredibly small number. So the mass of an electron, put it put"
+          ]
+        },
+        {
+          "statement": "Carbon-12 and carbon-14 both have 6 protons, with 6 and 8 neutrons.",
+          "right": true,
+          "transcript": [
+            "[18:05] it would have six protons and six neutrons for carbon 12",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        }
+      ]
+    },
+    "new-summary-2": {
+      "links": [
+        {
+          "label": "00:23",
+          "link_seconds": 23,
+          "right": true,
+          "transcript": [
+            "[00:23] here. First thing we're going to look at is Dalton's atomic",
+            "[00:27] theory. And that states that matter is made up of atoms. So"
+          ]
+        },
+        {
+          "label": "07:05",
+          "link_seconds": 425,
+          "right": true,
+          "transcript": [
+            "[07:05] Now, we can look at an example of this here where we might get",
+            "[07:08] some things that are different, and when two atoms react to",
+            "[07:36] mass of one will react with the masses of other elements in",
+            "[07:41] small whole numbers. So there are always small hole number"
+          ]
+        },
+        {
+          "label": "14:52",
+          "link_seconds": 892,
+          "right": true,
+          "transcript": [
+            "[14:52] into this thin piece of gold foil. And what was found was",
+            "[14:57] that most of them traveled straight through and hit right",
+            "[15:06] occasionally, ones were reflected almost straight back."
+          ]
+        },
+        {
+          "label": "11:00",
+          "link_seconds": 660,
+          "right": true,
+          "transcript": [
+            "[11:00] to go back a little bit and look at the development of this",
+            "[11:02] atomic theory. And one of the things we measured early on was"
+          ]
+        },
+        {
+          "label": "18:30",
+          "link_seconds": 1110,
+          "right": true,
+          "transcript": [
+            "[18:30] element. So let's go ahead and finish up here with our summary.",
+            "[18:36] And what we find is that really, Dalton gave us the beginnings of"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "A given compound always has its elements in the same ratio.",
+          "right": true,
+          "transcript": [
+            "[05:43] proportions. And this states that the number of atoms atoms",
+            "[05:47] of the elements in a given compound always exist in the",
+            "[05:52] same ratio. So if we are looking at a specific compound, in this"
+          ]
+        },
+        {
+          "statement": "Atoms are mostly empty space, with a tiny, heavy, positively charged nucleus.",
+          "right": true,
+          "transcript": [
+            "[16:17] when we kind of learned that atoms are mostly empty space.",
+            "[16:21] And that there is a small, small, heavy, positively charged",
+            "[16:27] nucleus at the center, but it's very tiny. And in fact, to"
+          ]
+        },
+        {
+          "statement": "In a reaction the number of atoms of each type is the same on both sides.",
+          "right": true,
+          "transcript": [
+            "[05:30] the same. So you have the same number of each type of atom on",
+            "[05:34] each side when any reaction occurs. Now, one of the things"
+          ]
+        },
+        {
+          "statement": "Thomson's ratio and Millikan's charge give the electron's mass, which is extremely small.",
+          "right": true,
+          "transcript": [
+            "[12:20] the charge to mass ratio. And now we know the actual charge,",
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[13:00] incredibly small number. So the mass of an electron, put it put"
+          ]
+        },
+        {
+          "statement": "Carbon-12 has 6 protons and 6 neutrons; radioactive carbon-14 has 6 protons and 8 neutrons.",
+          "right": true,
+          "transcript": [
+            "[17:31] carbon-14, which is radioactive and used to to actually date",
+            "[18:05] it would have six protons and six neutrons for carbon 12",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        }
+      ]
+    },
+    "new-summary-3": {
+      "links": [
+        {
+          "label": "00:23",
+          "link_seconds": 23,
+          "right": true,
+          "transcript": [
+            "[00:23] here. First thing we're going to look at is Dalton's atomic",
+            "[00:27] theory. And that states that matter is made up of atoms. So"
+          ]
+        },
+        {
+          "label": "07:05",
+          "link_seconds": 425,
+          "right": true,
+          "transcript": [
+            "[07:05] Now, we can look at an example of this here where we might get",
+            "[07:08] some things that are different, and when two atoms react to",
+            "[07:36] mass of one will react with the masses of other elements in",
+            "[07:41] small whole numbers. So there are always small hole number"
+          ]
+        },
+        {
+          "label": "17:06",
+          "link_seconds": 1026,
+          "right": true,
+          "transcript": [
+            "[17:06] we'll be talking about later on, are isotopes. isotopes were",
+            "[18:01] have the identical number of protons, in the case of carbon,"
+          ]
+        },
+        {
+          "label": "10:53",
+          "link_seconds": 653,
+          "right": true,
+          "transcript": [
+            "[10:53] is that one has twice as much oxygen as the other. Now we want",
+            "[11:00] to go back a little bit and look at the development of this"
+          ]
+        },
+        {
+          "label": "03:36",
+          "link_seconds": 216,
+          "right": true,
+          "transcript": [
+            "[03:36] copper oxide where the atoms of the oxygen end up combined with",
+            "[03:42] the atoms of the carbon, making a new compound."
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "statement": "Atoms are rearranged, not created or destroyed; nuclear chemistry is left for the last unit.",
+          "right": true,
+          "transcript": [
+            "[02:27] come to the last unit here, when we look in a little bit about",
+            "[02:30] nuclear chemistry, that we are going to say that atoms cannot",
+            "[02:33] be created or destroyed. So you're not going to destroy any",
+            "[02:41] point is rearranging them to yield a new substance. And we"
+          ]
+        },
+        {
+          "statement": "Isotopes have the same number of protons but different masses, because their neutron numbers differ.",
+          "right": true,
+          "transcript": [
+            "[18:01] have the identical number of protons, in the case of carbon,",
+            "[18:12] carbon 14, because it's carbon would also have six protons, but",
+            "[18:17] would have eight neutrons. So it has a higher mass, it behaves"
+          ]
+        },
+        {
+          "statement": "Isooctane samples all give 5.33 g of carbon per gram of hydrogen, so they are the same compound.",
+          "right": true,
+          "transcript": [
+            "[06:30] we want to make it per gram of hydrogen, we divide here 14.82",
+            "[06:35] by 2.78, and get 5.33. If you divide 22.33 by 4.19, we also",
+            "[06:44] get 5.33. And same for the last one. So we always get the same",
+            "[06:49] ratio that's telling us that yes, these are all the same"
+          ]
+        },
+        {
+          "statement": "Combining the ratio and the charge gives the very small electron mass.",
+          "right": true,
+          "transcript": [
+            "[12:20] the charge to mass ratio. And now we know the actual charge,",
+            "[12:26] we can combine these to get the mass of the electron. And the",
+            "[13:00] incredibly small number. So the mass of an electron, put it put"
+          ]
+        },
+        {
+          "statement": "Isotopes behave essentially the same chemically; radioactive carbon-14 dates once-living material.",
+          "right": true,
+          "transcript": [
+            "[17:31] carbon-14, which is radioactive and used to to actually date",
+            "[17:36] things that were at one point living. So things that were made",
+            "[18:23] chemically it will behave essentially the same. But in"
+          ]
+        }
+      ]
+    }
+  },
+  "totals": {
+    "links_right": 43,
+    "links_checked": 44,
+    "facts_right": 45,
+    "facts_checked": 45,
+    "expected_answers_matched": "3 of 3 (/yt-ask, see questions.json)"
+  },
+  "outside_the_sample": [
+    {
+      "answer": "new-summary-3",
+      "statement": "coins made after 1982 are mostly zinc",
+      "right": false,
+      "note": "The lecturer only says far more zinc.",
+      "transcript": [
+        "[01:33] well. And they were actually only mainly copper until pre",
+        "[01:38] before 1982. More recent ones have far more zinc in them being",
+        "[01:43] a cheaper metal with which to be able to make the coins. But what"
+      ]
+    }
+  ]
+}

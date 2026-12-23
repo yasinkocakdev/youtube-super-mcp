@@ -14,51 +14,51 @@ from youtube_super_mcp.server import create_server
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 SKILL_NAMES = [
-    "yt-ozet",
-    "yt-cevir",
-    "yt-sor",
-    "yt-notlar",
-    "yt-yorumlar",
-    "yt-tarif",
-    "yt-adimlar",
-    "yt-kod",
-    "yt-urunler",
-    "yt-sponsor",
+    "yt-summary",
+    "yt-translate",
+    "yt-ask",
+    "yt-notes",
+    "yt-comments",
+    "yt-recipe",
+    "yt-steps",
+    "yt-code",
+    "yt-products",
+    "yt-sponsors",
     "yt-seo",
-    "yt-kapak",
+    "yt-thumbnail",
     "yt-shorts",
 ]
 PROMPT_OF = {
-    "yt-ozet": "summary",
-    "yt-cevir": "translate",
-    "yt-sor": "ask",
-    "yt-notlar": "notes",
-    "yt-yorumlar": "comment_insights",
-    "yt-tarif": "recipe_card",
-    "yt-adimlar": "tutorial_steps",
-    "yt-kod": "code_extraction",
-    "yt-urunler": "product_list",
-    "yt-sponsor": "sponsor_segments",
+    "yt-summary": "summary",
+    "yt-translate": "translate",
+    "yt-ask": "ask",
+    "yt-notes": "notes",
+    "yt-comments": "comment_insights",
+    "yt-recipe": "recipe_card",
+    "yt-steps": "tutorial_steps",
+    "yt-code": "code_extraction",
+    "yt-products": "product_list",
+    "yt-sponsors": "sponsor_segments",
     "yt-seo": "seo_pack",
-    "yt-kapak": "thumbnail_brief",
+    "yt-thumbnail": "thumbnail_brief",
     "yt-shorts": "shorts_plan",
 }
 ARGS_OF = {
-    "yt-ozet": {"video": "dQw4w9WgXcQ"},
-    "yt-cevir": {"video": "dQw4w9WgXcQ", "target_language": "German"},
-    "yt-sor": {"video": "dQw4w9WgXcQ", "question": "q"},
-    "yt-notlar": {"video": "dQw4w9WgXcQ"},
-    "yt-yorumlar": {"video": "dQw4w9WgXcQ"},
+    "yt-summary": {"video": "dQw4w9WgXcQ"},
+    "yt-translate": {"video": "dQw4w9WgXcQ", "target_language": "German"},
+    "yt-ask": {"video": "dQw4w9WgXcQ", "question": "q"},
+    "yt-notes": {"video": "dQw4w9WgXcQ"},
+    "yt-comments": {"video": "dQw4w9WgXcQ"},
     **{
         name: {"video": "dQw4w9WgXcQ"}
         for name in (
-            "yt-tarif",
-            "yt-adimlar",
-            "yt-kod",
-            "yt-urunler",
-            "yt-sponsor",
+            "yt-recipe",
+            "yt-steps",
+            "yt-code",
+            "yt-products",
+            "yt-sponsors",
             "yt-seo",
-            "yt-kapak",
+            "yt-thumbnail",
             "yt-shorts",
         )
     },
@@ -125,20 +125,56 @@ async def test_skill_and_prompt_use_the_same_tools(server, name):
     assert in_prompt == in_skill
 
 
-def test_yt_cevir_never_uses_translate_to():
-    meta, body = parse_skill(SKILLS / "yt-cevir" / "SKILL.md")
+def test_yt_translate_never_uses_translate_to():
+    meta, body = parse_skill(SKILLS / "yt-translate" / "SKILL.md")
     assert "translate_to" not in body
     assert "translate_to" not in meta["description"]
     assert 'format="segments"' in body
 
 
-def test_yt_ozet_key_points_use_segment_level_links():
+READS_WHOLE_TRANSCRIPT = (
+    "yt-summary",
+    "yt-notes",
+    "yt-recipe",
+    "yt-steps",
+    "yt-code",
+    "yt-products",
+    "yt-sponsors",
+    "yt-seo",
+    "yt-thumbnail",
+)
+
+
+@pytest.mark.parametrize("name", READS_WHOLE_TRANSCRIPT)
+def test_key_points_use_segment_level_timestamps(name):
     # A short video without chapters is one chunk, so chunk links alone give every key
-    # point the same timestamp; the summary must locate points with search_transcript.
-    _, body = parse_skill(SKILLS / "yt-ozet" / "SKILL.md")
-    prompt = (ROOT / "src" / "youtube_super_mcp" / "prompts" / "summary.md").read_text()
+    # point the same timestamp; every transcript line has its own. Reading them costs one
+    # call per page, searching for each point costs one call per point.
+    _, body = parse_skill(SKILLS / name / "SKILL.md")
+    prompt = (ROOT / "src" / "youtube_super_mcp" / "prompts" / f"{PROMPT_OF[name]}.md").read_text(
+        encoding="utf-8"
+    )
     for text in (body, prompt):
+        assert '`get_transcript` and `format="text"`' in text
+        assert "cursor=<next_cursor>" in text
         assert "`search_transcript`" in text
+        assert "Never invent a timestamp" in text
+        assert "`get_chunks`" not in text
+
+
+@pytest.mark.parametrize("name", READS_WHOLE_TRANSCRIPT)
+def test_skill_and_prompt_give_the_same_steps(name):
+    _, body = parse_skill(SKILLS / name / "SKILL.md")
+    prompt = (ROOT / "src" / "youtube_super_mcp" / "prompts" / f"{PROMPT_OF[name]}.md").read_text(
+        encoding="utf-8"
+    )
+    assert body[body.index("Steps:") :].strip() == prompt[prompt.index("Steps:") :].strip()
+
+
+@pytest.mark.parametrize("name", [n for n in SKILL_NAMES if n != "yt-translate"])
+def test_skills_answer_in_the_users_language(name):
+    _, body = parse_skill(SKILLS / name / "SKILL.md")
+    assert "Write your answer in the user's language" in body
 
 
 def test_plugin_manifest_and_mcp_json():

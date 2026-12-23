@@ -243,10 +243,10 @@ def register(server: MCPServer, deps: Deps) -> None:
             "max_tokens caps chunk size; overlap_s repeats the "
             "last seconds of a chunk at the start of the next (token chunks only). Long videos "
             "page: if next_cursor is not null, call again with the same arguments plus "
-            "cursor=next_cursor until it is null. Pick this over get_transcript when you want to "
-            "summarise, take notes or answer questions from the whole video in readable, "
-            "chapter-aware pieces; pick get_transcript when you need the raw timestamped text, "
-            "a specific time window, or srt/vtt output."
+            "cursor=next_cursor until it is null. Pick this over get_transcript when you want "
+            "readable, chapter-aware pieces and one link per piece is enough; pick "
+            "get_transcript when you cite moments inside a piece (every line has its own time), "
+            "or need a specific time window or srt/vtt output."
         ),
         annotations=ToolAnnotations(
             read_only_hint=True,

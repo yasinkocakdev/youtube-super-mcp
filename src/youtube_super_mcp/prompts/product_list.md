@@ -4,11 +4,11 @@ List the products and brands mentioned in the YouTube video {video} from its tra
 
 Steps:
 1. Call `get_video_info` for the title, channel and description.
-2. Call `get_chunks` with the video (chapters when available, otherwise token chunks). If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
-3. If a mention is unclear, re-read it with `get_transcript` using `start_s` and `end_s`.
+2. Read the whole transcript with `get_transcript` and `format="text"`. Every line starts with its own time, `[mm:ss]` or `[h:mm:ss]`. If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
+3. Take each timestamp from the transcript line where that moment starts and convert it to seconds for the link: `[12:34]` is 12 x 60 + 34, so `&t=754s`. Only when you cannot tell which line a moment belongs to, call `search_transcript` with a short exact phrase and use the `link` of the hit. Never invent a timestamp.
 
 Output (Markdown), a table or list with one entry per product or brand:
-- Name, and the timestamp link of the first mention. Cite every moment as a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` (use the chunk or hit `link` values, which carry the `&t=` parameter).
+- Name, and the timestamp link of the first mention. Cite every moment as a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` (the time comes from the transcript line, see step 3).
 - What the speaker says: claims, opinions and the price only if the speaker states it.
 - Whether it sounds like a sponsorship or paid promotion (yes, no or unclear) and why.
 - Do not add affiliate links or prices from outside the video.

@@ -122,7 +122,8 @@ def _translation_refused(video_id: str, target: str) -> YTSMError:
         ErrorCode.TRANSLATION_UNAVAILABLE,
         f"YouTube refused the machine translation to {target!r} for video {video_id}.",
         "Fetch the transcript without translate_to (original language) and translate the text "
-        "yourself; the /yt-cevir skill / `translate` prompt does this and keeps the timestamps.",
+        "yourself; the /yt-translate skill / `translate` prompt does this and keeps the "
+        "timestamps.",
         retryable=False,
     )
 

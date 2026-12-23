@@ -1,0 +1,138 @@
+{
+  "old-summary": {
+    "runs": 3,
+    "successes": 3,
+    "seconds": {
+      "median": 23.0,
+      "min": 21.6,
+      "max": 24.1
+    },
+    "tool_calls": {
+      "median": 13,
+      "min": 13,
+      "max": 13
+    },
+    "input_tokens_cached": {
+      "median": 81839,
+      "min": 81806,
+      "max": 92194
+    },
+    "input_tokens_uncached": {
+      "median": 21675,
+      "min": 21643,
+      "max": 27842
+    },
+    "output_tokens": {
+      "median": 3506,
+      "min": 3274,
+      "max": 3513
+    },
+    "cost_usd_api_equivalent": {
+      "median": 0.1299,
+      "min": 0.1275,
+      "max": 0.1557
+    }
+  },
+  "new-summary": {
+    "runs": 3,
+    "successes": 3,
+    "seconds": {
+      "median": 17.6,
+      "min": 17.3,
+      "max": 20.4
+    },
+    "tool_calls": {
+      "median": 3,
+      "min": 3,
+      "max": 3
+    },
+    "input_tokens_cached": {
+      "median": 54184,
+      "min": 52969,
+      "max": 54184
+    },
+    "input_tokens_uncached": {
+      "median": 16787,
+      "min": 16787,
+      "max": 18005
+    },
+    "output_tokens": {
+      "median": 2584,
+      "min": 2578,
+      "max": 2966
+    },
+    "cost_usd_api_equivalent": {
+      "median": 0.1022,
+      "min": 0.0984,
+      "max": 0.1031
+    }
+  },
+  "new-notes": {
+    "runs": 3,
+    "successes": 3,
+    "seconds": {
+      "median": 30.9,
+      "min": 29.5,
+      "max": 31.7
+    },
+    "tool_calls": {
+      "median": 3,
+      "min": 3,
+      "max": 3
+    },
+    "input_tokens_cached": {
+      "median": 54174,
+      "min": 52959,
+      "max": 54174
+    },
+    "input_tokens_uncached": {
+      "median": 16788,
+      "min": 16788,
+      "max": 18000
+    },
+    "output_tokens": {
+      "median": 5164,
+      "min": 4689,
+      "max": 5242
+    },
+    "cost_usd_api_equivalent": {
+      "median": 0.125,
+      "min": 0.1194,
+      "max": 0.1289
+    }
+  },
+  "new-ask": {
+    "runs": 3,
+    "successes": 3,
+    "seconds": {
+      "median": 10.1,
+      "min": 8.5,
+      "max": 11.3
+    },
+    "tool_calls": {
+      "median": 4,
+      "min": 3,
+      "max": 4
+    },
+    "input_tokens_cached": {
+      "median": 77738,
+      "min": 76989,
+      "max": 83464
+    },
+    "input_tokens_uncached": {
+      "median": 14190,
+      "min": 13159,
+      "max": 19892
+    },
+    "output_tokens": {
+      "median": 1125,
+      "min": 832,
+      "max": 1348
+    },
+    "cost_usd_api_equivalent": {
+      "median": 0.0758,
+      "min": 0.0686,
+      "max": 0.1014
+    }
+  }
+}

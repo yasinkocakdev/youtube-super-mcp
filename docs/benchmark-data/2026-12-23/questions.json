@@ -1,0 +1,24 @@
+{
+  "note": "Written from the transcript and committed before any /yt-ask run.",
+  "video": "59QDwgguggM",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What charge-to-mass ratio does the lecture give for the electron, and what equipment did Thomson use to measure it?",
+      "expected": ["1.759 x 10^11 coulombs per kilogram", "cathode ray tubes"],
+      "transcript": ["[11:16] used a cathode ray tubes, such as the one shown here, that to", "[11:36] was it was 1.759, times 10 to the 11th Coulombs per kilogram."]
+    },
+    {
+      "id": 2,
+      "question": "In what year was the neutron discovered according to the lecture, and what did that discovery explain?",
+      "expected": ["1932", "the existence of isotopes (same number of protons, different mass)"],
+      "transcript": ["[17:51] discovery of the neutron, the neutron was discovered in 1932,", "[17:56] and explains the existence of these isotopes. isotopes will"]
+    },
+    {
+      "id": 3,
+      "question": "In the example with compound A and compound B, how many grams of oxygen per gram of carbon does each one have, and which compounds are they?",
+      "expected": ["A: 1.33 g, carbon monoxide", "B: 2.67 g, carbon dioxide"],
+      "transcript": ["[09:18] carbon. So if we divide these we find that compound A is 1.33", "[09:27] grams of oxygen per gram of carbon. Compound B is 2.67 grams", "[10:19] carbon monoxide, carbon and oxygen. And note that the number", "[10:33] a lot more oxygen. So compound B, is carbon dioxide. So they"]
+    }
+  ]
+}

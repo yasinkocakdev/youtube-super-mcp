@@ -9,6 +9,53 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [0.2.0] - 2026-12-23
+
+### Breaking changes
+
+- The skills now have English names. The old names are gone; there are no aliases. `yt-seo` and
+  `yt-shorts` keep their names.
+
+  | Old name | New name |
+  |---|---|
+  | `/yt-ozet` | `/yt-summary` |
+  | `/yt-cevir` | `/yt-translate` |
+  | `/yt-sor` | `/yt-ask` |
+  | `/yt-notlar` | `/yt-notes` |
+  | `/yt-yorumlar` | `/yt-comments` |
+  | `/yt-tarif` | `/yt-recipe` |
+  | `/yt-adimlar` | `/yt-steps` |
+  | `/yt-kod` | `/yt-code` |
+  | `/yt-urunler` | `/yt-products` |
+  | `/yt-sponsor` | `/yt-sponsors` |
+  | `/yt-kapak` | `/yt-thumbnail` |
+
+  MCP tool names, MCP prompt names and all tool parameters are unchanged. The skills still answer
+  in the language you write in.
+
+### Changed
+
+- `/yt-summary` and the `summary` prompt make far fewer tool calls: they read the timestamped
+  transcript once, page by page, and build the `&t=` links from its lines, instead of calling
+  `search_transcript` for every key point. The search is now only a fallback for an unclear time.
+  Measured on one 22-minute video: 18 tool calls before, 3 after.
+- The same change in the other workflows that link many moments: `/yt-notes`, `/yt-recipe`,
+  `/yt-steps`, `/yt-code`, `/yt-products`, `/yt-sponsors`, `/yt-seo`, `/yt-thumbnail` and their
+  prompts. `/yt-sponsors` no longer runs one search per cue phrase.
+- The descriptions of `get_transcript` and `get_chunks` say which one to pick when you cite many
+  moments.
+- README (EN/TR): a copy-paste guide by audience ("What can you do with it?") and a list of my
+  mistakes and their fixes ("What I got wrong and how I fixed it"). The demo GIF is in English.
+- A performance report, 0.2.0 against 0.1.2, with raw data and the scripts to repeat it:
+  `docs/performance-report.md`.
+
+### Fixed
+
+- Plugin install: a relative file path, such as the `<video_id>.<language>.srt` that
+  `/yt-translate` asks for, was resolved inside the plugin's own folder. It now resolves in the
+  folder where you started Claude Code. The plugin starts the server with `uv run --project`
+  instead of `uv run --directory`.
+
 ## [0.1.2] - 2026-12-21
 
 ### Added
@@ -92,7 +139,8 @@ First public release.
 - Data API and OAuth tools have not been tested against live YouTube yet.
 - YouTube may IP-block heavy request volume; this is outside the server's control.
 
-[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/yasinkocakdev/youtube-super-mcp/releases/tag/v0.1.0

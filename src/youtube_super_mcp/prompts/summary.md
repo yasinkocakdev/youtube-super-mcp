@@ -6,12 +6,12 @@ You do the summarizing yourself; the youtube-super-mcp tools only return data.
 
 Steps:
 1. Call `get_video_info` with the video to get its title, channel, duration and chapters.
-2. Call `get_chunks` with the video (strategy "auto": chapters when the video has them, otherwise token-sized chunks). Each chunk has a start time, text and a link.
-3. If `next_cursor` is not null, call `get_chunks` again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing; never summarize from the first page only.
+2. Read the whole transcript with `get_transcript` and `format="text"`. Every line starts with its own time, `[mm:ss]` or `[h:mm:ss]`. If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
+3. Take each timestamp from the transcript line where that moment starts and convert it to seconds for the link: `[12:34]` is 12 x 60 + 34, so `&t=754s`. Only when you cannot tell which line a moment belongs to, call `search_transcript` with a short exact phrase and use the `link` of the hit. Never invent a timestamp.
 4. If the tool reports that no transcript is available, say so and stop. Do not invent content.
 
 Output:
 - One short paragraph: what the video is about.
-- Key points: 5 to 10 bullets, each starting with a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)`. A chunk `link` only marks where the chunk starts, and a short video without chapters is a single chunk. So for each key point, call `search_transcript` with a short exact phrase from that part of the transcript (mode "keyword") and use the `link` of the hit (it carries the `&t=` parameter). The transcript is cached, so these searches make no new YouTube request.
-- Per-chapter or per-section summary: for each chapter (or each chunk group when there are no chapters), a heading with the title and the start-time link, then 1 to 3 sentences.
+- Key points: 5 to 10 bullets, each starting with a clickable timestamp link, for example `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` (the time comes from the transcript line, see step 3).
+- Per-chapter or per-section summary: for each chapter from `get_video_info` (or, when there are no chapters, each topic in the transcript), a heading with the title and the start-time link, then 1 to 3 sentences.
 - Base everything on the transcript only. Do not add outside facts.

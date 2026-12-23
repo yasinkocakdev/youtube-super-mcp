@@ -36,7 +36,7 @@ Status: **accepted, Phase 2** (2026-12-16). Implementation language: **Python** 
 ```mermaid
 flowchart LR
   subgraph Client["User's Claude (Claude Code / Desktop)"]
-    SK["Skills & slash commands<br/>/yt-ozet /yt-cevir /yt-sor /yt-notlar ..."]
+    SK["Skills & slash commands<br/>/yt-summary /yt-translate /yt-ask /yt-notes ..."]
     PR["MCP prompts<br/>summary, notes, translate, recipe_card, ..."]
     LLM(("Claude does all LLM work"))
     SK --> LLM
@@ -112,7 +112,7 @@ flowchart LR
 Total: 6 (MVP) + 16 = 22 tools.
 
 ### Prompts (MCP) and skills (Claude Code)
-MVP: `summary` (`/yt-ozet`: timestamped key points + per-chapter summary), `translate` (`/yt-cevir <lang>`), `ask` (`/yt-sor <question>`: answer with `&t=` citations, uses `get_chunks`/`search_transcript`), `notes` (`/yt-notlar`: study notes).
+MVP: `summary` (`/yt-summary`: timestamped key points + per-chapter summary, times read from the `get_transcript` lines), `translate` (`/yt-translate <lang>`), `ask` (`/yt-ask <question>`: answer with `&t=` citations, uses `get_chunks`/`search_transcript`), `notes` (`/yt-notes`: study notes).
 Phase 4: `recipe_card`, `tutorial_steps`, `code_extraction`, `product_list`, `sponsor_segments`, `comment_insights` (themes, sentiment, FAQ, reply drafts, never sent), `seo_pack` (title/description/tags), `thumbnail_brief`, `shorts_plan`.
 Each skill states which tools to call, the output shape, and to cite timestamps as links.
 
@@ -147,7 +147,7 @@ Rule: a cache hit never costs quota or network. Every tool response includes `ca
 youtube-super-mcp/
 ├─ .claude-plugin/            plugin.json, marketplace.json   (Claude Code plugin manifest)
 ├─ .mcp.json                  starts the server via uvx
-├─ skills/                    yt-ozet/ yt-cevir/ yt-sor/ yt-notlar/ ... (SKILL.md each)
+├─ skills/                    yt-summary/ yt-translate/ yt-ask/ yt-notes/ ... (SKILL.md each)
 ├─ commands/                  slash command wrappers (if needed beyond skills)
 ├─ src/youtube_super_mcp/
 │  ├─ server.py               MCP wiring: registers tools + prompts

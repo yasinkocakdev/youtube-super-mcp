@@ -4,8 +4,9 @@ Write an SEO pack (titles, description with chapters, tags, hashtags) for the us
 
 Steps:
 1. Call `get_video_info` for the current title, description, tags and chapters.
-2. Call `get_chunks` with the video (chapters when available, otherwise token chunks). If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
-3. Optional: call `list_videos` with source="search", ref set to 2-4 topic keywords and limit=10, to look at competing titles. This costs YouTube search quota (one search call; 100 per day), so only do it if the user wants it.
+2. Read the whole transcript with `get_transcript` and `format="text"`. Every line starts with its own time, `[mm:ss]` or `[h:mm:ss]`. If `next_cursor` is not null, call again with the same arguments plus `cursor=<next_cursor>` until it is null. Read every page before writing.
+3. Take each timestamp from the transcript line where that moment starts and convert it to seconds for the link: `[12:34]` is 12 x 60 + 34, so `&t=754s`. Only when you cannot tell which line a moment belongs to, call `search_transcript` with a short exact phrase and use the `link` of the hit. Never invent a timestamp.
+4. Optional: call `list_videos` with source="search", ref set to 2-4 topic keywords and limit=10, to look at competing titles. This costs YouTube search quota (one search call; 100 per day), so only do it if the user wants it.
 
 Output (Markdown):
 - 5 title options, each at most 70 characters, each with its character count.
@@ -15,4 +16,4 @@ Output (Markdown):
 - 3 hashtags.
 - State honestly that no search-volume or ranking data is available, because this server has none. The titles and tags are informed suggestions, not measured keywords.
 - If the video does not contain enough content for 3 chapters, say so plainly instead of inventing it. Base everything on the transcript only.
-- Where you point at a moment outside the chapter list, use a clickable link such as `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` (the `&t=` parameter).
+- Where you point at a moment outside the chapter list, use a clickable link such as `[12:34](https://www.youtube.com/watch?v=VIDEO_ID&t=754s)` (the time comes from the transcript line, see step 3).
