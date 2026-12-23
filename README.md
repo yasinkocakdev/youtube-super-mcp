@@ -168,7 +168,7 @@ The [full list](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/doc
 
 ## Your own channel (OAuth)
 
-Optional, only for your own channel's analytics and comment replies. The setup is in [Configuration](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth). Nothing is ever posted without your explicit confirmation.
+Optional, only for your own channel's analytics and comment replies. The setup is in [Configuration](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth). Posting a reply requires a second, confirmed call.
 
 ## Legal and ethics
 

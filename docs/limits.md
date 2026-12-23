@@ -18,7 +18,8 @@ There is no default download. Two paths:
 
 What the server does for you:
 
-- Caches everything. A cache hit costs no network request and no quota.
+- Caches transcripts and API results, and the keyless video title for 1 hour. A cache hit costs no network request and no quota.
+- Keeps using an expired caption list when YouTube cannot be reached, so cached transcripts keep working.
 - Rate limits transcript requests (`YTSM_TIMEDTEXT_RPS`, default 1 per second).
 - Has a circuit breaker. On an IP-block response it stops calling for 10 minutes and returns `IP_BLOCKED` with hints.
 - Optionally uses a proxy (`YTSM_PROXY_URL`), only if you set it.

@@ -168,7 +168,7 @@ Başka bir şey mi buldunuz? [Bir issue açın](https://github.com/yasinkocakdev
 
 ## Kendi kanalınız (OAuth)
 
-İsteğe bağlıdır, yalnızca kendi kanalınızın analizleri ve yorum yanıtları içindir. Kurulumu [Yapılandırma](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth) sayfasında. Açık onayınız olmadan hiçbir zaman hiçbir şey gönderilmez.
+İsteğe bağlıdır, yalnızca kendi kanalınızın analizleri ve yorum yanıtları içindir. Kurulumu [Yapılandırma](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth) sayfasında. Bir yanıtı göndermek için ikinci, onaylı bir çağrı gerekir.
 
 ## Hukuk ve etik
 
