@@ -6,7 +6,7 @@
         "run",
         "--no-dev",
         "--frozen",
-        "--directory",
+        "--project",
         "${CLAUDE_PLUGIN_ROOT}",
         "youtube-super-mcp"
       ]
