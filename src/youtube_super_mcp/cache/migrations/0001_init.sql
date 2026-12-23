@@ -1,12 +1,12 @@
 -- MVP cache tables. Every cache row: JSON payload + fetched_at (unix seconds).
 
-CREATE TABLE videos (
+CREATE TABLE IF NOT EXISTS videos (
     video_id   TEXT PRIMARY KEY,
     payload    TEXT NOT NULL,
     fetched_at INTEGER NOT NULL
 );
 
-CREATE TABLE caption_tracks (
+CREATE TABLE IF NOT EXISTS caption_tracks (
     video_id   TEXT PRIMARY KEY,
     payload    TEXT NOT NULL,
     fetched_at INTEGER NOT NULL
@@ -14,7 +14,7 @@ CREATE TABLE caption_tracks (
 
 -- translated_from is '' (not NULL) when the transcript is not a translation, so it can
 -- take part in the primary key.
-CREATE TABLE transcripts (
+CREATE TABLE IF NOT EXISTS transcripts (
     video_id        TEXT NOT NULL,
     language        TEXT NOT NULL,
     kind            TEXT NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE transcripts (
     PRIMARY KEY (video_id, language, kind, translated_from)
 );
 
-CREATE VIRTUAL TABLE transcript_fts USING fts5(
+CREATE VIRTUAL TABLE IF NOT EXISTS transcript_fts USING fts5(
     video_id UNINDEXED,
     language UNINDEXED,
     segment_id UNINDEXED,
@@ -33,7 +33,7 @@ CREATE VIRTUAL TABLE transcript_fts USING fts5(
     tokenize = 'unicode61 remove_diacritics 2'
 );
 
-CREATE TABLE quota_ledger (
+CREATE TABLE IF NOT EXISTS quota_ledger (
     day_pt  TEXT NOT NULL,
     bucket  TEXT NOT NULL,
     units   INTEGER NOT NULL DEFAULT 0,

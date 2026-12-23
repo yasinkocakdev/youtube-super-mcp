@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from collections.abc import Iterator
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
 DB_FILENAME = "cache.sqlite3"
+BUSY_TIMEOUT_S = 10.0
 
 # Whitelisted cache tables and their key columns (never interpolate caller-supplied names).
 CACHE_TABLES: dict[str, tuple[str, ...]] = {
@@ -32,12 +34,61 @@ def _migrations() -> list[tuple[int, str]]:
     return sorted(found)
 
 
+def _enable_wal(conn: sqlite3.Connection) -> None:
+    # The busy timeout does not cover this pragma: a second server starting at the same
+    # time gets "database is locked" at once.
+    deadline = time.monotonic() + BUSY_TIMEOUT_S
+    while True:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc) or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.02)
+
+
+def _statements(sql: str) -> Iterator[str]:
+    pending = ""
+    for line in sql.splitlines(keepends=True):
+        pending += line
+        if sqlite3.complete_statement(pending):
+            yield pending
+            pending = ""
+    if pending.strip():
+        yield pending
+
+
+def _migrate(conn: sqlite3.Connection, version: int, sql: str) -> None:
+    """Apply one migration and record it in a single transaction.
+
+    Not `executescript`: it commits, so an interrupted run would leave tables without their
+    version row. The version is re-read under the write lock: another process may have won.
+    """
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        done = conn.execute("SELECT 1 FROM schema_version WHERE version = ?", (version,))
+        if done.fetchone() is None:
+            for statement in _statements(sql):
+                conn.execute(statement)
+            conn.execute(
+                "INSERT INTO schema_version(version, applied_at) VALUES (?, ?)",
+                (version, int(time.time())),
+            )
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
+
+
 def open_db(cache_dir: str | Path) -> sqlite3.Connection:
     """Open (creating if needed) the cache database and apply pending migrations."""
     directory = Path(cache_dir)
     directory.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(directory / DB_FILENAME, check_same_thread=False)
-    conn.execute("PRAGMA journal_mode=WAL")
+    conn = sqlite3.connect(
+        directory / DB_FILENAME, timeout=BUSY_TIMEOUT_S, check_same_thread=False
+    )
+    _enable_wal(conn)
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute(
         "CREATE TABLE IF NOT EXISTS schema_version ("
@@ -46,14 +97,8 @@ def open_db(cache_dir: str | Path) -> sqlite3.Connection:
     conn.commit()
     applied = {r[0] for r in conn.execute("SELECT version FROM schema_version")}
     for version, sql in _migrations():
-        if version in applied:
-            continue
-        conn.executescript(sql)  # DDL; commits implicitly
-        conn.execute(
-            "INSERT INTO schema_version(version, applied_at) VALUES (?, ?)",
-            (version, int(time.time())),
-        )
-        conn.commit()
+        if version not in applied:
+            _migrate(conn, version, sql)
     return conn
 
 

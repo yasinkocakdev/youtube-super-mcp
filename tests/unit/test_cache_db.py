@@ -1,8 +1,10 @@
 import json
+import multiprocessing
 import sqlite3
 
 import pytest
 
+from youtube_super_mcp.cache import db
 from youtube_super_mcp.cache.db import _migrations, get_cached, open_db, put_cached
 
 
@@ -81,3 +83,45 @@ def test_phase4a_cache_tables_round_trip(tmp_path):
     assert get_cached(
         conn, "comments", ("abcdefghijk", "top|replies=0|limit=100"), ttl_s=10, now=105
     ) == [1, 2]
+
+
+def _open_behind_barrier(directory, barrier):
+    barrier.wait()
+    open_db(directory).close()
+
+
+def test_processes_starting_together_on_an_empty_folder_all_open(tmp_path):
+    ctx = multiprocessing.get_context("spawn")
+    for round_no in range(3):
+        directory = tmp_path / str(round_no)
+        barrier = ctx.Barrier(3, timeout=20)
+        procs = [
+            ctx.Process(target=_open_behind_barrier, args=(directory, barrier)) for _ in range(3)
+        ]
+        for p in procs:
+            p.start()
+        for p in procs:
+            p.join(timeout=30)
+        assert [p.exitcode for p in procs] == [0, 0, 0]
+
+
+def test_failed_migration_leaves_nothing_behind_and_succeeds_later(tmp_path, monkeypatch):
+    real = db._migrations()
+    broken = "CREATE TABLE extra (x);\nINSERT INTO missing VALUES (1);\n"
+    monkeypatch.setattr(db, "_migrations", lambda: [*real, (99, broken)])
+    with pytest.raises(sqlite3.OperationalError, match="missing"):
+        open_db(tmp_path)
+    fixed = "CREATE TABLE extra (x);\nINSERT INTO extra VALUES (1);\n"
+    monkeypatch.setattr(db, "_migrations", lambda: [*real, (99, fixed)])
+    conn = open_db(tmp_path)
+    assert conn.execute("SELECT COUNT(*) FROM extra").fetchone()[0] == 1
+    assert conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 99
+
+
+def test_database_left_half_migrated_by_older_versions_opens(tmp_path):
+    raw = sqlite3.connect(tmp_path / "cache.sqlite3")
+    for _, sql in _migrations():
+        raw.executescript(sql)  # every table exists, no version row
+    raw.close()
+    conn = open_db(tmp_path)
+    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == len(_migrations())
