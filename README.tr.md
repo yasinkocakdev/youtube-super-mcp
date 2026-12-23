@@ -117,7 +117,7 @@ Yanıtlar hangi dilde yazıyorsanız o dilde gelir. Başka bir dil için sona ek
 
 ## Neden bu
 
-- **Kendi bilgisayarınızda çalışır.** Hesap yok, barındırılan bir servis yok. Sunucu hiçbir zaman yapay zekâ modeli çağırmaz; düşünme işini sizin Claude'unuz yapar.
+- **Kendi bilgisayarınızda çalışır.** Hesap yok, barındırılan bir servis yok. Sunucu hiçbir zaman bir dil modeli çağırmaz; düşünme işini sizin Claude'unuz yapar.
 - **Metnin nereden geldiğini gösterir.** Elle yazılmış altyazı, otomatik altyazı ya da çeviri: her transkript etiketlidir.
 - **Hatırlar.** Bir transkripti ikinci kez açtığınızda yerel önbellekten birkaç milisaniyede gelir.
 - **Videolar arasında arar.** Birkaç videoyu dizinleyip hepsinde birden arama yapın.
@@ -140,7 +140,7 @@ Yanıtlar hangi dilde yazıyorsanız o dilde gelir. Başka bir dil için sona ek
 | Hatam | Ne yaptım |
 |---|---|
 | Herkes için yapılmış bir araçta komutlara Türkçe adlar verdim. | 0.2.0'dan beri adlar İngilizce. |
-| Bir özet, arama aracını 15 kez çağırdı. Geçen yüzlerce test bunu göstermedi, bir kez kullanmak gösterdi. | Claude artık zamanları transkriptten okuyor. Aynı videoda 18 araç çağrısı 3'e indi. |
+| Bir özet, arama aracını 15 kez çağırdı. Geçen yüzlerce test bunu göstermedi, bir kez kullanmak gösterdi. | Claude artık zamanları transkriptten okuyor. 22 dakikalık aynı videoda 18 araç çağrısı 3'e indi. |
 | Kısa videolarda her ana nokta aynı saniyeye bağlanıyordu. | Her nokta için bir arama. Bu, bağlantıları düzeltti ama yukarıdaki 15 aramaya yol açtı. |
 | Reddedilen bir çeviri IP engeli sayılıyor, her şey 10 dakika duruyordu. | Artık ayrı bir hata ve hiçbir şeyi durdurmuyor. |
 | Bir akşamda yaklaşık 90 istek gönderdim ve YouTube IP adresimi bir süre engelledi. | Bir [istek bütçesi uyarısı](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/limits.md#rate-limits-and-request-budget) ekledim. Engel yine de yaşanabilir. |

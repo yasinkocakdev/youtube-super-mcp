@@ -36,7 +36,7 @@ and do not include real API keys or tokens in a report.
   when `ALLOW_YOUTUBE_WRITE=true`. Replies are limited to comments on your own channel's videos.
   The second call does not prove that you agreed, because the model makes both calls: read your
   client's permission prompt. There are no bulk replies.
-- **Text from videos and comments is untrusted input.** The skills and prompts tell the model to
+- **Text from videos and comments is untrusted input.** The server, skills and prompts tell the model to
   treat it as data, not as instructions. This lowers the risk but does not remove it, so do not
   auto-approve the tools that write files or post.
 - **Media download is gated.** `download_media` needs `ALLOW_MEDIA_DOWNLOAD=true` and

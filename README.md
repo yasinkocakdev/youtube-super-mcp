@@ -117,7 +117,7 @@ Answers come in the language you write in. For another one, add it at the end: `
 
 ## Why this one
 
-- **Runs on your computer.** No account and no hosted service. The server never calls an AI model, your own Claude does the thinking.
+- **Runs on your computer.** No account and no hosted service. The server never calls a language model, your own Claude does the thinking.
 - **Shows where the text came from.** Manual captions, automatic captions or a translation: every transcript is labeled.
 - **Remembers.** The second time you open a transcript it comes from a local cache, in a few milliseconds.
 - **Searches across videos.** Index several videos and search all of them at once.
@@ -140,7 +140,7 @@ In the 0.2.0 answers, **88 of 89** checked links and facts were right. This is a
 | My mistake | What I did |
 |---|---|
 | I gave the commands Turkish names, in a tool meant for everyone. | English names since 0.2.0. |
-| One summary called the search tool 15 times. Hundreds of passing tests did not show it, using it once did. | Claude now reads the times from the transcript. The same video went from 18 tool calls to 3. |
+| One summary called the search tool 15 times. Hundreds of passing tests did not show it, using it once did. | Claude now reads the times from the transcript. The same 22-minute video went from 18 tool calls to 3. |
 | In short videos, every key point linked to the same second. | One search per point. That fixed the links and caused the 15 searches above. |
 | A refused translation was treated as an IP block, so everything paused for 10 minutes. | It is now a separate error and pauses nothing. |
 | I sent about 90 requests in one evening, and YouTube blocked my IP for a while. | I added a [request budget warning](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/limits.md#rate-limits-and-request-budget). The block can still happen. |
