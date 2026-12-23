@@ -9,6 +9,7 @@ paid-content restrictions.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -134,12 +135,12 @@ def _translation_refused(video_id: str, target: str) -> YTSMError:
 
 def _unplayable(video_id: str, exc: VideoUnplayable) -> YTSMError:
     reason = exc.reason or "no reason given"
-    if any(word in reason.lower() for word in ("sign in", "log in", "login", "age")):
+    if re.search(r"\b(sign in|log ?in|age)\b", reason.lower()):
         return YTSMError(
             ErrorCode.UPSTREAM_ERROR,
             f"YouTube asks for sign-in or age verification for video {video_id} ({reason}).",
-            "This server only reads public captions and does not bypass restrictions. Try a "
-            "public video, or fetch your own video's captions with OAuth once that is supported.",
+            "This server only reads public captions and does not bypass restrictions. "
+            "Try a public video.",
         )
     return YTSMError(
         ErrorCode.VIDEO_UNAVAILABLE,

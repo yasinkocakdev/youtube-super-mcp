@@ -7,6 +7,7 @@ import httpx
 import pytest
 import respx
 from mcp import Client
+from youtube_transcript_api import VideoUnplayable
 
 from youtube_super_mcp.config import Settings, load_settings
 from youtube_super_mcp.core import formats
@@ -16,7 +17,8 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Segment, TranscriptMeta, TranscriptResult
 from youtube_super_mcp.refs import parse_channel_ref, parse_playlist_id, parse_video_id
 from youtube_super_mcp.server import create_server
-from youtube_super_mcp.services import channels, transcripts
+from youtube_super_mcp.services import channels, transcripts, videos
+from youtube_super_mcp.sources import timedtext
 from youtube_super_mcp.sources.data_api import VIDEOS_URL
 
 VID = "abcdefghijk"
@@ -165,3 +167,32 @@ async def test_rejected_key_is_named_in_warnings(tmp_path, monkeypatch, strategy
             (warning,) = result.structured_content["warnings"]
             assert "UPSTREAM_ERROR" in warning and "rejected the API key" in warning, tool
             assert "no YouTube API key" not in json.dumps(warning)
+
+
+# --- reasons and hints -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["Something went wrong, see this page", "This video is not available in your language"],
+)
+def test_reason_containing_age_is_not_an_age_check(reason):
+    error = timedtext.map_exception(VID, VideoUnplayable(VID, reason, []))
+    assert error.code is ErrorCode.VIDEO_UNAVAILABLE and reason in error.message
+
+
+@pytest.mark.parametrize("reason", ["Sign in to confirm your age", "Please log in", "Age check"])
+def test_sign_in_reasons_do_not_promise_a_future_feature(reason):
+    error = timedtext.map_exception(VID, VideoUnplayable(VID, reason, []))
+    assert error.code is ErrorCode.UPSTREAM_ERROR
+    assert error.hint.endswith("Try a public video.")
+
+
+@respx.mock
+async def test_quota_hint_names_the_only_keyless_tool(tmp_path):
+    error = {"error": {"errors": [{"reason": "quotaExceeded"}]}}
+    respx.get(url__startswith=VIDEOS_URL).mock(return_value=httpx.Response(403, json=error))
+    with pytest.raises(YTSMError) as exc:
+        await videos.load_video_info(make(tmp_path), VID)
+    assert "get_video_info also works without a key" in exc.value.hint
+    assert "oEmbed fallback" not in exc.value.hint

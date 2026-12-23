@@ -51,7 +51,7 @@ def _map_error(
             ErrorCode.QUOTA_EXCEEDED,
             "Google reports the daily YouTube Data API quota as used up.",
             f"The quota resets at midnight Pacific Time ({reset}). Until then use cached "
-            "data or the oEmbed fallback by removing YOUTUBE_API_KEY.",
+            "data (get_video_info also works without a key, with fewer fields).",
         )
     if (
         reason in _KEY_REASONS
