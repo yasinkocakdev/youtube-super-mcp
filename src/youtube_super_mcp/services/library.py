@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
+import sqlite3
 import time
+from collections.abc import Iterator
 
 from pydantic import BaseModel
 
@@ -101,6 +104,24 @@ def _bad(message: str, hint: str) -> YTSMError:
     return YTSMError(ErrorCode.INVALID_ARGUMENT, message, hint)
 
 
+@contextlib.contextmanager
+def _saving(deps: Deps) -> Iterator[None]:
+    """One transaction; a database that cannot be written leaves nothing partial."""
+    try:
+        with deps.db:
+            yield
+    except sqlite3.Error as exc:
+        with contextlib.suppress(sqlite3.Error):
+            deps.db.rollback()
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"The library could not be saved ({exc}).",
+            "Free disk space or close other sessions using this server, then call again. "
+            "Videos saved earlier are kept.",
+            retryable=True,
+        ) from exc
+
+
 def _library_size(deps: Deps) -> int:
     return int(deps.db.execute("SELECT count(*) FROM library_videos").fetchone()[0])
 
@@ -195,7 +216,7 @@ async def index_videos(
             continue
         title, channel = await _title(deps, video_id, listed_title, listed_channel)
         segments = result.segments
-        with deps.db:  # one transaction per video
+        with _saving(deps):  # one transaction per video
             _delete_video(deps, video_id)
             deps.db.executemany(
                 "INSERT INTO transcript_fts(video_id, language, segment_id, start, text) "
@@ -260,7 +281,7 @@ def remove_from_library(deps: Deps, video_ids: list[str]) -> RemoveResult:
     removed: list[str] = []
     not_found: list[str] = []
     ids = list(dict.fromkeys(parse_video_id(v) for v in video_ids))
-    with deps.db:
+    with _saving(deps):
         for video_id in ids:
             exists = deps.db.execute(
                 "SELECT 1 FROM library_videos WHERE video_id = ?", (video_id,)

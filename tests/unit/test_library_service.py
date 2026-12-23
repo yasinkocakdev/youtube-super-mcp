@@ -1,5 +1,6 @@
 import sqlite3
 import unicodedata
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -373,3 +374,32 @@ async def test_rows_indexed_by_older_versions_are_still_found(deps, fakes, store
     with deps.db:
         deps.db.execute("UPDATE transcript_fts SET text = ? WHERE segment_id = 0", (stored,))
     assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize("how", ["full", "locked"])
+async def test_library_that_cannot_be_saved_says_so_and_keeps_nothing_partial(
+    deps, fakes, monkeypatch, how
+):
+    await library.index_videos(deps, video_refs=[C])
+    monkeypatch.setitem(TEXTS, A, ["word " * 2000] * 100)
+    other = None
+    if how == "full":
+        pages = deps.db.execute("PRAGMA page_count").fetchone()[0]
+        deps.db.execute(f"PRAGMA max_page_count={pages + 5}")
+    else:
+        deps.db.execute("PRAGMA busy_timeout=0")
+        other = sqlite3.connect(Path(deps.settings.cache_dir) / "cache.sqlite3")
+        other.execute("BEGIN IMMEDIATE")
+
+    with pytest.raises(YTSMError) as exc:
+        await library.index_videos(deps, video_refs=[A])
+    assert "library could not be saved" in exc.value.message
+    if how == "locked":
+        with pytest.raises(YTSMError):
+            library.remove_from_library(deps, [C])
+        other.close()
+
+    assert deps.db.in_transaction is False
+    for table in ("library_videos", "library_segments", "transcript_fts"):
+        ids = {r[0] for r in deps.db.execute(f"SELECT video_id FROM {table}")}
+        assert ids == {C}, table
