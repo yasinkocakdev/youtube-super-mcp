@@ -92,7 +92,8 @@ For maintainers.
 
 1. Bump the version in `pyproject.toml`, `src/youtube_super_mcp/__init__.py`,
    `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `server.json` (both version
-   fields). A test checks that they all match.
+   fields), then run `uv lock`. A test checks that they all match, and CI fails on an old lock
+   file.
 2. Fill in `CHANGELOG.md`.
 3. Tag `vX.Y.Z` and push the tag.
 4. The release workflow builds the package and waits for approval in the `pypi` environment. After

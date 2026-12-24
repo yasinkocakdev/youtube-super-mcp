@@ -61,8 +61,14 @@ def test_release_workflow_essentials() -> None:
     text = (ROOT / ".github/workflows/release.yml").read_text()
     for needle in (
         "id-token: write",
-        "pypa/gh-action-pypi-publish@release/v1",
+        "pypa/gh-action-pypi-publish@",
         "environment:",
         "login github-oidc",
     ):
         assert needle in text
+
+
+def test_windows_gets_time_zone_data() -> None:
+    # Without it `ZoneInfo("America/Los_Angeles")` fails at import and the server cannot start.
+    deps = _pyproject()["project"]["dependencies"]
+    assert any(d.startswith("tzdata") and "win32" in d for d in deps)

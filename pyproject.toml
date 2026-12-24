@@ -24,6 +24,8 @@ dependencies = [
     "platformdirs>=4",
     "youtube-transcript-api>=1.2.6,<2",
     "rapidfuzz>=3",
+    # Windows has no system time zone database; the quota day needs America/Los_Angeles.
+    "tzdata>=2025.2; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
