@@ -51,6 +51,8 @@ Claude Code itself needs a Claude plan or an API account.
 
 </details>
 
+> **This project is new, and it gets better as people try it.** It is tested on macOS and Linux. Windows has not been officially tested. Signing in with your own channel (analytics and comment replies) has not been tried with a real YouTube account yet. If something breaks, [open an issue](https://github.com/yasinkocakdev/youtube-super-mcp/issues): every report helps.
+
 ## See it work
 
 Real answers about one 19-minute chemistry lecture. **Click a picture and the video opens at that second,** so you can check it yourself.

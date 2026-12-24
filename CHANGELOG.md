@@ -7,11 +7,69 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
+### Security
+
+- `post_comment_reply` replies only to comments on your own channel's videos. It refuses if it
+  cannot tell. The preview now costs 2 quota units, and the tool is marked as destructive.
+- `auth login` ends only on the answer that belongs to your login. `auth logout` says so when
+  Google did not confirm that the access was revoked.
+- The server instructions, skills and prompts say that text from a video is data, not instructions.
+  This lowers the risk of prompt injection. It does not remove it.
+- The local media tools open only local files in real media formats, not playlists that point to
+  other files. Clips and subtitles are not written through symbolic links.
+- `download_media` uses `YTSM_PROXY_URL`, and a proxy from the environment no longer replaces it for
+  captions. Download errors hide the proxy password.
+- Release workflow: every action is pinned to a commit, and only tags on `main` are released.
+
+### Fixed
+
+- Windows: the server could not start, because the time zone data was missing.
+- `cut_clips` never replaces the source video or the subtitles file, and a failed cut keeps the
+  older clip. A failed `export_subtitles` keeps the older file.
+- `/yt-translate` asks before it replaces a subtitle file.
+- `download_media` no longer returns an audio file or an incomplete download as the video you asked
+  for.
+- Two servers can start at the same moment, and an interrupted cache upgrade no longer blocks the
+  start. A damaged cache file is renamed and kept, and a new one is created.
+- Cached transcripts keep working when YouTube cannot be reached and the caption list has expired.
+- `/yt-ask` could show a different time than the one its link opens. Label and link now name the
+  same second.
+- `search_library` finds words in Korean, Japanese, Greek, Cyrillic and other scripts, and counts
+  all matching videos. `search_transcript` finds a single Chinese or Japanese character.
+- `extract_frames` works when the audio is longer than the video, and on files with tags that are
+  not UTF-8.
+- `/yt-shorts` reads only the windows it needs, and `/yt-comments` counts the comments it really
+  read. The skills say what to do without a transcript or an API key, and do not make the
+  speaker's claims stronger.
+- Broken answers from YouTube, unusual input, bad settings, file problems and a full disk now give
+  a clear error.
+
 ### Changed
+
+- Search hits, chunks, moment windows, chapter starts and library hits have a new `time` field next
+  to `link`, for the same second.
+- New audio downloads are named `<id>.audio.<ext>`. Files from older versions are left alone.
+- Without an API key, the video title, channel and thumbnail are cached for 1 hour.
+- SOCKS proxy URLs are refused at startup. The packages for them are not installed.
+
+### Docs
 
 - README: a shorter page that starts with a real answer and the install steps. The long reference
   sections moved to `docs/install.md`, `docs/tools.md`, `docs/configuration.md` and
   `docs/limits.md`. The demo GIF no longer shows the idle wait.
+- The Turkish README has the same layout as the English one.
+- Accuracy of the 0.2.0 answers, checked again: a second Claude session graded all of them without
+  seeing the first grades. **174 of 180** links and **325 of 330** statements were right. This
+  replaces the earlier sample (88 of 89). See `docs/performance-report.md`.
+- Outdated statements in the architecture, security, install and proxy docs are corrected.
+
+### Known limits
+
+- Windows has not been officially tested. Only macOS and Linux are tested in CI.
+- The OAuth features (login, `my_channel_analytics`, `post_comment_reply`) were tested only with
+  fake Google responses, not with a real YouTube account.
 
 ## [0.2.0] - 2026-12-23
 
@@ -143,7 +201,8 @@ First public release.
 - Data API and OAuth tools have not been tested against live YouTube yet.
 - YouTube may IP-block heavy request volume; this is outside the server's control.
 
-[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/yasinkocakdev/youtube-super-mcp/compare/v0.1.0...v0.1.1

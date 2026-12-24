@@ -49,6 +49,8 @@ Claude Code'un kendisi için bir Claude planı ya da API hesabı gerekir.
 
 </details>
 
+> **Bu proje yeni ve siz denedikçe gelişecek.** macOS ve Linux'ta test ediliyor. Windows'ta resmi olarak test edilmedi. Kendi kanalınızla giriş yapmak (kanal analizi ve yorumlara yanıt) henüz gerçek bir YouTube hesabıyla denenmedi. Bir şey bozulursa [bir issue açın](https://github.com/yasinkocakdev/youtube-super-mcp/issues): her bildirim işe yarıyor.
+
 <a id="is-basinda"></a>
 
 ## İş başında
