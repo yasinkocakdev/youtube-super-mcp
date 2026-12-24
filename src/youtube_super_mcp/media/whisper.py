@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import platform
 import shutil
+import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Literal
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 from youtube_super_mcp.models import Segment
 
 EngineName = Literal["mlx", "faster"]
@@ -117,10 +119,33 @@ def require_ffmpeg() -> None:
 def file_key(path: Path) -> str:
     """sha256 of the file content (streamed), so renames hit the cache and edits do not."""
     digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        while chunk := fh.read(1024 * 1024):
-            digest.update(chunk)
+    try:
+        with path.open("rb") as fh:
+            while chunk := fh.read(1024 * 1024):
+                digest.update(chunk)
+    except OSError as exc:
+        raise files.fs_error(exc, path, "read") from None
     return digest.hexdigest()
+
+
+def check_input(path: Path) -> None:
+    """Refuse playlists before an engine, whose ffmpeg options we do not control, opens them.
+
+    Only that refusal is raised here; every other problem is left for the engine to report.
+    """
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe is None:
+        return
+    cmd = [ffprobe, "-v", "error", *files.MEDIA_INPUT, str(path.absolute())]
+    try:
+        proc = subprocess.run(  # noqa: S603 - argv list, shell is never used
+            cmd, capture_output=True, text=True, errors="replace", timeout=30.0, check=False,
+            stdin=subprocess.DEVNULL,
+        )  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if refused := files.input_refused(proc.stderr):
+        raise refused
 
 
 def build_segments(raw: Sequence[tuple[float, float, str]]) -> list[Segment]:
@@ -166,5 +191,6 @@ async def transcribe_file(
         )
     name = resolve_engine(engine)
     require_ffmpeg()
-    raw = await asyncio.to_thread(RUNNERS[name], path, model, language)
+    await asyncio.to_thread(check_input, path)
+    raw = await asyncio.to_thread(RUNNERS[name], path.absolute(), model, language)
     return Transcription(build_segments(raw.segments), raw.language, name)

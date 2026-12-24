@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 from youtube_super_mcp.media.whisper import file_key
 
 Mode = Literal["scene", "interval"]
@@ -29,6 +30,10 @@ _HINT_FFMPEG = (
     "Install it: `brew install ffmpeg` (macOS), `apt install ffmpeg` (Debian/Ubuntu) "
     "or `winget install ffmpeg` (Windows), then retry."
 )
+
+
+class _NoFrame(YTSMError):
+    """ffmpeg ran but gave no frame (not a timeout or a missing binary)."""
 
 
 @dataclass(frozen=True)
@@ -50,8 +55,8 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
     """Run a command without a shell; a hang or a missing binary becomes a clean error."""
     try:
         return subprocess.run(  # noqa: S603 - argv list, shell is never used
-            list(cmd), capture_output=True, text=True, timeout=timeout, check=False,
-            stdin=subprocess.DEVNULL,
+            list(cmd), capture_output=True, encoding="utf-8", errors="replace",
+            timeout=timeout, check=False, stdin=subprocess.DEVNULL,
         )  # fmt: skip
     except subprocess.TimeoutExpired:
         raise YTSMError(
@@ -70,8 +75,10 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
 def _run_checked(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]:
     proc = _run(cmd, timeout)
     if proc.returncode != 0:
+        if refused := files.input_refused(proc.stderr or ""):
+            raise refused
         tail = "\n".join((proc.stderr or "").strip().splitlines()[-5:])
-        raise YTSMError(
+        raise _NoFrame(
             ErrorCode.UPSTREAM_ERROR,
             f"{Path(cmd[0]).name} failed (exit {proc.returncode}): {tail or 'no output'}",
             "Check that the file is a readable, non-corrupt video.",
@@ -114,9 +121,12 @@ def interval_times(duration_s: float, interval_s: float) -> list[float]:
 
 def _probe_duration(ffprobe: str, path: Path) -> float:
     proc = _run_checked(
-        [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        [
+            ffprobe, "-v", "error", *files.MEDIA_INPUT,
+            "-show_entries", "format=duration", "-of", "csv=p=0", str(path),
+        ],
         _PROBE_TIMEOUT_S,
-    )
+    )  # fmt: skip
     try:
         duration = float(proc.stdout.strip().splitlines()[0])
     except (ValueError, IndexError):
@@ -133,7 +143,7 @@ def _probe_duration(ffprobe: str, path: Path) -> float:
 def _scene_times(ffmpeg: str, path: Path, threshold: float) -> list[float]:
     proc = _run_checked(
         [
-            ffmpeg, "-hide_banner", "-nostdin", "-i", str(path),
+            ffmpeg, "-hide_banner", "-nostdin", *files.MEDIA_INPUT, "-i", str(path),
             "-vf", f"select='gt(scene,{threshold})',showinfo",
             "-an", "-f", "null", "-",
         ],
@@ -154,20 +164,40 @@ def _scale_filter(width: int) -> str:
 def _extract_one(ffmpeg: str, path: Path, t: float | None, width: int, out: Path) -> None:
     """One JPEG at time `t` (None for an image input, where seeking would drop the frame)."""
     seek = [] if t is None else ["-ss", f"{t:.3f}"]
+    limits = files.IMAGE_INPUT if t is None else files.MEDIA_INPUT
     _run_checked(
         [
             ffmpeg, "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
-            *seek, "-i", str(path), "-frames:v", "1",
+            *seek, *limits, "-i", str(path), "-frames:v", "1",
             "-vf", _scale_filter(width), "-q:v", "3", str(out),
         ],
         _FRAME_TIMEOUT_S,
     )  # fmt: skip
     if not out.is_file():
-        raise YTSMError(
+        raise _NoFrame(
             ErrorCode.UPSTREAM_ERROR,
             "ffmpeg produced no frame" + ("." if t is None else f" at {t:.1f} s."),
             "Try interval mode or a different `threshold`.",
         )
+
+
+def _past_last_frame(ffprobe: str, path: Path, t: float) -> bool:
+    """True if the video stream provably ends before `t` (e.g. the audio is longer).
+
+    A damaged file or a failing probe is not proof: then the error of ffmpeg stands.
+    """
+    proc = _run(
+        [
+            ffprobe, "-v", "error", *files.MEDIA_INPUT, "-select_streams", "v:0",
+            "-read_intervals", f"{t:.3f}%", "-show_entries", "packet=pts_time",
+            "-of", "csv=p=0", str(path),
+        ],
+        _PROBE_TIMEOUT_S,
+    )  # fmt: skip
+    if proc.returncode != 0 or (proc.stderr or "").strip():
+        return False
+    found = [float(m) for m in re.findall(r"^-?\d+(?:\.\d+)?", proc.stdout, re.MULTILINE)]
+    return bool(found) and max(found) < t
 
 
 def _params_dir(
@@ -204,6 +234,8 @@ def extract(
 ) -> FrameSet:
     """Extract key frames (blocking: call through `asyncio.to_thread`)."""
     ffmpeg, ffprobe = require_tools()
+    path = path.absolute()
+    cache_dir = cache_dir.absolute()
     key = file_key(path)[:16]
     directory = (
         cache_dir / "frames" / key / _params_dir(mode, threshold, interval_s, max_frames, max_width)
@@ -220,19 +252,32 @@ def extract(
     )
     times = select_evenly(times, max_frames)
 
-    directory.mkdir(parents=True, exist_ok=True)
-    for stale in directory.glob("frame_*.jpg"):
-        stale.unlink()
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        for stale in directory.glob("frame_*.jpg"):
+            stale.unlink()
+    except (OSError, ValueError) as exc:
+        raise files.fs_error(exc, directory, "write frames to") from None
     items: list[Frame] = []
-    for index, t in enumerate(times):
+    for t in times:
+        index = len(items)
         out = directory / f"frame_{index:03d}_{round(t * 1000)}.jpg"
-        _extract_one(ffmpeg, path, min(t, max(duration - 0.05, 0.0)), max_width, out)
+        at = min(t, max(duration - 0.05, 0.0))
+        try:
+            _extract_one(ffmpeg, path, at, max_width, out)
+        except _NoFrame:
+            if not items or not _past_last_frame(ffprobe, path, at):
+                raise
+            break  # times ascend, so the rest lies past the last frame too
         items.append(Frame(index, t, out))
     manifest = {
         "duration_s": duration,
         "frames": [{"index": f.index, "time_s": f.time_s, "file": f.path.name} for f in items],
     }
-    (directory / _MANIFEST).write_text(json.dumps(manifest))
+    try:
+        (directory / _MANIFEST).write_text(json.dumps(manifest))
+    except OSError as exc:
+        raise files.fs_error(exc, directory, "write frames to") from None
     return FrameSet(duration, items, directory, cached=False)
 
 

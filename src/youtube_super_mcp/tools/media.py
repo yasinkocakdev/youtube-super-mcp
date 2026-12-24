@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import math
+import stat
 import time
 from pathlib import Path
 from typing import Annotated, Literal
@@ -18,7 +20,7 @@ from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.guards.permissions import require_media_download
 from youtube_super_mcp.media import clips as clip_engine
 from youtube_super_mcp.media import download as download_engine
-from youtube_super_mcp.media import frames, whisper
+from youtube_super_mcp.media import files, frames, whisper
 from youtube_super_mcp.media import ocr as ocr_engine
 from youtube_super_mcp.models import Segment, TranscriptMeta
 from youtube_super_mcp.refs import parse_video_id
@@ -63,6 +65,36 @@ class LocalTranscriptPage(BaseModel):
     elapsed_s: float = Field(description="Wall time of this call (near zero on a cache hit).")
 
 
+_MAX_LANGUAGE_CHARS = 40
+
+
+def _check_language(language: str) -> None:
+    # A lone surrogate cannot be sent to the engine or stored.
+    if len(language) > _MAX_LANGUAGE_CHARS or any("\ud800" <= c <= "\udfff" for c in language):
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "`language` is not a language code.",
+            "Pass an ISO code such as 'en' or 'tr', or leave it out to auto-detect.",
+        )
+
+
+def _cached_transcript(
+    deps: Deps, key: tuple[str, str, str]
+) -> tuple[list[Segment], str, str] | None:
+    """Segments, language and engine of a cached run; a row of another shape is a miss."""
+    try:
+        row = get_cached(deps.db, "local_transcripts", key, ttl_s=_FOREVER_S, now=time.time())
+        if row is None:
+            return None
+        segments = [Segment.model_validate(s) for s in row["segments"]]
+        language, engine = row["language"], row["engine"]
+    except (KeyError, TypeError, ValueError):  # bad JSON and pydantic errors are ValueError
+        return None
+    if not isinstance(language, str) or not isinstance(engine, str):
+        return None
+    return segments, language, engine
+
+
 def _validate_path(raw: str, extensions: tuple[str, ...] = MEDIA_EXTENSIONS) -> Path:
     if "://" in raw:
         raise YTSMError(
@@ -70,17 +102,23 @@ def _validate_path(raw: str, extensions: tuple[str, ...] = MEDIA_EXTENSIONS) -> 
             "This tool works on local files only; URLs are not supported.",
             "Pass the path of a file on this machine. It never downloads from YouTube.",
         )
-    path = Path(raw).expanduser()
-    if not path.is_file():
+    path = files.user_path(raw)
+    try:
+        is_file = stat.S_ISREG(path.stat().st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        is_file = False
+    except OSError as exc:
+        raise files.fs_error(exc, path, "read") from None
+    if not is_file:
         raise YTSMError(
             ErrorCode.FILE_NOT_FOUND,
-            f"No file at {str(path)!r}.",
+            f"No file at {files.shown(path)!r}.",
             "Pass the path of an existing local file (`~` is allowed); URLs are not supported.",
         )
     if path.suffix.lower() not in extensions:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"Unsupported file type {path.suffix!r}.",
+            f"Unsupported file type {files.shown(path.suffix)!r}.",
             "Supported extensions: " + ", ".join(extensions) + ".",
         )
     return path
@@ -181,9 +219,11 @@ _DOWNLOAD_DESCRIPTION = (
     "rights_confirmed=true. It refuses private, age-restricted, members-only or paid, live "
     "and DRM-protected videos and never uses cookies or logins. Needs the optional `download` "
     "extra (yt-dlp; DEPENDENCY_MISSING says how to install it). `kind` is audio (best audio, "
-    "native container) or video (up to 1080p). Files are saved as `<video_id>.<ext>` in "
-    "`output_dir` (default `<cache dir>/media`); an existing file is returned without "
-    "downloading again (cached=true). `max_duration_s` (default 14400, max 21600) rejects "
+    "native container) or video (up to 1080p). Files are saved as `<video_id>.audio.<ext>` "
+    "(audio) or `<video_id>.<ext>` (video; `<video_id>.video.<ext>` if an older audio file "
+    "has that name) in `output_dir` (default `<cache dir>/media`); a "
+    "complete earlier download of the same kind is returned without downloading again "
+    "(cached=true). `max_duration_s` (default 14400, max 21600) rejects "
     "longer videos; files over 4 GB are not downloaded. Long videos can take minutes."
 )
 _DOWNLOAD_NOTE = "For personal use of content you have rights to; see YouTube's Terms of Service."
@@ -242,10 +282,12 @@ def register(server: MCPServer, deps: Deps) -> None:
     ) -> LocalTranscriptPage:
         started = time.monotonic()
         file = _validate_path(path)
+        if language:
+            _check_language(language)
         key = (whisper.file_key(file), model, language or "")
-        payload = get_cached(deps.db, "local_transcripts", key, ttl_s=_FOREVER_S, now=time.time())
-        cached = payload is not None
-        if payload is None:
+        hit = _cached_transcript(deps, key)
+        cached = hit is not None
+        if hit is None:
             result = await whisper.transcribe_file(
                 file, model=model, language=language, engine=engine
             )
@@ -255,9 +297,10 @@ def register(server: MCPServer, deps: Deps) -> None:
                 "engine": result.engine,
             }
             put_cached(deps.db, "local_transcripts", key, payload, now=time.time())
-        segments = [Segment(**s) for s in payload["segments"]]
+            hit = result.segments, result.language, result.engine
+        segments, found_language, found_engine = hit
         page = formats.render_page(segments, format, timestamps=timestamps, cursor=cursor)
-        detected = payload["language"] or (language or "")
+        detected = found_language or (language or "")
         meta = TranscriptMeta(
             video_id=f"local:{key[0][:11]}",
             language=detected,
@@ -274,7 +317,7 @@ def register(server: MCPServer, deps: Deps) -> None:
             next_cursor=page.next_cursor,
             cached=cached,
             total_segments=page.total_segments,
-            engine=payload["engine"],
+            engine=found_engine,
             model=model,
             duration_s=segments[-1].end if segments else 0.0,
             elapsed_s=round(time.monotonic() - started, 3),
@@ -348,6 +391,12 @@ def register(server: MCPServer, deps: Deps) -> None:
         ] = 0,
     ) -> Annotated[CallToolResult, FramesResult]:
         started = time.monotonic()
+        if not math.isfinite(interval_s):
+            raise YTSMError(
+                ErrorCode.INVALID_ARGUMENT,
+                "`interval_s` must be a finite number of seconds.",
+                "Pass at least 1, for example 30.",
+            )
         file = _validate_path(path, frames.VIDEO_EXTENSIONS)
         frames.require_tools()
         if ocr:
@@ -444,7 +493,7 @@ def register(server: MCPServer, deps: Deps) -> None:
         srt = _validate_path(subtitles_path, (".srt",)) if subtitles_path else None
         specs = [clip_engine.ClipSpec(c.start, c.end, c.label) for c in clips]
         clip_engine.validate_clips(specs)
-        out_dir = Path(output_dir).expanduser() if output_dir else None
+        out_dir = files.user_path(output_dir) if output_dir else None
         result = await asyncio.to_thread(
             clip_engine.cut,
             file,
@@ -518,10 +567,15 @@ def register(server: MCPServer, deps: Deps) -> None:
             )
         video_id = parse_video_id(video)
         target = (
-            Path(output_dir).expanduser() if output_dir else Path(deps.settings.cache_dir) / "media"
+            files.user_path(output_dir) if output_dir else Path(deps.settings.cache_dir) / "media"
         )
         result = await asyncio.to_thread(
-            download_engine.fetch, video_id, kind, target, max_duration_s
+            download_engine.fetch,
+            video_id,
+            kind,
+            target,
+            max_duration_s,
+            deps.settings.proxy_url,
         )
         return DownloadResult(
             video_id=result.video_id,

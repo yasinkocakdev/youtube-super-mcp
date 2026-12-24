@@ -164,3 +164,57 @@ def test_thumbnail(fake, tmp_path):
     n = len(fake.calls)
     assert frames.make_thumbnail(src, width=512) == thumb
     assert len(fake.calls) == n
+
+
+def with_last_packet(fake, seconds, stderr=""):
+    """Answer the packet probe: the video stream ends at `seconds`."""
+
+    def run_(cmd, timeout):
+        if "packet=pts_time" in cmd:
+            fake.calls.append(list(cmd))
+            return subprocess.CompletedProcess(cmd, 0, f"{seconds}\n", stderr)
+        return fake(cmd, timeout)
+
+    return run_
+
+
+def test_samples_past_the_last_frame_are_skipped(fake, video, tmp_path, monkeypatch):
+    fake.duration = "100.0"
+    fake.fail_on = "60.000"
+    monkeypatch.setattr(frames, "_run", with_last_packet(fake, 55.2))
+    res = run(video, tmp_path, mode="interval")
+    assert [f.time_s for f in res.frames] == [0.0, 30.0]
+
+
+@pytest.mark.parametrize(("last", "stderr"), [(99.9, ""), (55.2, "partial file"), ("N/A", "")])
+def test_a_real_failure_is_not_a_skipped_frame(fake, video, tmp_path, monkeypatch, last, stderr):
+    # A full disk or a damaged file must not end as a short, cached result.
+    fake.duration = "100.0"
+    fake.fail_on = "60.000"
+    monkeypatch.setattr(frames, "_run", with_last_packet(fake, last, stderr))
+    with pytest.raises(YTSMError) as e:
+        run(video, tmp_path, mode="interval")
+    assert "Invalid data found" in e.value.message
+    fake.fail_on = None
+    res = run(video, tmp_path, mode="interval")
+    assert (res.cached, len(res.frames)) == (False, 4)
+
+
+def test_no_frame_at_all_is_still_an_error(fake, video, tmp_path):
+    fake.fail_on = "-frames:v"
+    with pytest.raises(YTSMError) as e:
+        run(video, tmp_path, mode="interval")
+    assert e.value.code == ErrorCode.UPSTREAM_ERROR
+
+
+def test_timeout_is_not_treated_as_a_missing_frame(fake, video, tmp_path, monkeypatch):
+    fake.duration = "100.0"
+
+    def slow(cmd, timeout):
+        if "30.000" in cmd:
+            raise YTSMError(ErrorCode.UPSTREAM_ERROR, "did not finish", "x")
+        return fake(cmd, timeout)
+
+    monkeypatch.setattr(frames, "_run", slow)
+    with pytest.raises(YTSMError):
+        run(video, tmp_path, mode="interval")

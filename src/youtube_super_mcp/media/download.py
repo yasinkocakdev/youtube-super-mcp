@@ -14,11 +14,17 @@ status, duration, DRM) still has to pass; any other value is refused.
 from __future__ import annotations
 
 import importlib
+import json
+import re
+import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import quote, unquote
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 
 Kind = Literal["audio", "video"]
 
@@ -29,7 +35,19 @@ _FORMATS: dict[str, str] = {
     "audio": "bestaudio/best",
     "video": "bv*[height<=1080]+ba/b[height<=1080]",
 }
-_PARTIAL_SUFFIXES = (".part", ".ytdl", ".temp", ".tmp")
+# A finished download is exactly `<id><stem>.<ext>`; `.fNNN.`, `.part`, subtitle and image
+# files never match. Audio is saved as `<id>.audio.<ext>`, so a plain `<id>.webm` or `.mp4` is
+# video; older versions saved audio as `<id>.<ext>`, reused when the extension is audio only.
+_AUDIO_ONLY = ("m4a", "mp3", "opus", "ogg", "aac", "wav", "flac")
+_CONTAINERS = ("webm", "mp4", "mkv", "mov", "m4v", "flv", "avi", "3gp")
+_STEMS = {"audio": ".audio", "video": ""}
+# Used when the plain name is taken by audio that 0.2.0 saved there, which is left alone.
+_VIDEO_STEM = ".video"
+_CACHED: dict[str, tuple[str, ...]] = {
+    "audio": tuple(f".audio.{e}" for e in _AUDIO_ONLY + _CONTAINERS)
+    + tuple(f".{e}" for e in _AUDIO_ONLY),
+    "video": tuple(f".video.{e}" for e in _CONTAINERS) + tuple(f".{e}" for e in _CONTAINERS),
+}
 
 _HINT_INSTALL = (
     "Install the optional download extra: from a clone run `uv sync --extra download`; with "
@@ -63,13 +81,22 @@ def import_yt_dlp() -> Any:
         ) from exc
 
 
-def build_options(kind: str, video_id: str, output_dir: Path) -> dict[str, Any]:
+def build_options(
+    kind: str,
+    video_id: str,
+    output_dir: Path,
+    stem: str | None = None,
+    proxy_url: str | None = None,
+) -> dict[str, Any]:
     """yt-dlp options: single video, no cookies, no login, no post-processing."""
+    proxy = {"proxy": proxy_url} if proxy_url else {}
     return {
+        **proxy,
         "noplaylist": True,
         "allow_unplayable_formats": False,
         "format": _FORMATS[kind],
-        "outtmpl": str(output_dir).replace("%", "%%") + f"/{video_id}.%(ext)s",
+        "outtmpl": str(output_dir).replace("%", "%%")
+        + f"/{video_id}{_STEMS[kind] if stem is None else stem}.%(ext)s",
         "max_filesize": MAX_FILESIZE,
         "overwrites": False,
         "quiet": True,
@@ -117,54 +144,116 @@ def check_allowed(info: dict[str, Any], kind: str, max_duration_s: int) -> None:
             )
 
 
-def _find_existing(output_dir: Path, video_id: str) -> Path | None:
-    for candidate in sorted(output_dir.glob(f"{video_id}.*")):
-        if candidate.is_file() and not candidate.name.endswith(_PARTIAL_SUFFIXES):
-            return candidate
-    return None
+def _is_audio_only(path: Path) -> bool:
+    """True when ffprobe reads the file and finds no video stream besides cover art.
+
+    False when it cannot tell (no ffprobe, unreadable file): the file then counts as video.
+    """
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe is None:
+        return False
+    cmd = [
+        ffprobe, "-v", "error", *files.MEDIA_INPUT,
+        "-show_entries", "stream=codec_type:stream_disposition=attached_pic",
+        "-of", "json", str(path.absolute()),
+    ]  # fmt: skip
+    try:
+        proc = subprocess.run(  # noqa: S603 - argv list, shell is never used
+            cmd, capture_output=True, text=True, errors="replace", timeout=30.0, check=False,
+            stdin=subprocess.DEVNULL,
+        )  # fmt: skip
+        streams = json.loads(proc.stdout)["streams"] if proc.returncode == 0 else []
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+        return False
+    return bool(streams) and not any(
+        s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")
+        for s in streams
+    )
 
 
-def _upstream(exc: Exception) -> YTSMError:
+def _find_existing(output_dir: Path, video_id: str, kind: str) -> tuple[Path | None, str]:
+    """A reusable earlier download, and the name stem a new one should get."""
+    stem = _STEMS[kind]
+    try:
+        for ending in _CACHED[kind]:
+            candidate = output_dir / f"{video_id}{ending}"
+            if not candidate.is_file():
+                continue
+            plain = ending.count(".") == 1
+            if kind == "video" and plain and _is_audio_only(candidate):
+                stem = _VIDEO_STEM
+                continue
+            return candidate, stem
+    except OSError as exc:
+        raise files.fs_error(exc, output_dir, "read") from None
+    return None, stem
+
+
+def _hide_proxy(text: str, proxy_url: str | None) -> str:
+    """`text` without the proxy URL, its credentials or its password."""
+    if not proxy_url:
+        return text
+    userinfo = proxy_url.split("://", 1)[-1].rpartition("@")[0]
+    password = userinfo.partition(":")[2]
+    plain = unquote(password)
+    for secret in (proxy_url, userinfo, password, plain, quote(plain, safe=""), quote(plain)):
+        if secret:  # case is ignored because "%2f" and "%2F" are the same
+            text = re.sub(re.escape(secret), "***", text, flags=re.IGNORECASE)
+    return text
+
+
+def _upstream(exc: Exception, proxy_url: str | None = None) -> YTSMError:
     return YTSMError(
         ErrorCode.UPSTREAM_ERROR,
-        f"yt-dlp failed: {str(exc)[:300]}",
+        f"yt-dlp failed: {_hide_proxy(str(exc), proxy_url)[:300]}",  # hide, then cut
         "The video may be unavailable or YouTube changed; try `uv sync --upgrade-package "
         "yt-dlp` or check the video in a browser.",
         retryable=True,
     )
 
 
-def fetch(video_id: str, kind: str, output_dir: Path, max_duration_s: int) -> DownloadResult:
+def fetch(
+    video_id: str,
+    kind: str,
+    output_dir: Path,
+    max_duration_s: int,
+    proxy_url: str | None = None,
+) -> DownloadResult:
     """Probe, validate and download one video (blocking; call via `asyncio.to_thread`)."""
     yt_dlp = import_yt_dlp()
     url = canonical_url(video_id)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    opts = build_options(kind, video_id, output_dir)
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+    except (OSError, ValueError) as exc:
+        raise files.fs_error(exc, output_dir, "create the folder") from None
+    opts = build_options(kind, video_id, output_dir, proxy_url=proxy_url)
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as exc:
-        raise _upstream(exc) from exc
+        raise _upstream(exc, proxy_url) from exc
     if not isinstance(info, dict):
         raise _upstream(RuntimeError("no metadata returned"))
     check_allowed(info, kind, max_duration_s)
     title = str(info.get("title") or video_id)
     duration = float(info.get("duration") or 0)
 
-    existing = _find_existing(output_dir, video_id)
+    existing, stem = _find_existing(output_dir, video_id, kind)
     cached = existing is not None
     if existing is None:
+        opts = build_options(kind, video_id, output_dir, stem, proxy_url)
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 ydl.download([url])
         except Exception as exc:
-            raise _upstream(exc) from exc
-        existing = _find_existing(output_dir, video_id)
+            raise _upstream(exc, proxy_url) from exc
+        existing, _ = _find_existing(output_dir, video_id, kind)
         if existing is None:
             raise YTSMError(
                 ErrorCode.UPSTREAM_ERROR,
                 "yt-dlp finished but no file was written.",
-                "The file may exceed the 4 GB limit or no allowed format exists; try kind='audio'.",
+                "The file may exceed the 4 GB limit, merging video needs ffmpeg, or no allowed "
+                "format exists; try kind='audio'.",
             )
     return DownloadResult(
         video_id=video_id,

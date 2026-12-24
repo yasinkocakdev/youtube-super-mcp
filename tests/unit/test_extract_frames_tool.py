@@ -188,3 +188,12 @@ async def test_numeric_ranges(server, state, video, bad):
     res = await call(server, {"path": str(video), **bad}, error=True)
     assert state["extract"] == []
     assert res.content
+
+
+@pytest.mark.parametrize("value", ["inf", "nan", "-inf"])
+async def test_interval_must_be_finite(server, state, video, value):
+    res = await call(
+        server, {"path": str(video), "mode": "interval", "interval_s": value}, error=True
+    )
+    assert "interval_s" in res.content[0].text
+    assert ("INVALID_ARGUMENT" in res.content[0].text) == (value == "inf")

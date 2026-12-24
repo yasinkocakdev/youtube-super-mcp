@@ -154,3 +154,25 @@ async def test_tilde_expansion(server, state, audio, tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     out = await call(server, {"path": "~/talk.wav"})
     assert out["total_segments"] == 3
+
+
+@pytest.mark.parametrize("language", ["\udcff", "x" * 100_000])
+async def test_bad_language_is_a_clean_error(server, state, audio, language):
+    text = await call(server, {"path": str(audio), "language": language}, error=True)
+    assert "INVALID_ARGUMENT" in text and len(text) < 1000
+    assert state["calls"] == []
+
+
+@pytest.mark.parametrize(
+    "row",
+    ["{}", "[1]", "null", "not json", '{"segments": [{}], "language": "en", "engine": "mlx"}',
+     '{"segments": [], "language": 1, "engine": "mlx"}'],
+)  # fmt: skip
+async def test_broken_cache_row_is_a_miss(tmp_path, state, audio, row):
+    deps = build_deps(Settings(cache_dir=str(tmp_path / "cache")))
+    server = create_server(deps)
+    await call(server, {"path": str(audio)})
+    deps.db.execute("UPDATE local_transcripts SET payload = ?", (row,))
+    deps.db.commit()
+    out = await call(server, {"path": str(audio)})
+    assert out["cached"] is False and out["total_segments"] == 3

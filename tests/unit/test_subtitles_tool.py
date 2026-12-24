@@ -1,3 +1,6 @@
+import errno
+import io
+import os
 from datetime import UTC, datetime
 
 import pytest
@@ -165,3 +168,110 @@ async def test_tool_description_mentions_workflow(server):
     async with Client(server) as client:
         tool = next(t for t in (await client.list_tools()).tools if t.name == "export_subtitles")
     assert "append" in tool.description and "next_id" in tool.description
+
+
+# writing to disk
+
+
+@pytest.fixture
+def full_disk(monkeypatch):
+    """Every binary write stores a few bytes and then fails."""
+    real_open = io.open
+
+    class Full:
+        def __init__(self, handle):
+            self.handle = handle
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.handle.close()
+
+        def write(self, data):
+            self.handle.write(data[:5])
+            self.handle.flush()
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+    def fake_open(file, mode="r", *args, **kwargs):
+        handle = real_open(file, mode, *args, **kwargs)
+        return Full(handle) if mode in ("wb", "ab") else handle
+
+    monkeypatch.setattr(io, "open", fake_open)
+
+
+def error_text(result):
+    assert result.is_error is True
+    return result.content[0].text
+
+
+async def test_failed_overwrite_keeps_the_file(server, state, tmp_path, full_disk):
+    p = tmp_path / "a.srt"
+    with p.open("w") as f:
+        f.write("original")
+    text = error_text(await call(server, {"output_path": str(p), "overwrite": True}))
+    assert "INVALID_ARGUMENT" in text and "No space left" in text and p.name in text
+    assert p.read_text() == "original"
+    assert [x.name for x in tmp_path.glob("*.srt")] == ["a.srt"]
+
+
+async def test_failed_append_restores_the_old_size(server, state, tmp_path, request):
+    p = tmp_path / "a.srt"
+    await call(server, {"output_path": str(p), "translations": trs(0, 1, 2)})
+    before = p.read_bytes()
+    request.getfixturevalue("full_disk")
+    r = await call(server, {"output_path": str(p), "append": True, "translations": trs(3)})
+    assert "No space left" in error_text(r)
+    assert p.read_bytes() == before
+
+
+async def test_overwrite_keeps_the_file_mode(server, state, tmp_path):
+    p = tmp_path / "a.srt"
+    p.write_text("old")
+    p.chmod(0o640)
+    mode = p.stat().st_mode  # Windows only keeps the read-only bit
+    r = await call(server, {"output_path": str(p), "overwrite": True})
+    assert r.is_error is False
+    assert p.stat().st_mode == mode
+    assert p.read_text() != "old"
+
+
+@pytest.mark.parametrize("args", [{}, {"overwrite": True}, {"append": True}])
+@pytest.mark.parametrize("dangling", [False, True])
+async def test_symlink_target_is_refused(server, state, tmp_path, args, dangling):
+    victim = tmp_path / "notes.txt"
+    if not dangling:
+        victim.write_text("keep")
+    (tmp_path / "a.srt").symlink_to(victim)
+    text = error_text(await call(server, {"output_path": str(tmp_path / "a.srt"), **args}))
+    assert "INVALID_ARGUMENT" in text and "link" in text
+    assert victim.exists() != dangling
+    assert dangling or victim.read_text() == "keep"
+
+
+@pytest.mark.parametrize("case", ["folder", "read_only", "long", "nul", "no_user", "not_utf8"])
+async def test_file_system_errors_are_clean(server, state, tmp_path, case):
+    args = {}
+    path = str(tmp_path / "a.srt")
+    if case == "folder":
+        (tmp_path / "a.srt").mkdir()
+        args = {"overwrite": True}
+    elif case == "read_only":
+        (tmp_path / "ro").mkdir(mode=0o500)
+        if os.access(tmp_path / "ro", os.W_OK):
+            pytest.skip("permissions are not enforced here")
+        path = str(tmp_path / "ro" / "a.srt")
+    elif case == "long":
+        path = str(tmp_path / ("x" * 300 + ".srt"))
+    elif case == "nul":
+        path = str(tmp_path / "a\x00.srt")
+    elif case == "no_user":
+        if os.name == "nt":
+            pytest.skip("Windows does not reject unknown ~user names")
+        path = "~nosuchuser_ytsm/a.srt"
+    elif case == "not_utf8":
+        (tmp_path / "a.srt").write_bytes(b"1\n\xff\xfe")
+        args = {"append": True}
+    text = error_text(await call(server, {"output_path": path, **args}))
+    assert "INVALID_ARGUMENT" in text
+    assert "a.srt" in text or "nosuchuser" in text or "xxx" in text or "a\\" in text

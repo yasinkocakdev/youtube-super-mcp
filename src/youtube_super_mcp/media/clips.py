@@ -7,17 +7,21 @@ full source timeline. Nothing here ever touches a URL or downloads anything.
 from __future__ import annotations
 
 import math
+import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from functools import partial
+from pathlib import Path, PurePath
 
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.media import files
 
 MAX_CLIPS = 20
 MIN_CLIP_S = 1.0
@@ -84,8 +88,8 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
     """Run a command without a shell; a hang or a missing binary becomes a clean error."""
     try:
         return subprocess.run(  # noqa: S603 - argv list, shell is never used
-            list(cmd), capture_output=True, text=True, timeout=timeout, check=False,
-            stdin=subprocess.DEVNULL,
+            list(cmd), capture_output=True, encoding="utf-8", errors="replace",
+            timeout=timeout, check=False, stdin=subprocess.DEVNULL,
         )  # fmt: skip
     except subprocess.TimeoutExpired:
         raise YTSMError(
@@ -102,6 +106,8 @@ def _run(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]
 def _run_checked(cmd: Sequence[str], timeout: float) -> subprocess.CompletedProcess[str]:
     proc = _run(cmd, timeout)
     if proc.returncode != 0:
+        if refused := files.input_refused(proc.stderr or ""):
+            raise refused
         tail = "\n".join((proc.stderr or "").strip().splitlines()[-5:])
         raise YTSMError(
             ErrorCode.UPSTREAM_ERROR,
@@ -124,7 +130,7 @@ def require_tools() -> tuple[str, str]:
 
 
 def has_subtitles_filter(ffmpeg: str) -> bool:
-    proc = _run_checked([ffmpeg, "-hide_banner", "-filters"], _PROBE_TIMEOUT_S)
+    proc = _run_checked([ffmpeg, "-hide_banner", "-nostdin", "-filters"], _PROBE_TIMEOUT_S)
     return any(
         len(parts := line.split()) >= 2 and parts[1] == "subtitles"
         for line in proc.stdout.splitlines()
@@ -133,9 +139,12 @@ def has_subtitles_filter(ffmpeg: str) -> bool:
 
 def probe_duration(ffprobe: str, path: Path) -> float:
     proc = _run_checked(
-        [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        [
+            ffprobe, "-v", "error", *files.MEDIA_INPUT,
+            "-show_entries", "format=duration", "-of", "csv=p=0", str(path),
+        ],
         _PROBE_TIMEOUT_S,
-    )
+    )  # fmt: skip
     try:
         duration = float(proc.stdout.strip().splitlines()[0])
     except (ValueError, IndexError):
@@ -168,7 +177,7 @@ def validate_clips(clips: Sequence[ClipSpec], duration_s: float | None = None) -
                 f"Clip {i}: need 0 <= start < end, got start={c.start}, end={c.end}.",
                 "Use seconds from the start of the video.",
             )
-        length = c.end - c.start
+        length = round(c.end - c.start, 3)  # 1.001 - 0.001 is 0.9999999999999999
         if not MIN_CLIP_S <= length <= MAX_CLIP_S:
             raise _bad(
                 f"Clip {i}: length {length:.1f} s is outside {MIN_CLIP_S:g} to {MAX_CLIP_S:g} s.",
@@ -230,12 +239,12 @@ def _escape_filter_path(path: str) -> str:
     return re.sub(r"([\\',;\[\]])", r"\\\1", level1)  # filtergraph
 
 
-def build_filter(*, vertical: bool, subtitles: Path | None) -> str | None:
+def build_filter(*, vertical: bool, subtitles: PurePath | None) -> str | None:
     parts: list[str] = []
     if vertical:
         parts += ["crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'", "scale=1080:1920", "setsar=1"]
     if subtitles is not None:
-        parts.append(f"subtitles=filename={_escape_filter_path(str(subtitles))}")
+        parts.append(f"subtitles=filename={_escape_filter_path(subtitles.as_posix())}")
     return ",".join(parts) or None
 
 
@@ -249,7 +258,8 @@ def build_command(
 ) -> list[str]:
     cmd = [
         ffmpeg, "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
-        "-ss", f"{clip.start:.3f}", "-t", f"{clip.end - clip.start:.3f}", "-i", str(source),
+        "-ss", f"{clip.start:.3f}", "-t", f"{clip.end - clip.start:.3f}",
+        *files.MEDIA_INPUT, "-i", str(source),
     ]  # fmt: skip
     if vf:
         cmd += ["-vf", vf]
@@ -258,6 +268,64 @@ def build_command(
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
     ]  # fmt: skip
     return cmd
+
+
+def _check_targets(targets: Sequence[Path], inputs: Sequence[Path], overwrite: bool) -> None:
+    """Refuse targets that would destroy an input, go through a link or replace unasked."""
+    for target in targets:
+        if target.exists() and any(target.samefile(path) for path in inputs):
+            raise _bad(
+                f"{files.shown(target)!r} is the source or subtitles file itself.",
+                "Choose another `output_dir` or label.",
+            )
+        if target.is_symlink():
+            raise _bad(
+                f"{files.shown(target)!r} is a symbolic link; clips are not written through links.",
+                "Remove the link or choose another `output_dir`.",
+            )
+        if target.exists():
+            if not overwrite:
+                raise _bad(
+                    f"{files.shown(target)!r} already exists.",
+                    "Pass overwrite=true or choose another `output_dir`.",
+                )
+            if not target.is_file() or not os.access(target, os.W_OK):
+                raise _bad(
+                    f"{files.shown(target)!r} is not a writable file.",
+                    "Choose another `output_dir` or label.",
+                )
+
+
+def _cut_one(cmd_for: Callable[[Path], list[str]], target: Path, overwrite: bool, n: int) -> int:
+    """Render to a temp file and only then take the target's name; returns the size in bytes."""
+    temp = files.temp_sibling(target)
+    try:
+        temp.touch(exist_ok=False)  # an unwritable folder fails here, with the real reason
+        try:
+            _run_checked(cmd_for(temp), _CUT_TIMEOUT_S)
+        except YTSMError as exc:  # ffmpeg names the temp file; show the clip instead
+            message = exc.message.replace(str(temp), str(target))
+            raise YTSMError(exc.code, message, exc.hint, retryable=exc.retryable) from None
+        size = temp.stat().st_size
+        if size == 0:
+            raise YTSMError(
+                ErrorCode.UPSTREAM_ERROR,
+                f"ffmpeg produced no file for clip {n}.",
+                "Check the clip times.",
+            )
+        if overwrite and target.is_file():
+            temp.chmod(stat.S_IMODE(target.stat().st_mode))
+        files.commit(temp, target, overwrite=overwrite)
+        return size
+    except FileExistsError:
+        raise _bad(
+            f"{files.shown(target)!r} already exists.",
+            "Pass overwrite=true or choose another `output_dir`.",
+        ) from None
+    except OSError as exc:
+        raise files.fs_error(exc, target, "write") from None
+    finally:
+        files.discard(temp)
 
 
 def cut(
@@ -273,6 +341,7 @@ def cut(
     started = time.monotonic()
     validate_clips(clips)  # cheap checks first, before any external tool runs
     ffmpeg, ffprobe = require_tools()
+    source = source.absolute()
     cues: list[Cue] | None = None
     if subtitles is not None:
         if not has_subtitles_filter(ffmpeg):
@@ -281,19 +350,22 @@ def cut(
                 "This ffmpeg build has no `subtitles` filter (libass); captions cannot be burned.",
                 _HINT_LIBASS,
             )
-        cues = parse_srt(subtitles.read_text(encoding="utf-8", errors="replace"))
+        try:
+            cues = parse_srt(subtitles.read_text(encoding="utf-8", errors="replace"))
+        except OSError as exc:
+            raise files.fs_error(exc, subtitles, "read") from None
     validate_clips(clips, probe_duration(ffprobe, source))
 
     target_dir = output_dir if output_dir is not None else source.parent / f"{source.stem}_clips"
+    target_dir = target_dir.absolute()
     targets = [target_dir / f"{i:02d}_{slugify(c.label)}.mp4" for i, c in enumerate(clips, 1)]
-    if not overwrite:
-        for target in targets:
-            if target.exists():
-                raise _bad(
-                    f"{str(target)!r} already exists.",
-                    "Pass overwrite=true or choose another `output_dir`.",
-                )
-    target_dir.mkdir(parents=True, exist_ok=True)
+    inputs = [source] if subtitles is None else [source, subtitles]
+    try:
+        _check_targets(targets, inputs, overwrite)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        _check_targets(targets, inputs, overwrite)  # "new/.." only resolves once "new" exists
+    except (OSError, ValueError) as exc:
+        raise files.fs_error(exc, target_dir, "write clips to") from None
 
     notes: list[str] = []
     outputs: list[ClipOutput] = []
@@ -307,18 +379,10 @@ def cut(
                     srt.write_text(render_srt(shifted), encoding="utf-8")
                 else:
                     notes.append(f"Clip {i}: no subtitle cues in this range, captions skipped.")
-            try:
-                vf = build_filter(vertical=vertical, subtitles=srt)
-                _run_checked(build_command(ffmpeg, source, clip, target, vf=vf), _CUT_TIMEOUT_S)
-            except YTSMError:
-                target.unlink(missing_ok=True)
-                raise
-            if not target.is_file():
-                raise YTSMError(
-                    ErrorCode.UPSTREAM_ERROR,
-                    f"ffmpeg produced no file for clip {i}.",
-                    "Check the clip times.",
-                )
+            vf = build_filter(vertical=vertical, subtitles=srt)
+            size = _cut_one(
+                partial(build_command, ffmpeg, source, clip, vf=vf), target, overwrite, i
+            )
             outputs.append(
                 ClipOutput(
                     index=i,
@@ -327,7 +391,7 @@ def cut(
                     end=clip.end,
                     duration_s=round(clip.end - clip.start, 3),
                     path=target,
-                    size_bytes=target.stat().st_size,
+                    size_bytes=size,
                 )
             )
     return CutResult(target_dir, outputs, notes, round(time.monotonic() - started, 3))
