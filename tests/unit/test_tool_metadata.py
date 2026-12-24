@@ -119,9 +119,23 @@ async def test_selection_guidance_in_descriptions(tools):
     assert "Call it first" in tools["server_status"].description
 
 
+# Output fields added after v0.1.1: each sits next to a `link` and labels it.
+ADDED_TIME = ("SearchHitOut", "MomentWindowOut", "ChapterStartOut", "Chunk", "LibraryHit")
+
+
+def _without_additions(schema):
+    for name, model in schema.get("$defs", {}).items():
+        if name in ADDED_TIME:
+            assert model["properties"].pop("time") == {"type": "string"}, name
+            model["required"].remove("time")
+    return schema
+
+
 async def test_schemas_unchanged_since_v0_1_1(tools):
     snapshot = json.loads(FIXTURE.read_text())
     assert set(snapshot) == set(tools)
     for name, tool in tools.items():
         assert _strip(tool.input_schema) == snapshot[name]["inputSchema"], name
-        assert _strip(tool.output_schema) == snapshot[name]["outputSchema"], name
+        assert _without_additions(_strip(tool.output_schema)) == snapshot[name]["outputSchema"], (
+            name
+        )

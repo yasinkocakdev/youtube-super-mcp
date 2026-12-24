@@ -23,8 +23,8 @@ DESCRIPTION = (
     "all fields are filled; a fresh lookup costs 1 quota unit, cached results (6 hours) cost "
     "nothing. Without a key only title, channel and thumbnail are returned (via oEmbed) and a "
     "warning with code API_KEY_MISSING explains how to enable the rest; views, likes, "
-    "duration, description and chapters are then null/empty, and oEmbed results are not cached "
-    "(so adding a key later gives full data at once). Likes are null when the owner "
+    "duration, description and chapters are then null/empty. These keyless results are "
+    "cached for 1 hour, and adding a key gives full data at once. Likes are null when the owner "
     "hides them. Set refresh=true to bypass the cache."
 )
 

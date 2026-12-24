@@ -1,6 +1,6 @@
 -- Local Whisper transcripts, keyed by the sha256 of the media file content.
 -- `language` is '' when the language was auto-detected.
-CREATE TABLE local_transcripts (
+CREATE TABLE IF NOT EXISTS local_transcripts (
     file_key   TEXT NOT NULL,
     model      TEXT NOT NULL,
     language   TEXT NOT NULL,

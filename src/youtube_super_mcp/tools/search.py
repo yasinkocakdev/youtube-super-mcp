@@ -7,15 +7,16 @@ import binascii
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import AfterValidator, BaseModel, Field
 
 from youtube_super_mcp.core.chunking import build_chunks
+from youtube_super_mcp.core.formats import clock
 from youtube_super_mcp.core.moments import WEIGHTS, cap_text, compute_windows, pick_top
 from youtube_super_mcp.core.search import search_segments
 from youtube_super_mcp.deps import Deps
-from youtube_super_mcp.models import OUTPUT_CHAR_CAP, Chunk, TranscriptMeta
+from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.models import OUTPUT_CHAR_CAP, Chunk, TimeLabel, TranscriptMeta
 from youtube_super_mcp.refs import parse_video_id, video_link
 from youtube_super_mcp.services import transcripts, videos
 
@@ -34,6 +35,7 @@ class SearchHitOut(BaseModel):
     text: str
     context: str
     link: str
+    time: TimeLabel
     score: float
 
 
@@ -78,12 +80,14 @@ class MomentWindowOut(BaseModel):
     signals: MomentSignalsOut
     text: str
     link: str
+    time: TimeLabel
 
 
 class ChapterStartOut(BaseModel):
     start: float
     title: str
     link: str
+    time: TimeLabel
 
 
 class GetMomentSignalsResult(BaseModel):
@@ -122,10 +126,12 @@ def decode_cursor(cursor: str, total: int) -> int:
         index = -1
         prefix = ""
     if prefix != "c" or not 0 <= index < total:
-        raise ToolError(
-            "Invalid cursor. Pass the next_cursor value from a previous get_chunks response "
-            "unchanged, with the same video, strategy, max_tokens and overlap_s; or omit cursor "
-            "to start from the first chunk."
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            "Invalid cursor.",
+            "Pass the next_cursor value from a previous get_chunks response unchanged, with the "
+            "same video, strategy, max_tokens and overlap_s; or omit cursor to start from the "
+            "first chunk.",
         )
     return index
 
@@ -223,6 +229,7 @@ def register(server: MCPServer, deps: Deps) -> None:
                     text=h.text,
                     context=h.context,
                     link=video_link(video_id, h.start),
+                    time=clock(h.start),
                     score=round(h.score, 3),
                 )
                 for h in found[:limit]
@@ -282,7 +289,7 @@ def register(server: MCPServer, deps: Deps) -> None:
                 ge=0,
                 le=120,
                 description="Seconds repeated at the start of the next chunk, 0 to 120 "
-                "(token chunks only). Default 0.",
+                "(token chunks only, at most half a chunk). Default 0.",
             ),
         ] = 0,
         languages: Annotated[
@@ -314,7 +321,12 @@ def register(server: MCPServer, deps: Deps) -> None:
         chunks, used, warnings = build_chunks(
             result.segments, chapters, strategy, max_tokens, overlap_s, video_id=video_id
         )
-        if strategy == "auto" and used == "tokens" and deps.settings.youtube_api_key is None:
+        failed = getattr(chapters, "unknown", None)
+        if failed:
+            warnings = [
+                f"Chapters could not be checked because {failed}, so token chunks were used."
+            ]
+        elif strategy == "auto" and used == "tokens" and deps.settings.youtube_api_key is None:
             warnings.append(
                 "Chapters could not be checked because no YouTube API key is set "
                 "(YOUTUBE_API_KEY), so token chunks were used. Set the key to split by chapters."
@@ -349,7 +361,7 @@ def register(server: MCPServer, deps: Deps) -> None:
             "never judges content: read the `top` windows (best first, no two closer than "
             "min_gap_s) and their neighbours via get_transcript start_s/end_s, then decide. "
             "Shorts are at most 60 s, so pick a 15-60 s span inside or around a window. "
-            "Cutting a clip needs a local video file (a later tool). Each window has a link "
+            "Cutting a clip needs a local video file (cut_clips). Each window has a link "
             "that jumps to it (&t=)."
         ),
         annotations=ToolAnnotations(
@@ -404,10 +416,13 @@ def register(server: MCPServer, deps: Deps) -> None:
         windows = compute_windows(result.segments, chapters, window_s)
         picked = pick_top(windows, top, min_gap_s)
         warnings: list[str] = []
-        if not chapters and deps.settings.youtube_api_key is None:
+        reason = getattr(chapters, "unknown", None)
+        if not chapters and reason is None and deps.settings.youtube_api_key is None:
+            reason = "no YouTube API key is set (YOUTUBE_API_KEY)"
+        if reason:
             warnings.append(
-                "Chapters could not be checked because no YouTube API key is set "
-                "(YOUTUBE_API_KEY), so chapter_start is false everywhere and chapters is empty."
+                f"Chapters could not be checked because {reason}, so chapter_start is false "
+                "everywhere and chapters is empty."
             )
         return GetMomentSignalsResult(
             video_id=video_id,
@@ -433,11 +448,17 @@ def register(server: MCPServer, deps: Deps) -> None:
                     ),
                     text=cap_text(w.text),
                     link=video_link(video_id, w.start),
+                    time=clock(w.start),
                 )
                 for w in picked
             ],
             chapters=[
-                ChapterStartOut(start=c.start, title=c.title, link=video_link(video_id, c.start))
+                ChapterStartOut(
+                    start=c.start,
+                    title=c.title,
+                    link=video_link(video_id, c.start),
+                    time=clock(c.start),
+                )
                 for c in chapters
             ],
             weights=WEIGHTS,

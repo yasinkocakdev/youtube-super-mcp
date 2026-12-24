@@ -62,4 +62,12 @@ async def fetch_oembed(deps: Deps, video_id: str) -> OEmbedInfo:
             "The video may be private, removed, or have embedding disabled. Check the link "
             "in a browser; embedding-disabled videos can still be read with a YouTube API key.",
         )
-    return OEmbedInfo.model_validate(response.json())
+    try:
+        return OEmbedInfo.model_validate(response.json())
+    except ValueError:  # not JSON, or not the expected fields
+        raise YTSMError(
+            ErrorCode.UPSTREAM_ERROR,
+            f"YouTube oEmbed sent an answer that cannot be read for video {video_id}.",
+            "Try again in a moment; a proxy or network filter can also replace the answer.",
+            retryable=True,
+        ) from None

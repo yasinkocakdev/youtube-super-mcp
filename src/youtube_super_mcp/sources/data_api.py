@@ -51,7 +51,7 @@ def _map_error(
             ErrorCode.QUOTA_EXCEEDED,
             "Google reports the daily YouTube Data API quota as used up.",
             f"The quota resets at midnight Pacific Time ({reset}). Until then use cached "
-            "data or the oEmbed fallback by removing YOUTUBE_API_KEY.",
+            "data (get_video_info also works without a key, with fewer fields).",
         )
     if (
         reason in _KEY_REASONS
@@ -71,6 +71,30 @@ def _map_error(
         "Try again later; if it persists, check the video ID and your API key settings.",
         retryable=status == 429 or status >= 500,
     )
+
+
+def _unreadable(subject: str) -> YTSMError:
+    return YTSMError(
+        ErrorCode.UPSTREAM_ERROR,
+        f"The YouTube Data API sent an answer that cannot be read for {subject}.",
+        "Try again in a moment; a proxy or network filter can also replace the answer.",
+        retryable=True,
+    )
+
+
+def items_of(body: dict[str, Any], subject: str) -> list[dict[str, Any]]:
+    """The `items` of a list answer, with the shape callers rely on, or UPSTREAM_ERROR."""
+    items = body.get("items") or []
+    if not isinstance(items, list) or not all(
+        isinstance(item, dict)
+        and all(
+            isinstance(item.get(part, {}), dict)
+            for part in ("snippet", "statistics", "contentDetails")
+        )
+        for item in items
+    ):
+        raise _unreadable(subject)
+    return items
 
 
 async def get_json(
@@ -125,12 +149,23 @@ async def get_json(
             "Check your internet connection (or YTSM_PROXY_URL) and try again.",
             retryable=True,
         )
+    except (httpx.InvalidURL, UnicodeError):  # neither is an httpx.HTTPError
+        failure = YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"A value for {subject} is too long or has characters that cannot be sent.",
+            "Pass shorter, plain text values.",
+        )
     if failure is not None:
         raise failure
 
     if response.status_code >= 400:
         raise _map_error(response, subject, deps, reasons)
-    body: dict[str, Any] = response.json()
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise _unreadable(subject)
     return body
 
 
@@ -138,7 +173,7 @@ async def fetch_video_item(deps: Deps, video_id: str) -> dict[str, Any]:
     """Return the raw `videos.list` item (snippet, contentDetails, statistics) for `video_id`."""
     params = {"part": "snippet,contentDetails,statistics", "id": video_id}
     body = await get_json(deps, METHOD, VIDEOS_URL, params, subject=f"video {video_id}")
-    items = body.get("items") or []
+    items = items_of(body, f"video {video_id}")
     if not items:
         raise YTSMError(
             ErrorCode.VIDEO_UNAVAILABLE,
@@ -146,5 +181,4 @@ async def fetch_video_item(deps: Deps, video_id: str) -> dict[str, Any]:
             "The video may be private or deleted, or the ID may be wrong. Check the link in "
             "a browser.",
         )
-    item: dict[str, Any] = items[0]
-    return item
+    return items[0]

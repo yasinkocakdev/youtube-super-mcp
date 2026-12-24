@@ -7,6 +7,7 @@ of them, they are strictly ascending and every chapter lasts at least 10 seconds
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from youtube_super_mcp.models import Chapter
 
@@ -24,7 +25,9 @@ _LINE = re.compile(
 )
 _SEPARATORS = " \t-–—|:·•.)]"
 
-_ISO = re.compile(r"^P(?:(?P<d>\d+)D)?(?:T(?:(?P<h>\d+)H)?(?:(?P<m>\d+)M)?(?:(?P<s>\d+)S)?)?$")
+_ISO = re.compile(
+    r"^P(?:(?P<w>\d+)W)?(?:(?P<d>\d+)D)?(?:T(?:(?P<h>\d+)H)?(?:(?P<m>\d+)M)?(?:(?P<s>\d+)S)?)?$"
+)
 
 
 def parse_iso8601_duration(text: str) -> int:
@@ -32,8 +35,24 @@ def parse_iso8601_duration(text: str) -> int:
     match = _ISO.match(text.strip())
     if match is None or text.strip() == "P":
         raise ValueError(f"Not an ISO 8601 duration: {text!r}")
-    d, h, m, s = (int(match.group(k) or 0) for k in ("d", "h", "m", "s"))
-    return d * 86400 + h * 3600 + m * 60 + s
+    w, d, h, m, s = (int(match.group(k) or 0) for k in ("w", "d", "h", "m", "s"))
+    return (w * 7 + d) * 86400 + h * 3600 + m * 60 + s
+
+
+def duration_or_none(raw: Any) -> int | None:
+    """`parse_iso8601_duration` for API values: missing or unreadable is None."""
+    try:
+        return parse_iso8601_duration(raw) if raw else None
+    except (ValueError, AttributeError):
+        return None
+
+
+def int_or_none(raw: Any) -> int | None:
+    """An API number (usually a string); missing or unreadable is None."""
+    try:
+        return int(raw) if raw is not None else None
+    except (ValueError, TypeError, OverflowError):
+        return None
 
 
 def parse_chapters(description: str, duration_s: float | None) -> list[Chapter]:

@@ -1,4 +1,6 @@
 import sqlite3
+import unicodedata
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -302,3 +304,102 @@ async def test_migration_gap_applies(tmp_path):
     assert 4 in versions
     assert isinstance(conn, sqlite3.Connection)
     conn.execute("SELECT count(*) FROM library_videos")
+
+
+async def test_videos_matched_counts_beyond_the_returned_hits(deps, fakes):
+    await library.index_videos(deps, video_refs=[A, B])
+    res = library.search_library(deps, "transformer", limit=1)
+    assert len(res.hits) == 1 and res.videos_matched == 2
+    assert res.message == "1 hit(s) shown from 1 of 2 matching video(s)."
+    assert library.search_library(deps, "transformer", video_ids=[A]).videos_matched == 1
+
+
+@pytest.mark.parametrize(
+    ("indexed", "query"),
+    [
+        ("오늘은 한국어 자막", "한국어"),
+        ("私は がっこう に行く", "がっこう"),
+        ("新しい ゲーム 開発", "ゲーム"),
+        ("зелёный ёж спит", "ёж"),
+        ("это мой дом", "мой"),
+        ("είναι καλός καιρός", "καλός"),
+        ("die Straße ist lang", "Straße"),
+        ("यह हिन्दी भाषा है", "हिन्दी"),
+        ("Bugün çalışma planı", "çalışma"),
+        ("Bugün çalışma planı", "calisma"),
+        ("Bugün çalışma planı", "ÇALIŞMA"),
+        ("İstanbul güzel", "İstanbul"),
+        ("İstanbul güzel", "istanbul"),
+        ("bir ışık yandı", "ışık"),
+        ("bir ışık yandı", "isik"),
+        ("un café noir", "café"),
+        ("un café noir", "cafe"),
+        ("un café noir", "cafe\u0301"),
+    ],
+)
+async def test_library_finds_words_in_any_script(deps, fakes, monkeypatch, indexed, query):
+    monkeypatch.setitem(TEXTS, A, [indexed])
+    await library.index_videos(deps, video_refs=[A])
+    assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize(
+    ("indexed", "query"),
+    [
+        ("love ＡＩ today", "AI"),
+        ("love AI today", "ＡＩ"),
+        ("room １２３", "123"),
+        ("room 123", "１２３"),
+        ("the ﬁrst time", "first"),
+        ("the first time", "ﬁrst"),
+        (unicodedata.normalize("NFD", "오늘은 한국어 자막"), "한국어"),
+        (unicodedata.normalize("NFD", "un café noir"), "café"),
+    ],
+)
+async def test_library_matches_compatibility_forms(deps, fakes, monkeypatch, indexed, query):
+    monkeypatch.setitem(TEXTS, A, [indexed])
+    await library.index_videos(deps, video_refs=[A])
+    assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize(
+    ("stored", "query"),
+    [
+        (unicodedata.normalize("NFD", "한국어 자막"), "한국어"),
+        ("love AI today", "ＡＩ"),
+    ],
+)
+async def test_rows_indexed_by_older_versions_are_still_found(deps, fakes, stored, query):
+    await library.index_videos(deps, video_refs=[A])
+    with deps.db:
+        deps.db.execute("UPDATE transcript_fts SET text = ? WHERE segment_id = 0", (stored,))
+    assert len(library.search_library(deps, query).hits) == 1
+
+
+@pytest.mark.parametrize("how", ["full", "locked"])
+async def test_library_that_cannot_be_saved_says_so_and_keeps_nothing_partial(
+    deps, fakes, monkeypatch, how
+):
+    await library.index_videos(deps, video_refs=[C])
+    monkeypatch.setitem(TEXTS, A, ["word " * 2000] * 100)
+    other = None
+    if how == "full":
+        pages = deps.db.execute("PRAGMA page_count").fetchone()[0]
+        deps.db.execute(f"PRAGMA max_page_count={pages + 5}")
+    else:
+        deps.db.execute("PRAGMA busy_timeout=0")
+        other = sqlite3.connect(Path(deps.settings.cache_dir) / "cache.sqlite3")
+        other.execute("BEGIN IMMEDIATE")
+
+    with pytest.raises(YTSMError) as exc:
+        await library.index_videos(deps, video_refs=[A])
+    assert "library could not be saved" in exc.value.message
+    if how == "locked":
+        with pytest.raises(YTSMError):
+            library.remove_from_library(deps, [C])
+        other.close()
+
+    assert deps.db.in_transaction is False
+    for table in ("library_videos", "library_segments", "transcript_fts"):
+        ids = {r[0] for r in deps.db.execute(f"SELECT video_id FROM {table}")}
+        assert ids == {C}, table

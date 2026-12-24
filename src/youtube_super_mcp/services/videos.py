@@ -5,10 +5,10 @@ from __future__ import annotations
 import time
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
-from youtube_super_mcp.core.chapters import parse_chapters, parse_iso8601_duration
+from youtube_super_mcp.core.chapters import duration_or_none, int_or_none, parse_chapters
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.models import Chapter
@@ -16,6 +16,7 @@ from youtube_super_mcp.sources.data_api import fetch_video_item
 from youtube_super_mcp.sources.oembed import fetch_oembed
 
 VIDEO_TTL_S = 6 * 3600
+OEMBED_TTL_S = 3600
 SHORT_MAX_S = 180
 
 
@@ -69,8 +70,7 @@ _THUMBNAIL_ORDER = ("maxres", "standard", "high", "medium", "default")
 
 
 def _count(statistics: dict[str, Any], name: str) -> int | None:
-    raw = statistics.get(name)
-    return int(raw) if raw is not None else None
+    return int_or_none(statistics.get(name))
 
 
 def _best_thumbnail(thumbnails: dict[str, Any]) -> str | None:
@@ -92,8 +92,7 @@ def _is_short(duration_s: int | None, hint: bool | None) -> bool | None:
 def _from_api_item(item: dict[str, Any], video_id: str, now: int) -> VideoInfo:
     snippet = item.get("snippet", {})
     statistics = item.get("statistics", {})
-    raw_duration = item.get("contentDetails", {}).get("duration")
-    duration_s = parse_iso8601_duration(raw_duration) if raw_duration else None
+    duration_s = duration_or_none(item.get("contentDetails", {}).get("duration"))
     description = snippet.get("description", "")
     channel_id = snippet.get("channelId")
     return VideoInfo(
@@ -129,6 +128,22 @@ def _with_hint(info: VideoInfo, hint: bool | None) -> VideoInfo:
     return info.model_copy(update={"is_short": _is_short(info.duration_s, hint)})
 
 
+def _cached_info(deps: Deps, video_id: str, now: int) -> VideoInfo | None:
+    """The usable cached row: Data API for 6 h, oEmbed for 1 h and only while keyless."""
+    payload = get_cached(deps.db, "videos", (video_id,), ttl_s=VIDEO_TTL_S, now=now)
+    if payload is None:
+        return None
+    try:
+        info = VideoInfo.model_validate(payload)
+    except ValidationError:
+        return None
+    if info.source == "oembed" and (
+        deps.settings.youtube_api_key is not None or now - info.fetched_at > OEMBED_TTL_S
+    ):
+        return None
+    return info
+
+
 async def load_video_info(
     deps: Deps,
     video_id: str,
@@ -136,17 +151,17 @@ async def load_video_info(
     is_short_hint: bool | None = None,
     refresh: bool = False,
 ) -> VideoInfo:
-    """Video metadata from cache (6 h), the Data API (needs a key) or oEmbed (no key).
+    """Video metadata from cache, the Data API (needs a key) or oEmbed (no key).
 
-    Only full Data API results are cached; oEmbed results never are, so adding a key later
-    immediately yields full data. A cache hit costs no network and no quota.
+    Data API results are cached for 6 h. oEmbed results are cached for 1 h and ignored once a
+    key is set, so adding a key immediately yields full data. A cache hit costs no network
+    and no quota.
     """
     now = int(time.time())
     if not refresh:
-        payload = get_cached(deps.db, "videos", (video_id,), ttl_s=VIDEO_TTL_S, now=now)
-        if payload is not None:
-            info = VideoInfo.model_validate(payload).model_copy(update={"cached": True})
-            return _with_hint(info, is_short_hint)
+        hit = _cached_info(deps, video_id, now)
+        if hit is not None:
+            return _with_hint(hit.model_copy(update={"cached": True}), is_short_hint)
 
     if deps.settings.youtube_api_key is not None:
         item = await fetch_video_item(deps, video_id)
@@ -155,7 +170,7 @@ async def load_video_info(
         return _with_hint(info, is_short_hint)
 
     oembed = await fetch_oembed(deps, video_id)
-    return VideoInfo(
+    info = VideoInfo(
         video_id=video_id,
         url=f"https://www.youtube.com/watch?v={video_id}",
         title=oembed.title,
@@ -172,12 +187,27 @@ async def load_video_info(
         default_audio_language=None,
         thumbnails=oembed.thumbnail_url,
         chapters=[],
-        is_short=True if is_short_hint else None,
+        is_short=None,
         source="oembed",
         warnings=[dict(_API_KEY_WARNING)],
         cached=False,
         fetched_at=now,
     )
+    # A keyless refresh must not replace a full row that is still fresh.
+    current = _cached_info(deps, video_id, now)
+    if current is None or current.source == "oembed":
+        put_cached(deps.db, "videos", (video_id,), info.model_dump(), now=now)
+    return _with_hint(info, is_short_hint)
+
+
+class Chapters(list[Chapter]):
+    """A chapter list that says why it could not be checked (`unknown`), if so."""
+
+    def __init__(
+        self, chapters: list[Chapter] | None = None, *, unknown: str | None = None
+    ) -> None:
+        super().__init__(chapters or [])
+        self.unknown = unknown
 
 
 async def load_chapters(deps: Deps, video_id: str) -> list[Chapter]:
@@ -186,17 +216,20 @@ async def load_chapters(deps: Deps, video_id: str) -> list[Chapter]:
     Returns [] when the video has no chapters OR when they cannot be known (no API key,
     quota exhausted, YouTube temporarily failing): callers then fall back to token-based
     chunking. Never raises for those cases. An unavailable video still raises
-    VIDEO_UNAVAILABLE. Contract fixed by the lead.
+    VIDEO_UNAVAILABLE. Contract fixed by the lead. After a failed request the empty list is
+    a `Chapters` carrying the reason.
     """
-    cached = get_cached(deps.db, "videos", (video_id,), ttl_s=VIDEO_TTL_S, now=int(time.time()))
-    if cached is not None:
-        return VideoInfo.model_validate(cached).chapters
+    cached = _cached_info(deps, video_id, int(time.time()))
+    if cached is not None and cached.source == "data_api":
+        return cached.chapters
     if deps.settings.youtube_api_key is None:
         return []
     try:
         info = await load_video_info(deps, video_id)
     except YTSMError as exc:
         if exc.code in (ErrorCode.QUOTA_EXCEEDED, ErrorCode.UPSTREAM_ERROR):
-            return []
+            return Chapters(
+                unknown=f"the YouTube Data API request failed ({exc.code.value}: {exc.message})"
+            )
         raise
     return info.chapters

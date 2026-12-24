@@ -144,3 +144,12 @@ def test_over_one_hour_links():
     segs = make_segments(3, step=1800, offset=3600)
     chunks = chunk_by_tokens(segs, 8000, 0, video_id=VID)
     assert chunks[0].link.endswith("&t=3600s")
+
+
+@pytest.mark.parametrize("max_tokens", [200, 500])
+def test_overlap_at_most_doubles_the_chunk_count(max_tokens):
+    segments = [Segment(id=i, start=i * 3.0, end=i * 3.0 + 3, text="w" * 36) for i in range(2000)]
+    plain = chunk_by_tokens(segments, max_tokens, 0, video_id="abcdefghijk")
+    overlapped = chunk_by_tokens(segments, max_tokens, 120, video_id="abcdefghijk")
+    assert len(overlapped) <= 2 * len(plain) + 1
+    assert overlapped[-1].end == segments[-1].end

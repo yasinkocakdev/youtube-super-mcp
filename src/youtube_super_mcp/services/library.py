@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import contextlib
+import sqlite3
 import time
+from collections.abc import Iterator
 
 from pydantic import BaseModel
 
+from youtube_super_mcp.core.formats import clock
 from youtube_super_mcp.core.fts_query import build_match, fold_for_index
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
+from youtube_super_mcp.models import TimeLabel
 from youtube_super_mcp.refs import parse_video_id, video_link
 from youtube_super_mcp.services.channels import list_videos
 from youtube_super_mcp.services.transcripts import Prefer, load_transcript
@@ -76,6 +81,7 @@ class LibraryHit(BaseModel):
     text: str
     snippet: str
     link: str
+    time: TimeLabel
 
 
 class VideoMatchCount(BaseModel):
@@ -96,6 +102,24 @@ class SearchResult(BaseModel):
 
 def _bad(message: str, hint: str) -> YTSMError:
     return YTSMError(ErrorCode.INVALID_ARGUMENT, message, hint)
+
+
+@contextlib.contextmanager
+def _saving(deps: Deps) -> Iterator[None]:
+    """One transaction; a database that cannot be written leaves nothing partial."""
+    try:
+        with deps.db:
+            yield
+    except sqlite3.Error as exc:
+        with contextlib.suppress(sqlite3.Error):
+            deps.db.rollback()
+        raise YTSMError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"The library could not be saved ({exc}).",
+            "Free disk space or close other sessions using this server, then call again. "
+            "Videos saved earlier are kept.",
+            retryable=True,
+        ) from exc
 
 
 def _library_size(deps: Deps) -> int:
@@ -192,7 +216,7 @@ async def index_videos(
             continue
         title, channel = await _title(deps, video_id, listed_title, listed_channel)
         segments = result.segments
-        with deps.db:  # one transaction per video
+        with _saving(deps):  # one transaction per video
             _delete_video(deps, video_id)
             deps.db.executemany(
                 "INSERT INTO transcript_fts(video_id, language, segment_id, start, text) "
@@ -257,7 +281,7 @@ def remove_from_library(deps: Deps, video_ids: list[str]) -> RemoveResult:
     removed: list[str] = []
     not_found: list[str] = []
     ids = list(dict.fromkeys(parse_video_id(v) for v in video_ids))
-    with deps.db:
+    with _saving(deps):
         for video_id in ids:
             exists = deps.db.execute(
                 "SELECT 1 FROM library_videos WHERE video_id = ?", (video_id,)
@@ -322,6 +346,12 @@ def search_library(
         raise _bad(f"limit {limit} is out of range.", f"Use 1 to {MAX_SEARCH_LIMIT}.")
     if not 1 <= per_video <= MAX_PER_VIDEO:
         raise _bad(f"per_video {per_video} is out of range.", f"Use 1 to {MAX_PER_VIDEO}.")
+    try:
+        query.encode()
+    except UnicodeEncodeError:  # a lone surrogate: SQLite cannot take it
+        raise _bad(
+            "The query has characters that are not valid text.", "Pass plain text."
+        ) from None
     size = _library_size(deps)
     if not query.strip():
         return SearchResult(
@@ -360,21 +390,33 @@ def search_library(
             text=r[3],
             snippet=r[4],
             link=video_link(r[0], r[2]),
+            time=clock(r[2]),
         )
         for r in rows
     ]
     counts: dict[str, VideoMatchCount] = {}
     for r in rows:
         counts.setdefault(r[0], VideoMatchCount(video_id=r[0], title=r[1], total_matches=r[5]))
+    matched = int(
+        deps.db.execute(
+            "SELECT count(DISTINCT video_id) FROM transcript_fts "  # noqa: S608
+            f"WHERE transcript_fts MATCH ?{video_filter}",
+            params[:-2],
+        ).fetchone()[0]
+    )
+    if matched > len(counts):
+        summary = f"{len(hits)} hit(s) shown from {len(counts)} of {matched} matching video(s)."
+    else:
+        summary = f"{len(hits)} hit(s) in {matched} video(s)."
     return SearchResult(
         query=query,
         hits=hits,
         videos=list(counts.values()),
-        videos_matched=len(counts),
+        videos_matched=matched,
         library=[],
         library_size=size,
         message=(
-            f"{len(hits)} hit(s) in {len(counts)} video(s)."
+            summary
             if hits
             else "No matches. Try fewer words, a prefix like word*, or check the library "
             "with an empty query."

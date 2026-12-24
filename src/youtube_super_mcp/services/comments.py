@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import time
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
+from youtube_super_mcp.core.chapters import int_or_none
 from youtube_super_mcp.core.comments import looks_like_question
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.refs import video_link
@@ -53,7 +55,7 @@ def _comment(
         comment_id=cid,
         author=str(snippet.get("authorDisplayName", "")),
         text=str(snippet.get("textDisplay", "")),
-        likes=int(snippet.get("likeCount", 0) or 0),
+        likes=int_or_none(snippet.get("likeCount")) or 0,
         published_at=published,
         updated=bool(snippet.get("updatedAt")) and snippet.get("updatedAt") != published,
         reply_count=reply_count,
@@ -69,7 +71,7 @@ def _thread(video_id: str, raw: dict[str, Any], include_replies: bool) -> Commen
     if include_replies:
         for r in raw.get("replies", {}).get("comments", []):
             replies.append(_comment(video_id, r, 0, []))
-    return _comment(video_id, top, int(snippet.get("totalReplyCount", 0) or 0), replies)
+    return _comment(video_id, top, int_or_none(snippet.get("totalReplyCount")) or 0, replies)
 
 
 async def load_comments(
@@ -91,9 +93,10 @@ async def load_comments(
     if not refresh:
         payload = get_cached(deps.db, "comments", key, ttl_s=COMMENTS_TTL_S, now=now)
         if payload is not None:
-            return CommentsResult.model_validate(payload).model_copy(
-                update={"cached": True, "quota_units": 0}
-            )
+            with contextlib.suppress(ValidationError):  # an unreadable row is a miss
+                return CommentsResult.model_validate(payload).model_copy(
+                    update={"cached": True, "quota_units": 0}
+                )
 
     order: Literal["relevance", "time"] = "time" if mode == "recent" else "relevance"
     scan_cap = min(limit * SCAN_FACTOR, MAX_LIMIT)

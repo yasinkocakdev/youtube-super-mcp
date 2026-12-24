@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -165,3 +166,41 @@ def test_naive_datetime_rejected(conn):
     led, _ = make(conn)
     with pytest.raises(ValueError, match="timezone"):
         led.day_pt(datetime(2026, 1, 1))
+
+
+class DiskFull:
+    """A connection whose writes fail the way a full disk does."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def execute(self, sql, *args):
+        if sql.startswith("INSERT"):
+            raise sqlite3.OperationalError("database or disk is full")
+        return self.conn.execute(sql, *args)
+
+    def __getattr__(self, name):
+        return getattr(self.conn, name)
+
+
+@pytest.mark.parametrize("how", ["full", "locked", "read_only"])
+def test_usage_is_still_counted_when_it_cannot_be_written(conn, tmp_path, caplog, how):
+    led, _ = make(DiskFull(conn) if how == "full" else conn, pct=1)
+    other = None
+    if how == "locked":
+        conn.execute("PRAGMA busy_timeout=0")
+        other = sqlite3.connect(tmp_path / "cache.sqlite3")
+        other.execute("BEGIN IMMEDIATE")
+    elif how == "read_only":
+        conn.execute("PRAGMA query_only=ON")
+
+    led.record("captions.list")
+    led.record("captions.list")
+
+    assert led.usage()["general"]["used"] == 100
+    with pytest.raises(YTSMError):
+        led.check("videos.list")
+    assert conn.in_transaction is False
+    assert "quota" in caplog.text
+    if other is not None:
+        other.close()

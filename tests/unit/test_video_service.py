@@ -197,15 +197,33 @@ async def test_without_key_uses_oembed_with_warning(keyless):
 
 
 @respx.mock
-async def test_oembed_result_is_not_cached_as_full(tmp_path):
+async def test_keyless_result_is_cached_for_one_hour(keyless):
+    route = respx.get(OEMBED_URL).mock(return_value=httpx.Response(200, json=OEMBED))
+    await load_video_info(keyless, VID)
+    again = await load_video_info(keyless, VID, is_short_hint=True)
+    assert (again.cached, again.source, again.is_short) == (True, "oembed", True)
+    assert again.warnings[0]["code"] == "API_KEY_MISSING"
+    assert (await load_video_info(keyless, VID)).is_short is None  # the hint is not stored
+    assert route.call_count == 1
+    assert (await load_video_info(keyless, VID, refresh=True)).cached is False
+    assert route.call_count == 2
+    keyless.db.execute("UPDATE videos SET fetched_at = fetched_at - 3660")
+    keyless.db.execute("UPDATE videos SET payload = json_set(payload, '$.fetched_at', fetched_at)")
+    keyless.db.commit()
+    assert (await load_video_info(keyless, VID)).cached is False
+    assert route.call_count == 3
+
+
+@respx.mock
+async def test_adding_a_key_ignores_the_cached_oembed_result(tmp_path):
     keyless = build_deps(Settings(cache_dir=str(tmp_path)))
     respx.get(OEMBED_URL).mock(return_value=httpx.Response(200, json=OEMBED))
     await load_video_info(keyless, VID)
-    assert keyless.db.execute("SELECT COUNT(*) FROM videos").fetchone()[0] == 0
     keyed = build_deps(Settings(cache_dir=str(tmp_path), youtube_api_key=KEY))
-    respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=FIXTURE))
-    info = await load_video_info(keyed, VID)
-    assert info.source == "data_api"
+    api = respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=FIXTURE))
+    assert [c.title for c in await load_chapters(keyed, VID)][0] == "Giriş"
+    assert api.call_count == 1
+    assert (await load_video_info(keyed, VID)).source == "data_api"
 
 
 @respx.mock
@@ -265,3 +283,17 @@ async def test_load_chapters_empty_for_video_without_chapters(deps):
     data = fixture_with(snippet__description="no timestamps here")
     respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=data))
     assert await load_chapters(deps, VID) == []
+
+
+@respx.mock
+async def test_keyless_refresh_keeps_a_fresh_full_row(tmp_path):
+    respx.get(VIDEOS_URL).mock(return_value=httpx.Response(200, json=FIXTURE))
+    respx.get(OEMBED_URL).mock(return_value=httpx.Response(200, json=OEMBED))
+    await load_video_info(build_deps(Settings(cache_dir=str(tmp_path), youtube_api_key=KEY)), VID)
+    keyless = build_deps(Settings(cache_dir=str(tmp_path)))
+    assert (await load_video_info(keyless, VID, refresh=True)).source == "oembed"
+    assert (await load_video_info(keyless, VID)).source == "data_api"
+    keyless.db.execute("UPDATE videos SET fetched_at = fetched_at - 7 * 3600")
+    keyless.db.commit()
+    await load_video_info(keyless, VID, refresh=True)  # the full row has expired: replaced
+    assert (await load_video_info(keyless, VID)).source == "oembed"

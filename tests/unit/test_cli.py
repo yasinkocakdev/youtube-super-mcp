@@ -107,3 +107,26 @@ def test_unknown_command_exits_nonzero():
     with pytest.raises(SystemExit) as exc:
         server.main(["auth", "bogus"])
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("problem", ["bad_setting", "cache_is_a_file"])
+def test_server_start_problem_is_one_line_and_exit_code_2(tmp_path, monkeypatch, capsys, problem):
+    if problem == "bad_setting":
+
+        def load():
+            raise ValueError("ALLOW_MEDIA_DOWNLOAD='ture' is invalid: use true/false.")
+
+        expected = "ALLOW_MEDIA_DOWNLOAD"
+    else:
+        blocker = tmp_path / "not-a-folder"
+        blocker.write_text("x")
+
+        def load():
+            return Settings(cache_dir=str(blocker))
+
+        expected = "not-a-folder"
+    monkeypatch.setattr(server, "load_settings", load)
+    assert server.main([]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("Configuration error: ") and err.count("\n") == 1
+    assert expected in err

@@ -16,11 +16,13 @@ from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
 from youtube_super_mcp.guards.retry import with_retry
 from youtube_super_mcp.models import Segment, TranscriptMeta, TranscriptResult
+from youtube_super_mcp.refs import shown
 from youtube_super_mcp.sources.timedtext import (
     TimedTextClient,
     TrackInfo,
     TranslationTarget,
     describe_tracks,
+    is_unreadable,
     select_track,
 )
 
@@ -106,6 +108,13 @@ def _tracks_from_json(payload: Any) -> TrackListResult | None:
         return None
 
 
+def _stale_tracks(deps: Deps, key: tuple[str]) -> TrackListResult | None:
+    # A track list can be up to one list TTL older than a transcript fetched through it.
+    ttl = TRANSCRIPT_TTL_S + TRACKS_TTL_S
+    payload = get_cached(deps.db, "caption_tracks", key, ttl_s=ttl, now=_now())
+    return _tracks_from_json(payload) if payload is not None else None
+
+
 async def _track_list(
     deps: Deps, client: TimedTextClient, video_id: str, refresh: bool
 ) -> TrackListResult:
@@ -115,7 +124,17 @@ async def _track_list(
         hit = _tracks_from_json(payload) if payload is not None else None
         if hit is not None:
             return hit
-    tracks = await _network(deps, lambda: client.list_tracks(video_id))
+    try:
+        tracks = await _network(deps, lambda: client.list_tracks(video_id))
+    except YTSMError as exc:
+        # Blocked or offline: an expired list still leads to the cached transcripts.
+        unreachable = exc.code is ErrorCode.IP_BLOCKED or (
+            exc.code is ErrorCode.UPSTREAM_ERROR and (exc.retryable or is_unreadable(exc))
+        )
+        stale = None if refresh or not unreachable else _stale_tracks(deps, key)
+        if stale is None:
+            raise
+        return stale
     now = int(_now())
     put_cached(deps.db, "caption_tracks", key, _tracks_to_json(tracks, now), now=now)
     return TrackListResult(tracks, cached=False, fetched_at=now)
@@ -143,7 +162,7 @@ def _read_cached_transcript(deps: Deps, key: tuple[str, str, str, str]) -> Trans
 def _language_not_available(
     video_id: str, languages: list[str] | None, tracks: list[TrackInfo]
 ) -> YTSMError:
-    wanted = ", ".join(languages) if languages else "(none given)"
+    wanted = shown(", ".join(languages)) if languages else "(none given)"
     return YTSMError(
         ErrorCode.LANGUAGE_NOT_AVAILABLE,
         f"Video {video_id} has no caption track in the requested language(s): {wanted}.",
@@ -166,7 +185,7 @@ def _check_translation(video_id: str, track: TrackInfo, target: str) -> None:
     if target not in codes:
         raise YTSMError(
             ErrorCode.LANGUAGE_NOT_AVAILABLE,
-            f"YouTube does not offer a translation to {target!r} for this track.",
+            f"YouTube does not offer a translation to {shown(target)!r} for this track.",
             f"Offered translation targets: {', '.join(codes)}. Pick one, or omit translate_to "
             "and translate the text yourself.",
         )

@@ -97,7 +97,7 @@ async def test_search_transcript_end_to_end(server, fake):
     assert s["cached"] is True and s["meta"]["language"] == "en"
     assert s["total_hits"] == 1
     hit = s["hits"][0]
-    assert set(hit) == {"start", "text", "context", "link", "score"}
+    assert set(hit) == {"start", "text", "context", "link", "score", "time"}
     assert hit["start"] == 3635
     assert hit["link"] == f"https://www.youtube.com/watch?v={VID}&t=3635s"
     assert "w6x0" in hit["context"] and "w8x0" in hit["context"]
@@ -171,7 +171,7 @@ async def test_get_chunks_tokens_when_no_chapters(server_with_key, fake):
     assert s["strategy_used"] == "tokens" and s["warnings"] == []
     assert s["total_chunks"] == len(s["chunks"]) > 1
     assert s["next_cursor"] is None and s["cached"] is True and s["video_id"] == VID
-    assert set(s["chunks"][0]) == {"index", "start", "end", "title", "text", "link"}
+    assert set(s["chunks"][0]) == {"index", "start", "end", "title", "text", "link", "time"}
     assert s["meta"]["video_id"] == VID
 
 

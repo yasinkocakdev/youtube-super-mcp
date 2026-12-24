@@ -4,19 +4,28 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
 import json
 import time
+from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from youtube_super_mcp.cache.db import get_cached, put_cached
-from youtube_super_mcp.core.chapters import parse_iso8601_duration
+from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
-from youtube_super_mcp.refs import ChannelLookup, parse_channel_ref, parse_playlist_id, video_link
+from youtube_super_mcp.refs import (
+    ChannelLookup,
+    parse_channel_ref,
+    parse_playlist_id,
+    shown,
+    video_link,
+)
 from youtube_super_mcp.services.videos import SHORT_MAX_S
 from youtube_super_mcp.sources.channels_api import (
+    PAGE_SIZE,
     fetch_channel_item,
     fetch_playlist_page,
     fetch_video_details,
@@ -67,10 +76,6 @@ class VideoListing(BaseModel):
     quota: dict[str, int]
 
 
-def _int(raw: Any) -> int | None:
-    return int(raw) if raw is not None else None
-
-
 def _thumbnail(thumbnails: dict[str, Any]) -> str | None:
     for name in _THUMBNAIL_ORDER:
         url = thumbnails.get(name, {}).get("url")
@@ -91,9 +96,9 @@ def _channel_from_item(item: dict[str, Any]) -> ChannelInfo:
         handle=snippet.get("customUrl"),
         published_at=snippet.get("publishedAt"),
         country=snippet.get("country"),
-        subscribers=None if hidden else _int(stats.get("subscriberCount")),
-        video_count=_int(stats.get("videoCount")),
-        view_count=_int(stats.get("viewCount")),
+        subscribers=None if hidden else int_or_none(stats.get("subscriberCount")),
+        video_count=int_or_none(stats.get("videoCount")),
+        view_count=int_or_none(stats.get("viewCount")),
         uploads_playlist_id=item.get("contentDetails", {})
         .get("relatedPlaylists", {})
         .get("uploads"),
@@ -110,7 +115,8 @@ async def get_channel(deps: Deps, ref: str, *, refresh: bool = False) -> Channel
     if not refresh:
         payload = get_cached(deps.db, "channels", (lookup.key,), ttl_s=CHANNEL_TTL_S, now=now)
         if payload is not None:
-            return ChannelInfo.model_validate(payload).model_copy(update={"cached": True})
+            with contextlib.suppress(ValidationError):  # an unreadable row is a miss
+                return ChannelInfo.model_validate(payload).model_copy(update={"cached": True})
     info = _channel_from_item(await fetch_channel_item(deps, lookup))
     dump = info.model_dump()
     for key in {lookup.key, ChannelLookup("id", info.id).key}:
@@ -135,9 +141,10 @@ def _decode_cursor(cursor: str, scope: str) -> tuple[str | None, int]:
         padded = cursor + "=" * (-len(cursor) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded.encode()))
         token, offset, found = data["t"], int(data["o"]), data["s"]
-        if not (token is None or isinstance(token, str)) or offset < 0:
+        # We only hand out offsets inside one page.
+        if not (token is None or isinstance(token, str)) or not 0 <= offset < PAGE_SIZE:
             raise ValueError
-    except (ValueError, KeyError, TypeError, binascii.Error):
+    except (ValueError, KeyError, TypeError, OverflowError, RecursionError, binascii.Error):
         raise _bad_arg(
             "The cursor is not valid.", "Pass next_cursor exactly as returned by list_videos."
         ) from None
@@ -147,6 +154,22 @@ def _decode_cursor(cursor: str, scope: str) -> tuple[str | None, int]:
             "Use next_cursor only with the same source and ref that produced it.",
         )
     return token, offset
+
+
+def _rfc3339(name: str, value: str | None) -> str | None:
+    """The form Google accepts; a date or a time without a zone is taken as UTC."""
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(value.strip())
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=UTC)
+        return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (ValueError, OverflowError):
+        raise _bad_arg(
+            f"{name} {shown(value)!r} is not an ISO 8601 date or time.",
+            "Use e.g. 2026-01-31 or 2026-01-31T12:00:00Z.",
+        ) from None
 
 
 def _skip_reason(item: dict[str, Any]) -> bool:
@@ -215,7 +238,7 @@ async def list_videos(
     """
     if source not in ("playlist", "channel", "search"):
         raise _bad_arg(
-            f"Unknown source {source!r}.", "Use source='playlist', 'channel' or 'search'."
+            f"Unknown source {shown(source)!r}.", "Use source='playlist', 'channel' or 'search'."
         )
     if not 1 <= limit <= MAX_LIMIT:
         raise _bad_arg(f"limit {limit} is out of range.", f"Use a limit from 1 to {MAX_LIMIT}.")
@@ -234,7 +257,12 @@ async def list_videos(
                 "Remove these options, or use source='search'.",
             )
     if order is not None and order not in SEARCH_ORDERS:
-        raise _bad_arg(f"Unknown order {order!r}.", f"Use one of {', '.join(SEARCH_ORDERS)}.")
+        raise _bad_arg(
+            f"Unknown order {shown(order)!r}.", f"Use one of {', '.join(SEARCH_ORDERS)}."
+        )
+
+    published_after = _rfc3339("published_after", published_after)
+    published_before = _rfc3339("published_before", published_before)
 
     before = _used(deps)
     playlist_id = ""
@@ -305,12 +333,10 @@ async def list_videos(
             item = found.get(entry.video_id)
             if item is None:
                 continue
-            raw_duration = item.get("contentDetails", {}).get("duration")
-            if raw_duration:
-                entry.duration_s = parse_iso8601_duration(raw_duration)
-                if entry.duration_s > SHORT_MAX_S:
-                    entry.is_short = False
-            entry.views = _int(item.get("statistics", {}).get("viewCount"))
+            entry.duration_s = duration_or_none(item.get("contentDetails", {}).get("duration"))
+            if entry.duration_s is not None and entry.duration_s > SHORT_MAX_S:
+                entry.is_short = False
+            entry.views = int_or_none(item.get("statistics", {}).get("viewCount"))
 
     after = _used(deps)
     quota = {b: after[b] - before[b] for b in after if after[b] != before[b]}

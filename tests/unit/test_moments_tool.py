@@ -93,7 +93,7 @@ async def test_end_to_end_shape_and_ranking(server, fake):
     top = s["top"]
     assert [t["start"] for t in top][:2] == [90.0, 210.0]  # hook-heavy windows first
     assert top[0]["score"] >= top[1]["score"] >= top[2]["score"]
-    assert set(top[0]) == {"start", "end", "score", "signals", "text", "link"}
+    assert set(top[0]) == {"start", "end", "score", "signals", "text", "link", "time"}
     assert set(top[0]["signals"]) == {
         "words_per_min",
         "z_density",
@@ -186,3 +186,11 @@ async def test_no_transcript_error_reaches_client(server, monkeypatch):
     monkeypatch.setattr(transcripts, "load_transcript", boom)
     r = await call(server, {"video": VID})
     assert r.is_error is True and "NO_TRANSCRIPT" in repr(r.content)
+
+
+async def test_description_names_cut_clips(tmp_path):
+    server = create_server(build_deps(Settings(cache_dir=str(tmp_path))))
+    async with Client(server) as client:
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+    description = tools["get_moment_signals"].description
+    assert "cut_clips" in description and "later" not in description

@@ -10,12 +10,13 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from youtube_super_mcp.core.chapters import parse_iso8601_duration
+from youtube_super_mcp.core.chapters import duration_or_none, int_or_none
 from youtube_super_mcp.deps import Deps
 from youtube_super_mcp.errors import ErrorCode, YTSMError
-from youtube_super_mcp.refs import parse_video_id, video_link
+from youtube_super_mcp.refs import parse_video_id, shown, video_link
 from youtube_super_mcp.services.videos import SHORT_MAX_S
 from youtube_super_mcp.sources.channels_api import fetch_video_details
+from youtube_super_mcp.sources.data_api import items_of
 from youtube_super_mcp.sources.trending_api import fetch_trending_page
 
 DEFAULT_TRENDING_LIMIT = 25
@@ -100,10 +101,6 @@ def _bad_arg(message: str, hint: str) -> YTSMError:
     return YTSMError(ErrorCode.INVALID_ARGUMENT, message, hint)
 
 
-def _int(raw: Any) -> int | None:
-    return int(raw) if raw is not None else None
-
-
 def _used(deps: Deps) -> dict[str, int]:
     return {bucket: u["used"] for bucket, u in deps.ledger.usage().items()}
 
@@ -116,8 +113,7 @@ def _trending_item(rank: int, item: dict[str, Any]) -> TrendingItem:
     video_id = str(item["id"])
     snippet = item.get("snippet", {})
     stats = item.get("statistics", {})
-    raw_duration = item.get("contentDetails", {}).get("duration")
-    duration = parse_iso8601_duration(raw_duration) if raw_duration else None
+    duration = duration_or_none(item.get("contentDetails", {}).get("duration"))
     return TrendingItem(
         rank=rank,
         video_id=video_id,
@@ -126,9 +122,9 @@ def _trending_item(rank: int, item: dict[str, Any]) -> TrendingItem:
         channel_title=snippet.get("channelTitle"),
         published_at=snippet.get("publishedAt"),
         duration_s=duration,
-        views=_int(stats.get("viewCount")),
-        likes=_int(stats.get("likeCount")),
-        comments=_int(stats.get("commentCount")),
+        views=int_or_none(stats.get("viewCount")),
+        likes=int_or_none(stats.get("likeCount")),
+        comments=int_or_none(stats.get("commentCount")),
         link=video_link(video_id),
         # Project rule: only "longer than 180 s" proves a video is not a Short.
         is_short=False if duration is not None and duration > SHORT_MAX_S else None,
@@ -145,7 +141,7 @@ async def get_trending(
     region = region_code.strip()
     if not _REGION.fullmatch(region):
         raise _bad_arg(
-            f"region_code {region_code!r} is not a two-letter country code.",
+            f"region_code {shown(region_code)!r} is not a two-letter country code.",
             "Use an ISO 3166-1 alpha-2 code such as US, GB, DE or TR.",
         )
     region = region.upper()
@@ -156,7 +152,7 @@ async def get_trending(
     category = category_id.strip() if category_id else None
     if category is not None and not category.isdigit():
         raise _bad_arg(
-            f"category_id {category_id!r} is not a numeric category ID.",
+            f"category_id {shown(category)!r} is not a numeric category ID.",
             "Use a YouTube video category ID such as 10 (Music) or 20 (Gaming).",
         )
 
@@ -165,7 +161,7 @@ async def get_trending(
     token: str | None = None
     while len(items) < limit:
         body = await fetch_trending_page(deps, region, category or None, token)
-        for raw in body.get("items") or []:
+        for raw in items_of(body, f"the trending videos of {region}"):
             if len(items) == limit:
                 break
             items.append(_trending_item(len(items) + 1, raw))
@@ -216,9 +212,9 @@ async def snapshot(
             StatRow(
                 video_id=video_id,
                 taken_at=taken_at,
-                views=_int(stats.get("viewCount")),
-                likes=_int(stats.get("likeCount")),
-                comments=_int(stats.get("commentCount")),
+                views=int_or_none(stats.get("viewCount")),
+                likes=int_or_none(stats.get("likeCount")),
+                comments=int_or_none(stats.get("commentCount")),
             )
         )
     deps.db.executemany(
@@ -241,7 +237,7 @@ def parse_since(since: str) -> int:
         moment = datetime.fromisoformat(since.strip().replace("Z", "+00:00"))
     except ValueError:
         raise _bad_arg(
-            f"since {since!r} is not an ISO date or time.",
+            f"since {shown(since)!r} is not an ISO date or time.",
             "Use e.g. 2026-01-31 or 2026-01-31T12:00:00Z.",
         ) from None
     if moment.tzinfo is None:

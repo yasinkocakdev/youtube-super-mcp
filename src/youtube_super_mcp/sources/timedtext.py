@@ -9,6 +9,7 @@ paid-content restrictions.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ import httpx
 import requests
 from youtube_transcript_api import (
     AgeRestricted,
+    FailedToCreateConsentCookie,
     InvalidVideoId,
     NotTranslatable,
     RequestBlocked,
@@ -25,6 +27,7 @@ from youtube_transcript_api import (
     TranslationLanguageNotAvailable,
     VideoUnavailable,
     VideoUnplayable,
+    YouTubeDataUnparsable,
     YouTubeRequestFailed,
     YouTubeTranscriptApi,
     YouTubeTranscriptApiException,
@@ -38,6 +41,10 @@ Kind = Literal["manual", "auto"]
 Prefer = Literal["manual", "auto", "any"]
 
 REQUEST_TIMEOUT_S = 15.0
+_NO_CAPTIONS_HINT = (
+    "If you have the audio or video file (content you have the rights to), transcribe it "
+    "with transcribe_local; otherwise try another video."
+)
 
 
 @dataclass(frozen=True)
@@ -70,6 +77,8 @@ class _TimeoutSession(requests.Session):
 
     def request(self, method: str, url: str | bytes, **kwargs: Any) -> requests.Response:  # type: ignore[override]
         kwargs.setdefault("timeout", REQUEST_TIMEOUT_S)
+        # HTTP(S)_PROXY of the environment beats `session.proxies`, not per-request ones.
+        kwargs.setdefault("proxies", dict(self.proxies))
         return super().request(method, url, **kwargs)
 
 
@@ -77,6 +86,14 @@ def _make_api(proxy_url: str | None) -> YouTubeTranscriptApi:
     """Build the library client. Uses a proxy only when `proxy_url` is set."""
     proxy = GenericProxyConfig(http_url=proxy_url, https_url=proxy_url) if proxy_url else None
     return YouTubeTranscriptApi(proxy_config=proxy, http_client=_TimeoutSession())
+
+
+def is_unreadable(error: YTSMError) -> bool:
+    """The answer was not a YouTube page or JSON at all, as behind a captive portal."""
+    return isinstance(
+        error.__cause__,
+        YouTubeDataUnparsable | FailedToCreateConsentCookie | requests.exceptions.InvalidJSONError,
+    )
 
 
 def describe_tracks(tracks: Sequence[TrackInfo]) -> str:
@@ -130,12 +147,12 @@ def _translation_refused(video_id: str, target: str) -> YTSMError:
 
 def _unplayable(video_id: str, exc: VideoUnplayable) -> YTSMError:
     reason = exc.reason or "no reason given"
-    if any(word in reason.lower() for word in ("sign in", "log in", "login", "age")):
+    if re.search(r"\b(sign in|log ?in|age)\b", reason.lower()):
         return YTSMError(
             ErrorCode.UPSTREAM_ERROR,
             f"YouTube asks for sign-in or age verification for video {video_id} ({reason}).",
-            "This server only reads public captions and does not bypass restrictions. Try a "
-            "public video, or fetch your own video's captions with OAuth once that is supported.",
+            "This server only reads public captions and does not bypass restrictions. "
+            "Try a public video.",
         )
     return YTSMError(
         ErrorCode.VIDEO_UNAVAILABLE,
@@ -161,7 +178,7 @@ def map_exception(video_id: str, exc: Exception) -> Exception:
         return YTSMError(
             ErrorCode.NO_TRANSCRIPT,
             f"Video {video_id} has no captions (the uploader disabled them or none exist).",
-            "Try another video. Transcribing the audio locally is a later feature.",
+            _NO_CAPTIONS_HINT,
         )
     if isinstance(exc, NotTranslatable | TranslationLanguageNotAvailable):
         return YTSMError(
@@ -210,6 +227,14 @@ def _mapped(video_id: str) -> Iterator[None]:
         raise
     except (YouTubeTranscriptApiException, requests.exceptions.RequestException) as exc:
         raise map_exception(video_id, exc) from exc
+    except Exception as exc:
+        # The library crashes on empty, HTML or reshaped answers (ParseError, KeyError, ...).
+        raise YTSMError(
+            ErrorCode.UPSTREAM_ERROR,
+            f"YouTube sent unreadable caption data for video {video_id} ({type(exc).__name__}).",
+            "Try again later. If it keeps failing, YouTube may have changed its caption format.",
+            retryable=True,
+        ) from exc
 
 
 class TimedTextClient:
@@ -235,7 +260,7 @@ class TimedTextClient:
             raise YTSMError(
                 ErrorCode.NO_TRANSCRIPT,
                 f"Video {video_id} has no caption tracks.",
-                "Try another video. Transcribing the audio locally is a later feature.",
+                _NO_CAPTIONS_HINT,
             )
         self._listing = (video_id, raw)  # lets fetch_track skip a second listing request
         return [
@@ -283,11 +308,11 @@ class TimedTextClient:
                 if translate_to:
                     raise _translation_refused(video_id, translate_to) from exc
                 raise
-            return FetchedTrack(
-                language_code=transcript.language_code,
-                language_name=transcript.language,
-                segments=[
-                    Segment(id=i, start=s.start, end=s.start + s.duration, text=s.text)
-                    for i, s in enumerate(fetched)
-                ],
-            )
+        return FetchedTrack(
+            language_code=transcript.language_code,
+            language_name=transcript.language,
+            segments=[
+                Segment(id=i, start=s.start, end=s.start + s.duration, text=s.text)
+                for i, s in enumerate(fetched)
+            ],
+        )
