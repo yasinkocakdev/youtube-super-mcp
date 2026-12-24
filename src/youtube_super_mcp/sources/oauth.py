@@ -21,7 +21,7 @@ import time
 import urllib.parse
 import webbrowser
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 import httpx
 
@@ -39,6 +39,7 @@ SCOPE_ANALYTICS = "https://www.googleapis.com/auth/yt-analytics.readonly"
 SCOPE_WRITE = "https://www.googleapis.com/auth/youtube.force-ssl"
 
 LOGIN_TIMEOUT_S = 300.0
+CALLBACK_READ_TIMEOUT_S = 5.0
 EXPIRY_SKEW_S = 60.0
 
 LOGIN_HINT = "Run: youtube-super-mcp auth login"
@@ -169,39 +170,49 @@ def _token_record(body: dict[str, Any], previous: dict[str, Any] | None) -> dict
 
 
 class _Loopback:
-    """One-shot HTTP server on 127.0.0.1 (random free port) that receives the redirect."""
+    """HTTP server on 127.0.0.1 (random free port) that receives the redirect.
 
-    def __init__(self) -> None:
+    Only a callback carrying our `state` ends the wait: any local process can reach the port.
+    """
+
+    def __init__(self, state: str) -> None:
         self.params: dict[str, str] | None = None
+        self.rejected = False
         self._event = threading.Event()
         outer = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
+            timeout = CALLBACK_READ_TIMEOUT_S
+
             def do_GET(self) -> None:
                 parsed = urllib.parse.urlsplit(self.path)
                 query = dict(urllib.parse.parse_qsl(parsed.query))
                 if parsed.path != "/" or not ({"code", "error"} & query.keys()):
                     self.send_error(404)
                     return
-                outer.params = query
-                ok = "code" in query
-                text = (
-                    "Login complete. You can close this tab."
-                    if ok
-                    else f"Login failed: {html.escape(query.get('error', ''))}."
-                )
+                ours = secrets.compare_digest(query.get("state", "").encode(), state.encode())
+                if not ours:
+                    outer.rejected = True
+                    text = "Login failed: this request did not come from your sign-in."
+                elif "code" in query:
+                    text = "Login complete. You can close this tab."
+                else:
+                    text = f"Login failed: {html.escape(query.get('error', ''))}."
                 body = f"<!doctype html><title>youtube-super-mcp</title><p>{text}</p>".encode()
-                self.send_response(200)
+                self.send_response(200 if ours else 400)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
-                outer._event.set()
+                if ours:
+                    outer.params = query
+                    outer._event.set()
 
             def log_message(self, format: str, *args: Any) -> None:
                 pass
 
-        self._server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        # One thread per connection, so an idle one blocks neither the redirect nor close().
+        self._server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._thread = threading.Thread(
             target=lambda: self._server.serve_forever(poll_interval=0.02), daemon=True
         )
@@ -233,7 +244,7 @@ async def login(
     client_id, client_secret = _client_credentials(settings)
     verifier, challenge = make_pkce()
     state = secrets.token_urlsafe(24)
-    server = _Loopback()
+    server = _Loopback(state)
     try:
         server.start()
         redirect_uri = f"http://127.0.0.1:{server.port}"
@@ -259,10 +270,13 @@ async def login(
     finally:
         server.close()
     if not arrived or server.params is None:
-        raise _login_required("Login timed out: no redirect arrived.", write=write)
+        reason = (
+            "only redirects with a wrong or missing OAuth state arrived."
+            if server.rejected
+            else "no redirect arrived."
+        )
+        raise _login_required(f"Login timed out: {reason}", write=write)
     params = server.params
-    if not secrets.compare_digest(params.get("state", "").encode(), state.encode()):
-        raise _login_required("Login rejected: the OAuth state did not match.", write=write)
     if "code" not in params:
         raise _login_required(
             f"Google reported an error: {params.get('error', 'unknown')}.", write=write
@@ -294,20 +308,27 @@ async def login(
     return scopes
 
 
-async def logout(settings: Settings) -> bool:
-    """Revoke the token at Google (best effort) and delete the file. True if one existed."""
+class LogoutResult(NamedTuple):
+    removed: bool  # a saved login existed and its file is gone
+    revoked: bool  # Google confirmed the revocation
+
+
+async def logout(settings: Settings) -> LogoutResult:
+    """Revoke the token at Google (best effort) and delete the file."""
     data = read_token(settings)
     if data is None:
-        return False
+        return LogoutResult(removed=False, revoked=False)
+    revoked = False
     try:
         factory = make_http_client_factory(settings)
         async with factory() as client:
-            await client.post(REVOKE_URL, data={"token": data["refresh_token"]})
+            response = await client.post(REVOKE_URL, data={"token": data["refresh_token"]})
+        revoked = response.status_code == 200
     except httpx.HTTPError:
-        pass  # local deletion still happens; the user can revoke at myaccount.google.com
+        pass  # local deletion still happens; the caller tells the user to revoke by hand
     with contextlib.suppress(FileNotFoundError):
         os.unlink(settings.token_path)
-    return True
+    return LogoutResult(removed=True, revoked=revoked)
 
 
 # --- Access token for tools --------------------------------------------------------------

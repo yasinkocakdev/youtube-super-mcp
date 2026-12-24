@@ -98,7 +98,7 @@ def _parse_date(name: str, raw: str) -> date:
     except ValueError:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"{name}={raw!r} is not a valid date.",
+            f"{name}={raw[:80]!r} is not a valid date.",
             "Use ISO format YYYY-MM-DD, e.g. 2026-01-31.",
         ) from None
 
@@ -118,7 +118,7 @@ async def run_report(
     if spec is None:
         raise YTSMError(
             ErrorCode.INVALID_ARGUMENT,
-            f"Unknown report {report!r}.",
+            f"Unknown report {report[:80]!r}.",
             "Use one of: " + ", ".join(SPECS) + ".",
         )
     if not 1 <= limit <= MAX_LIMIT:

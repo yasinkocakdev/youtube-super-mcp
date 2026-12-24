@@ -68,7 +68,7 @@ def register(server: MCPServer, deps: Deps) -> None:
         if mode not in _MODES:
             raise YTSMError(
                 ErrorCode.INVALID_ARGUMENT,
-                f"Unknown mode {mode!r}.",
+                f"Unknown mode {mode[:80]!r}.",
                 "Use one of: top, recent, questions.",
             )
         if not 1 <= limit <= MAX_LIMIT:

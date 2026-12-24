@@ -35,7 +35,7 @@ EXPECTED_ANNOTATIONS = {
     "cut_clips": (False, True, True, False),
     "download_media": (False, False, True, True),
     "my_channel_analytics": (True, False, True, True),
-    "post_comment_reply": (False, False, False, True),
+    "post_comment_reply": (False, True, False, True),
 }
 WRITES_TO_YOUTUBE = {"post_comment_reply"}
 

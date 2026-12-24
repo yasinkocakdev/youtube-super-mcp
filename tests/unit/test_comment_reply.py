@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime, timedelta
 
@@ -14,6 +15,9 @@ from youtube_super_mcp.services import replies
 from youtube_super_mcp.sources import oauth
 
 COMMENTS_URL = "https://www.googleapis.com/youtube/v3/comments"
+CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
+MINE = "UCmyOwnChannel"
+OTHER = "UCsomeoneElse"
 ACCESS = "ya29.ACCESS_TOKEN_SECRET"
 CID = "UgxParentComment123"
 V = "abcdefghijk"
@@ -54,7 +58,7 @@ def deps(tmp_path, clock):
 
 def parent_response(**snippet):
     base = {"authorDisplayName": "Alice", "textDisplay": "Great video, how long did it take?"}
-    base.update(snippet, videoId=V)
+    base.update({"videoId": V, "channelId": MINE}, **snippet)
     return httpx.Response(200, json={"items": [{"id": CID, "snippet": base}]})
 
 
@@ -64,7 +68,16 @@ def insert_response():
     )
 
 
+def items(*entries):
+    return httpx.Response(200, json={"items": list(entries)})
+
+
+def mock_ownership():
+    return respx.get(CHANNELS_URL).mock(return_value=items({"id": MINE}))
+
+
 def mock_google():
+    mock_ownership()
     get = respx.get(COMMENTS_URL).mock(return_value=parent_response())
     post = respx.post(COMMENTS_URL).mock(return_value=insert_response())
     return get, post
@@ -92,7 +105,7 @@ async def test_preview_makes_no_insert(deps):
     assert "publicly" in out.warning and "explicitly agree" in out.warning
     assert post.call_count == 0
     assert get.calls[0].request.url.params["id"] == CID
-    assert deps.ledger.usage()["general"]["used"] == 1
+    assert deps.ledger.usage()["general"]["used"] == 2
 
 
 @respx.mock
@@ -108,7 +121,7 @@ async def test_confirm_posts_once_and_records_quota(deps):
     assert req.url.params["part"] == "snippet"
     assert json.loads(req.content) == {"snippet": {"parentId": CID, "textOriginal": "Thanks!"}}
     assert req.headers["Authorization"] == f"Bearer {ACCESS}"
-    assert deps.ledger.usage()["general"]["used"] == 51
+    assert deps.ledger.usage()["general"]["used"] == 52
     assert deps.pending_actions == {}
 
 
@@ -212,6 +225,7 @@ async def test_reply_to_reply_refused(deps):
 
 @respx.mock
 async def test_insert_failure_is_not_retried_and_consumes_id(deps):
+    mock_ownership()
     respx.get(COMMENTS_URL).mock(return_value=parent_response())
     post = respx.post(COMMENTS_URL).mock(return_value=httpx.Response(503))
     preview = await replies.post_comment_reply(deps, CID, "Thanks!")
@@ -231,6 +245,7 @@ async def test_tool_two_step_end_to_end(deps):
         tools = {t.name: t for t in (await client.list_tools()).tools}
         d = tools["post_comment_reply"].description
         assert "never posts" in d and "confirmation_id" in d
+        assert "public" in d and "exact text" in d and "never approval" in d
         first = await client.call_tool("post_comment_reply", {"comment_id": CID, "text": "Hi!"})
         cid = first.structured_content["confirmation_id"]
         second = await client.call_tool(
@@ -239,3 +254,85 @@ async def test_tool_two_step_end_to_end(deps):
     assert first.structured_content["status"] == "preview"
     assert second.structured_content["status"] == "posted"
     assert ACCESS not in json.dumps(second.structured_content)
+
+
+# --- ownership: only comments on the signed-in channel ---------------------------------
+
+
+async def assert_refused(deps, post, code=ErrorCode.INVALID_ARGUMENT):
+    with pytest.raises(YTSMError) as exc:
+        await replies.post_comment_reply(deps, CID, "Thanks!")
+    assert exc.value.code == code
+    assert deps.pending_actions == {}
+    assert post.call_count == 0
+    return exc.value
+
+
+def comment(**snippet):
+    return items({"id": CID, "snippet": {"textDisplay": "hi", **snippet}})
+
+
+@respx.mock
+async def test_comment_on_another_channel_is_refused(deps):
+    _, post = mock_google()
+    channels = mock_ownership()
+    respx.get(COMMENTS_URL).mock(return_value=comment(channelId=OTHER))
+    error = await assert_refused(deps, post)
+    assert "your own channel" in error.message
+    assert channels.calls[0].request.url.params["mine"] == "true"
+
+
+@respx.mock
+async def test_comments_list_without_video_id_is_enough(deps):
+    # Google returns `videoId` only inside comment threads, never from comments.list.
+    _, post = mock_google()
+    respx.get(COMMENTS_URL).mock(return_value=comment(channelId=MINE))
+    out = await replies.post_comment_reply(deps, CID, "Thanks!")
+    assert out.status == "preview"
+    assert post.call_count == 0
+
+
+@pytest.mark.parametrize("mine", [(), ({},), ({"id": None},)])
+@pytest.mark.parametrize("snippet", [{"videoId": V}, {"channelId": None}, {"channelId": MINE}])
+@respx.mock
+async def test_unknown_ownership_is_refused(deps, mine, snippet):
+    _, post = mock_google()
+    respx.get(CHANNELS_URL).mock(return_value=items(*mine))
+    respx.get(COMMENTS_URL).mock(return_value=comment(**snippet))
+    await assert_refused(deps, post)
+
+
+@respx.mock
+async def test_ownership_api_error_is_refused(deps, monkeypatch):
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(oauth, "RETRY_SLEEP", no_sleep)
+    _, post = mock_google()
+    respx.get(CHANNELS_URL).mock(return_value=httpx.Response(503))
+    await assert_refused(deps, post, ErrorCode.UPSTREAM_ERROR)
+
+
+@respx.mock
+async def test_concurrent_confirm_posts_once(deps):
+    _, post = mock_google()
+    preview = await replies.post_comment_reply(deps, CID, "Thanks!")
+    token = oauth.read_token(deps.settings)
+    oauth.save_token(deps.settings, {**token, "expires_at": 1.0})
+
+    async def refresh(request):
+        await asyncio.sleep(0.01)  # both confirmations are now waiting for a token
+        return httpx.Response(200, json={"access_token": ACCESS, "expires_in": 3600})
+
+    respx.post(oauth.TOKEN_URL).mock(side_effect=refresh)
+    results = await asyncio.gather(
+        *[
+            replies.post_comment_reply(deps, CID, "Thanks!", preview.confirmation_id)
+            for _ in range(2)
+        ],
+        return_exceptions=True,
+    )
+    errors = [r for r in results if isinstance(r, BaseException)]
+    assert len(errors) == 1 and isinstance(errors[0], YTSMError), results
+    assert errors[0].code == ErrorCode.CONFIRMATION_REQUIRED
+    assert post.call_count == 1

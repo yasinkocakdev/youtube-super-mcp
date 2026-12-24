@@ -96,8 +96,16 @@ def _run_auth(args: argparse.Namespace) -> int:
                 print("Not logged in. Run: youtube-super-mcp auth login")
             print(f"OAuth client configured: {'yes' if settings.oauth_configured else 'no'}")
         else:
-            removed = asyncio.run(oauth.logout(settings))
-            print("Logged out and token deleted." if removed else "Not logged in; nothing to do.")
+            result = asyncio.run(oauth.logout(settings))
+            if not result.removed:
+                print("Not logged in; nothing to do.")
+            elif result.revoked:
+                print("Logged out and token deleted.")
+            else:
+                print(
+                    "Logged out and local token deleted, but Google did not confirm the "
+                    "revocation.\nRemove access at https://myaccount.google.com/permissions"
+                )
     except YTSMError as exc:
         print(f"{exc.message}\n{exc.hint}", file=sys.stderr)
         return 1
