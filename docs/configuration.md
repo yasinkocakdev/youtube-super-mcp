@@ -11,10 +11,10 @@ Set these as environment variables or in your MCP client's `env` block. See [.en
 |---|---|---|
 | `YOUTUBE_API_KEY` | empty | YouTube Data API v3 key. Optional. Without it transcripts and oEmbed basics still work. |
 | `ALLOW_MEDIA_DOWNLOAD` | `false` | Allow `download_media`. May violate YouTube's Terms of Service. Accepts `true/false`, `1/0`, `yes/no`. |
-| `ALLOW_YOUTUBE_WRITE` | `false` | Allow writing to YouTube (comment replies). Each write also needs per-call confirmation. |
+| `ALLOW_YOUTUBE_WRITE` | `false` | Allow writing to YouTube (comment replies). Each write requires a second, confirmed call. |
 | `YTSM_CACHE_DIR` | platform cache dir (macOS: `~/Library/Caches/youtube-super-mcp`) | Where the cache lives. |
 | `YTSM_QUOTA_BUDGET` | `100` | Percent (1-100) of the daily API quota this server may use. |
-| `YTSM_PROXY_URL` | empty | Optional HTTP(S) proxy for transcript requests. Used only if set. |
+| `YTSM_PROXY_URL` | empty | Optional HTTP(S) proxy for all of the server's YouTube and Google API requests, not only transcripts, and for `download_media`. Used only if set. |
 | `YTSM_TIMEDTEXT_RPS` | `1.0` | Max transcript requests per second. |
 | `YOUTUBE_OAUTH_CLIENT_ID` | empty | OAuth client ID for your own channel (Desktop app type). |
 | `YOUTUBE_OAUTH_CLIENT_SECRET` | empty | OAuth client secret. |
@@ -62,4 +62,4 @@ youtube-super-mcp auth logout           # revoke the token at Google and delete 
 `youtube-super-mcp` is only on your PATH if you install it as a tool: `uv tool install youtube-super-mcp`. Otherwise run it through uvx, for example `uvx youtube-super-mcp auth login`, or prefix with `uv run` in a source checkout. The token file is stored with mode 0600.
 
 > [!NOTE]
-> Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). Only after you explicitly agree does a second call, with the same text and the `confirmation_id`, post the reply. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. One reply per call. There are no bulk or automatic replies, and nothing is ever posted without your explicit confirmation.
+> Comment replies are two steps. The first call returns a preview and a `confirmation_id` (valid 10 minutes). A second call with the same text and the `confirmation_id` posts the reply. The tool tells the model to make it only after you agree, but the model makes both calls, so read your client's permission prompt. It needs `ALLOW_YOUTUBE_WRITE=true` and a `--write` login. Replies are limited to comments on your own channel's videos. The preview costs 2 quota units and the post 50. One reply per call. There are no bulk or automatic replies, and posting requires a second, confirmed call.

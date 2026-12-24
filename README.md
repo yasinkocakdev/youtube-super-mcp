@@ -37,7 +37,9 @@ Then paste a video:
 
 The first start downloads what it needs and can take about 30 seconds. If `/mcp` shows the server as failed the first time, restart Claude Code.
 
-**Claude Desktop or another MCP client?** The server runs with `uvx youtube-super-mcp`. See [all install options](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md).
+Claude Code itself needs a Claude plan or an API account.
+
+**Claude Desktop or another MCP client** (an app that can use outside tools)? The server runs with `uvx youtube-super-mcp`. See [all install options](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md).
 
 <details>
 <summary>Watch it run in a terminal</summary>
@@ -74,10 +76,10 @@ The lecture says 1.116 g and 0.58 g differ by "a factor of two". The notes flagg
 <details>
 <summary>Read four of the nine points</summary>
 
+- [02:30](https://www.youtube.com/watch?v=59QDwgguggM&t=150s) Chemical reactions rearrange atoms without creating or destroying them. Nuclear chemistry is treated separately.
 - [05:40](https://www.youtube.com/watch?v=59QDwgguggM&t=340s) Law of definite proportions: a given compound always has its elements in the same ratio.
 - [12:26](https://www.youtube.com/watch?v=59QDwgguggM&t=746s) Combining the two results gives an electron mass of 9.107 × 10⁻³¹ kg.
 - [14:27](https://www.youtube.com/watch?v=59QDwgguggM&t=867s) Rutherford's experiment showed that atoms are mostly empty space, with a tiny, heavy, positive nucleus.
-- [17:04](https://www.youtube.com/watch?v=59QDwgguggM&t=1024s) Isotopes of an element have the same number of protons but different numbers of neutrons.
 
 </details>
 
@@ -115,7 +117,7 @@ Answers come in the language you write in. For another one, add it at the end: `
 
 ## Why this one
 
-- **Runs on your computer.** No account and no hosted service. The server never calls an AI model, your own Claude does the thinking.
+- **Runs on your computer.** No account and no hosted service. The server never calls a language model, your own Claude does the thinking.
 - **Shows where the text came from.** Manual captions, automatic captions or a translation: every transcript is labeled.
 - **Remembers.** The second time you open a transcript it comes from a local cache, in a few milliseconds.
 - **Searches across videos.** Index several videos and search all of them at once.
@@ -131,14 +133,14 @@ One summary of a 19-minute lecture, median of 3 runs:
 | Tool calls | 13 | **3** |
 | Cost at API prices | $0.130 | **$0.102** |
 
-In the 0.2.0 answers, **88 of 89** checked links and facts were right. This is a small test: 1 video, 3 runs per command, run and graded by Claude. On a Claude plan the cost is not an extra bill. The ranges, the two mistakes and the raw data are in the [performance report](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
+In the 0.2.0 answers, **174 of 180** links and **325 of 330** statements held up when a second Claude session checked them all without seeing the first grades. This is a small test: 1 video, 3 runs per command, run and graded by Claude, not by a person. On a Claude plan the cost is not an extra bill. The ranges, the mistakes and the raw data are in the [performance report](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/performance-report.md).
 
 ## What I got wrong
 
 | My mistake | What I did |
 |---|---|
 | I gave the commands Turkish names, in a tool meant for everyone. | English names since 0.2.0. |
-| One summary called the search tool 15 times. Hundreds of passing tests did not show it, using it once did. | Claude now reads the times from the transcript. The same video went from 18 tool calls to 3. |
+| One summary called the search tool 15 times. Hundreds of passing tests did not show it, using it once did. | Claude now reads the times from the transcript. The same 22-minute video went from 18 tool calls to 3. |
 | In short videos, every key point linked to the same second. | One search per point. That fixed the links and caused the 15 searches above. |
 | A refused translation was treated as an IP block, so everything paused for 10 minutes. | It is now a separate error and pauses nothing. |
 | I sent about 90 requests in one evening, and YouTube blocked my IP for a while. | I added a [request budget warning](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/limits.md#rate-limits-and-request-budget). The block can still happen. |
@@ -166,7 +168,7 @@ The [full list](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/doc
 
 ## Your own channel (OAuth)
 
-Optional, only for your own channel's analytics and comment replies. The setup is in [Configuration](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth). Nothing is ever posted without your explicit confirmation.
+Optional, only for your own channel's analytics and comment replies. The setup is in [Configuration](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/configuration.md#your-own-channel-oauth). Posting a reply requires a second, confirmed call.
 
 ## Legal and ethics
 

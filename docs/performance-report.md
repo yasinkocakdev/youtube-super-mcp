@@ -6,7 +6,7 @@ Measured on 2026-12-23. This report covers only this plugin. A tested comparison
 
 - **17.6 seconds**, down from 23.0 (23% less).
 - **3 tool calls**, down from 13.
-- **88 of 89** checked links and facts in the new version's answers were right.
+- **174 of 180** links and **325 of 330** statements in the new version's answers were right, in a second, blind check of everything. The first check, on a sample, found 88 of 89.
 
 **The sample is small:** 1 video, 1 model, 3 runs per command. Read the numbers as a direction, not as a promise.
 
@@ -66,6 +66,22 @@ Every summary metric went down, and the old and new ranges do not overlap. The o
 - One `/yt-ask` link says 11:25 but opens at 11:20.
 - Outside the sample, one summary says newer coins are "mostly zinc". The lecturer only says "far more zinc".
 
+### Second check, 2026-12-24
+
+The first check was a sample graded by the session that ran the benchmark. So a separate Claude session, which saw only the captions and the answers, graded every link and every statement.
+
+| | Links right | Statements right |
+|---|---|---|
+| `/yt-summary` | 54 of 57 | 104 of 106 |
+| `/yt-notes` | 103 of 105 | 193 of 196 |
+| `/yt-ask` | 17 of 18 | 28 of 28 |
+| **All** | **174 of 180** (97%) | **325 of 330** (98%) |
+
+- **The result is a little worse than the sample** (88 of 89, 99%). The first check had one of the doubtful links in its sample and called it right.
+- **Links:** 1 wrong, the same 11:25 label. 5 doubtful: they open where a topic starts, but the exact claim comes 14 to 57 seconds later. All three summaries do this for isotopes at 17:04 or 17:06.
+- **Statements:** none contradicts the lecture or comes from outside it. 5 are too strong or too weak, for example "mostly zinc" for "far more zinc". 12 more were the answers' own remarks, such as the 1.92 calculation. They are not claims about the lecture, so they are not counted.
+- What counts as one statement, and which links are doubtful, is partly a matter of judgment. All verdicts are in [`regrade.json`](benchmark-data/2026-12-23/regrade.json).
+
 ## What surprised us
 
 - **Ten fewer tool calls saved only one round trip.** The old version sent its 10 searches together, so it needed 4 requests to the model and the new one needs 3.
@@ -77,7 +93,7 @@ Every summary metric went down, and the old and new ranges do not overlap. The o
 
 - One English lecture with hand-made captions and no chapters. Long videos, automatic captions and other languages may behave differently.
 - The transcript was already in the local cache. A first use adds the fetch time above. Every summary and notes run, old and new, still asked YouTube for the video title (about 0.3 seconds).
-- An AI assistant (Claude) ran the benchmark and graded the answers. It was not blind, and no person has checked the grades.
+- An AI assistant (Claude) ran the benchmark and graded the answers. The first check was not blind, the second was. No person has checked the grades.
 - After these runs, 0.2.0 got one more fix: how the plugin finds the folder for relative file paths. We did not measure again.
 - **Isolation:** login does not work in a new, empty Claude config, so we used the normal login and switched everything else off with flags. Before the first run we checked what a session loads: one plugin, one MCP server, no hooks, no `CLAUDE.md`, no memory. The script checks the plugin and server list again in every run. Claude Code's own built-in tools and skills stay on.
 

@@ -32,11 +32,21 @@
 | `download_media` | Download audio/video of ONE video you have rights to. Off by default. | `[download]`, `ALLOW_MEDIA_DOWNLOAD=true`, `rights_confirmed=true` |
 | **Own channel (OAuth)** | | |
 | `my_channel_analytics` | YouTube Analytics for your own channel (`overview`, `daily`, `top_videos`, `traffic_sources`, `countries`, `retention`). Read-only. | OAuth login |
-| `post_comment_reply` | Reply to one comment on your own channel. Two steps, with confirmation. | OAuth `--write`, `ALLOW_YOUTUBE_WRITE=true` |
+| `post_comment_reply` | Reply to one comment on your own channel's videos. Requires a second, confirmed call. Preview: 2 quota units; post: 50. | OAuth `--write`, `ALLOW_YOUTUBE_WRITE=true` |
 | **Status** | | |
 | `server_status` | Config flags (never secrets), quota per bucket, cache size, versions. | nothing |
 
 A video can be given as a URL (`watch`, `youtu.be`, `shorts`, `live`, `embed`) or a bare 11-character ID.
+
+## Good to know
+
+- Search hits, chunks, moment windows, chapter starts and library hits have a `time` label next to each `link`, for the same second.
+- Without an API key, the `get_video_info` result (title, channel, thumbnail) is cached for 1 hour. It is ignored once a key is set.
+- If YouTube cannot be reached or blocks you, an expired caption list is still used, so cached transcripts keep working.
+- A damaged cache file is never deleted. It is kept next to the new one as `cache.sqlite3.corrupt-<date>`, because it holds your library.
+- `cut_clips` and `export_subtitles` do not write through symbolic links. `cut_clips` never replaces the source video or the subtitles file.
+- `download_media` saves audio as `<id>.audio.<ext>` and video as `<id>.<ext>` (`<id>.video.<ext>` if an audio file from an older version has that name).
+- The local media tools refuse playlist files (HLS, DASH, concat lists and the like).
 
 ## Skills and slash commands
 

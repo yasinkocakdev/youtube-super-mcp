@@ -2,11 +2,13 @@
 
 Status: **accepted, Phase 2** (2026-12-16). Implementation language: **Python** (decided by the maintainer, section 1). The unofficial timedtext transcript source (principle 2) was approved by the maintainer.
 
+This is the design record from Phase 2. For the tools and commands as they are now, see [Tools and commands](tools.md).
+
 ## 0. Principles
 
 1. **The server never calls an LLM.** It returns clean, timestamped, chunked data. Summaries, translation, Q&A, theme grouping, SEO ideas and extraction are done by the user's own Claude through MCP **prompts** (Claude Desktop and other clients) and Claude Code **skills/slash commands**. No extra LLM bill.
 2. **Official APIs first.** Metadata, comments, playlists, channels, search, trending: YouTube Data API v3. Own-channel analytics: YouTube Analytics API (OAuth).
-   *Exception, by necessity:* transcripts of videos you do not own are not available from any official API (`captions.download` works only for the owner). For those the server reads the public caption track (the "timedtext" text the YouTube player itself loads): text only, no audio/video download, nothing private, age-restricted or paid is forced. This is documented as unofficial and may break. For the user's own videos the official `captions.download` path is used when OAuth is configured.
+   *Exception, by necessity:* transcripts of videos you do not own are not available from any official API (`captions.download` works only for the owner). For those the server reads the public caption track (the "timedtext" text the YouTube player itself loads): text only, no audio/video download, nothing private, age-restricted or paid is forced. This is documented as unofficial and may break.
 3. **Local and free by default.** No account, no hosted backend. An API key is optional (without it, transcripts and basic oEmbed metadata still work).
 4. **Safe by default.** Media download off (`ALLOW_MEDIA_DOWNLOAD=false`). Anything that writes to YouTube is off (`ALLOW_YOUTUBE_WRITE=false`) and, when on, needs a two-step confirmation per call. No bulk or automatic replies.
 5. **Provenance on every transcript:** source, caption kind (`manual` / `auto` / `asr-local`), language, translated-from. Never silently mix kinds.
@@ -93,7 +95,7 @@ flowchart LR
 | Tool | Purpose | Notes |
 |---|---|---|
 | `export_subtitles` | Write SRT/VTT for a transcript, optionally with Claude-provided translations `[{id, text}]` keyed by segment id, timestamps preserved | output to a user path; validates every id is covered |
-| `transcribe_local` | Whisper ASR on a local audio/video file (`mlx-whisper` on Apple Silicon, else `faster-whisper`), `diarize?` (optional extra) | returns the same Segment/TranscriptMeta with `kind=asr-local` |
+| `transcribe_local` | Whisper ASR on a local audio/video file (`mlx-whisper` on Apple Silicon, else `faster-whisper`) | returns the same Segment/TranscriptMeta with `kind=asr-local` |
 | `download_media` | Audio (or video) download for content the user has rights to | refuses with `DOWNLOAD_DISABLED` unless `ALLOW_MEDIA_DOWNLOAD=true` |
 | `list_videos` | `source` = `playlist`\|`channel`\|`search`, filters, `limit` | `playlistItems.list` / channel uploads playlist (1 unit/page); `search` uses the 100/day bucket |
 | `get_channel_info` | Channel by URL, `@handle` or ID | `channels.list` (1 unit) |
@@ -102,17 +104,16 @@ flowchart LR
 | `get_comments` | `mode` = `top`\|`recent`\|`questions` (heuristic question filter), `include_replies`, `limit` | `commentThreads.list` (1 unit/page); de-duplicated, author names kept only as display names |
 | `post_comment_reply` | Post one reply **after confirmation** | requires OAuth + `ALLOW_YOUTUBE_WRITE=true`; first call returns a preview + `confirmation_id`, second call must echo it; 50 units |
 | `extract_frames` | Scene-change or interval frames from a local file, optional OCR, `max_frames` | returns image paths + small thumbnails + OCR text with timestamps |
-| `get_moment_signals` | Signals for "best moments": chapter boundaries, speech density, question/hook phrases, (own video + OAuth) audience retention | Claude picks moments; server does not judge |
+| `get_moment_signals` | Signals for "best moments": chapter boundaries, speech density, question/hook phrases | Claude picks moments; server does not judge |
 | `cut_clips` | ffmpeg cuts on a **local file** from `[{start,end,label}]`, optional vertical crop and burned captions | never on remote URLs |
 | `get_trending` | `videos.list chart=mostPopular` by region/category | 1 unit |
-| `search_videos` | Data API search with filters | `search.list` 100/day bucket, 1 unit/call |
 | `track_stats` | `mode` = `snapshot`\|`history`: store and read public view/like/comment counts over time | local snapshots; 1 unit per 50 videos |
 | `my_channel_analytics` | YouTube Analytics `reports.query` for the user's own channel | OAuth |
 
-Total: 6 (MVP) + 16 = 22 tools.
+Total: 6 (MVP) + 15 = 21 tools.
 
 ### Prompts (MCP) and skills (Claude Code)
-MVP: `summary` (`/yt-summary`: timestamped key points + per-chapter summary, times read from the `get_transcript` lines), `translate` (`/yt-translate <lang>`), `ask` (`/yt-ask <question>`: answer with `&t=` citations, uses `get_chunks`/`search_transcript`), `notes` (`/yt-notes`: study notes).
+MVP: `summary` (`/yt-summary`: timestamped key points + per-chapter summary, times read from the `get_transcript` lines), `translate` (`/yt-translate <lang>`), `ask` (`/yt-ask <question>`: answer with `&t=` citations, uses `search_transcript`/`get_transcript`), `notes` (`/yt-notes`: study notes).
 Phase 4: `recipe_card`, `tutorial_steps`, `code_extraction`, `product_list`, `sponsor_segments`, `comment_insights` (themes, sentiment, FAQ, reply drafts, never sent), `seo_pack` (title/description/tags), `thumbnail_brief`, `shorts_plan`.
 Each skill states which tools to call, the output shape, and to cite timestamps as links.
 
@@ -146,28 +147,29 @@ Rule: a cache hit never costs quota or network. Every tool response includes `ca
 ```
 youtube-super-mcp/
 ├─ .claude-plugin/            plugin.json, marketplace.json   (Claude Code plugin manifest)
-├─ .mcp.json                  starts the server via uvx
+├─ .mcp.json                  starts the server via `uv run`
 ├─ skills/                    yt-summary/ yt-translate/ yt-ask/ yt-notes/ ... (SKILL.md each)
-├─ commands/                  slash command wrappers (if needed beyond skills)
 ├─ src/youtube_super_mcp/
 │  ├─ server.py               MCP wiring: registers tools + prompts
 │  ├─ config.py               env vars, flags, paths
+│  ├─ deps.py                 shared dependencies of the tools
 │  ├─ errors.py               error codes + hints
 │  ├─ refs.py                 VideoRef / channel / playlist parsing
 │  ├─ models.py               Segment, TranscriptMeta, Chunk, Hit
 │  ├─ cache/                  db.py, migrations/
 │  ├─ guards/                 quota.py, ratelimit.py, retry.py, permissions.py
-│  ├─ sources/                data_api.py, timedtext.py, oembed.py, captions_api.py, analytics_api.py, oauth.py
-│  ├─ core/                   formats.py, chapters.py, chunking.py, search.py, comments.py, moments.py
-│  ├─ media/                  download.py, whisper.py, frames.py, clips.py   (optional extras)
-│  ├─ tools/                  video.py, transcript.py, library.py, comments.py, creator.py, analytics.py, status.py
+│  ├─ sources/                data_api.py, channels_api.py, comments_api.py, trending_api.py, timedtext.py, oembed.py, analytics_api.py, oauth.py
+│  ├─ services/               caching and quota-aware logic behind the tools
+│  ├─ core/                   formats.py, chapters.py, chunking.py, search.py, fts_query.py, subtitles.py, comments.py, moments.py
+│  ├─ media/                  download.py, whisper.py, frames.py, ocr.py, clips.py, files.py   (optional extras)
+│  ├─ tools/                  video.py, transcript.py, search.py, subtitles.py, library.py, comments.py, media.py, analytics.py, status.py
 │  └─ prompts/                *.md prompt templates
 ├─ tests/
 │  ├─ unit/                   pure logic + mocked HTTP (default run)
 │  ├─ fixtures/               small synthetic / excerpted responses (no full third-party transcripts committed)
 │  └─ live/                   marked `live`, hit real YouTube with the 3 test videos; skipped by default
 ├─ docs/                      architecture.md, research/, benchmark.md
-├─ pyproject.toml             uv; extras: [asr], [vision], [oauth]
+├─ pyproject.toml             uv; extras: [asr], [vision], [download]
 └─ .env.example
 ```
 

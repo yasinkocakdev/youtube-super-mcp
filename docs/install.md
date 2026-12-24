@@ -5,6 +5,7 @@
 ## Requirements
 
 - Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/).
+- On Windows the time zone data package (`tzdata`) is installed with the server, but only macOS and Linux are tested in CI.
 - `ffmpeg` and `ffprobe`, only for the local media tools (`transcribe_local`, `extract_frames`, `cut_clips`). Burning subtitles into clips needs an ffmpeg built with libass.
 - Optional extras: `asr` (Whisper: mlx-whisper on Apple Silicon, faster-whisper elsewhere), `vision` (OCR for `extract_frames`), `download` (yt-dlp).
 
