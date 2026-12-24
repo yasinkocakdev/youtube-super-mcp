@@ -1,6 +1,6 @@
 [project]
 name = "youtube-super-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "MCP server giving Claude timestamped, chunked, cached access to YouTube data."
 requires-python = ">=3.12"
 license = "MIT"

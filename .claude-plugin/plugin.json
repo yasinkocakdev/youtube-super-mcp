@@ -1,6 +1,6 @@
 {
   "name": "youtube-super-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "YouTube toolkit for Claude: 21 MCP tools (timestamped cached transcripts, search, chunking, subtitles export, channel/playlist, comments, library search, trending, local ASR/OCR/clips, own-channel analytics) plus 13 skills. The server never calls an LLM.",
   "author": { "name": "youtube-super-mcp contributors" },
   "license": "MIT",

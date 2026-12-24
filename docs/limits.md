@@ -44,3 +44,4 @@ From [docs/benchmark.md](benchmark.md) ("Where we lose"):
 - No proprietary data (search volume, sponsor or creator databases).
 - IP rate limits are on you. Hosted services absorb this for their users.
 - Local speech recognition was measured only on clean synthetic speech.
+- The OAuth features (login, `my_channel_analytics`, `post_comment_reply`) were tested only with fake Google responses, not with a real YouTube account.
