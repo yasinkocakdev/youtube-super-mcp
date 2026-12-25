@@ -51,7 +51,7 @@ claude plugin update youtube-super-mcp@youtube-super-mcp
 
 `claude plugin list` shows the installed version.
 
-PyPI (`claude mcp add` or `claude_desktop_config.json`): `uvx youtube-super-mcp` keeps using the version it cached, even after a new release. Run this once in a terminal, then restart your client:
+PyPI (`claude mcp add` or `claude_desktop_config.json`): restart your client. uvx looks for a new release by itself, but it can keep using a cached version for a while. To update right away, run this once in a terminal, then restart your client:
 
 ```bash
 uvx youtube-super-mcp@latest --help
@@ -64,8 +64,7 @@ uvx --from "youtube-super-mcp[asr,vision]@latest" youtube-super-mcp --help
 ```
 
 - To check the installed version, ask Claude to run `server_status` and read `package_version`.
-- You can also write `@latest` in the client setup itself. Then every start checks PyPI, and the server does not start when PyPI is unreachable.
-- If you installed it with `uv tool install`, run `uv tool upgrade youtube-super-mcp` instead. If you pinned a version there, run `uv tool install youtube-super-mcp@latest`.
+- If you installed it with `uv tool install`, run `uv tool upgrade youtube-super-mcp` instead. If you pinned a version there, run `uv tool install youtube-super-mcp@latest`, or with extras `uv tool install "youtube-super-mcp[asr,vision]@latest"`.
 - If you run it from git (`uvx --from git+https://...`), uvx checks the repository on every start, so restarting the client is enough.
 
 **`Unknown command: /yt-summary`?** You have a plugin version older than 0.2.0, where the commands had [other names](../CHANGELOG.md#020---2026-12-23). Update the plugin as above.
