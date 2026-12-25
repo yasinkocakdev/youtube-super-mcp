@@ -41,6 +41,8 @@ Claude Code itself needs a Claude plan or an API account.
 
 **Claude Desktop or another MCP client** (an app that can use outside tools)? The server runs with `uvx youtube-super-mcp`. See [all install options](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md).
 
+Already installed? [Update to the latest version](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md#update).
+
 <details>
 <summary>Watch it run in a terminal</summary>
 <br>

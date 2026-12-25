@@ -39,6 +39,8 @@ Claude Code'un kendisi için bir Claude planı ya da API hesabı gerekir.
 
 **Claude Desktop ya da başka bir MCP istemcisi** (dışarıdan araç kullanabilen bir uygulama) mi kullanıyorsunuz? Sunucu `uvx youtube-super-mcp` ile çalışır. [Tüm kurulum seçeneklerine](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md) bakın.
 
+Daha önce kurduysanız [son sürüme güncelleyin](https://github.com/yasinkocakdev/youtube-super-mcp/blob/main/docs/install.md#update).
+
 <details>
 <summary>Terminalde çalışırken izleyin</summary>
 <br>
